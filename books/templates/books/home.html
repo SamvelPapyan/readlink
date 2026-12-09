@@ -1,0 +1,71 @@
+{% extends 'books/base.html' %}{% load static readlink %}
+{% block title %}Իմ գրադարանը · ReadLink{% endblock %}
+{% block main %}
+<div class="home-grid">
+  <div class="stack">
+    <section class="panel heading"><h1>Իմ գրադարանը</h1><p>Քո գրքերը, նշումներն ու պահպանված մտքերը՝ մեկ տեղում։</p></section>
+    {% if featured %}
+    <section class="panel featured">
+      {% include 'books/cover.html' with book=featured %}
+      <div class="featured-copy">
+        <h2>{{ featured.title }}</h2><p class="author">{{ featured.author }}</p>
+        {% if featured.description %}<p class="description">{{ featured.description }}</p>{% endif %}
+        <div class="progress-label"><strong>Ընթերցված է {{ featured.percent }}%</strong><span>Էջ {{ featured.position }} / {{ featured.total_pages }}</span></div>
+        <progress value="{{ featured.furthest }}" max="{{ featured.total_pages }}">{{ featured.percent }}%</progress>
+        <button class="primary continue" type="button" data-open="book-{{ featured.pk }}">{% icon 'book' %} Շարունակել ընթերցումը</button>
+      </div>
+    </section>
+    {% endif %}
+    <section class="panel">
+      <div class="row panel-heading"><h2>Գրքեր իմ գրադարանում</h2>
+      {% if full %}<button class="primary" type="button" data-open="add-book">{% icon 'plus' %} Ավելացնել գիրք</button>
+      {% else %}<a class="quiet" href="{% url 'home' %}?all=1">Բոլորը {% icon 'arrow' %}</a>{% endif %}</div>
+      {% if full %}
+      <form class="filters" method="get">
+        <input type="hidden" name="all" value="1">{% include 'books/filters.html' with placeholder='Որոնել գրքեր...' %}
+        <label class="sr-only" for="status-filter">Կարգավիճակ</label><select id="status-filter" name="status"><option value="">Բոլոր կարգավիճակները</option>{% for value,label in status_options %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="sr-only" for="genre-filter">Ժանր</label><select id="genre-filter" name="genre"><option value="">Բոլոր ժանրերը</option>{% for genre in library_genres %}<option {% if request.GET.genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select>
+        <select name="sort" aria-label="Դասավորում"><option value="">Վերջին փոփոխությամբ</option><option value="title" {% if request.GET.sort == 'title' %}selected{% endif %}>Ըստ վերնագրի</option></select>
+        <button class="secondary">Կիրառել</button>
+      </form>
+      {% endif %}
+      {% if books %}<div class="book-grid">{% include 'books/book_cards.html' %}</div>
+      {% elif not full %}<p>Ավելացրու առաջին տպագիր գիրքը կամ PDF-ը։</p><button class="primary" type="button" data-open="add-book">{% icon 'plus' %} Ավելացնել գիրք</button>
+      {% else %}<p class="empty">Գիրք չի գտնվել։</p>{% endif %}
+      {% include "books/pagination.html" %}
+    </section>
+  </div>
+  <aside class="stack home-aside">
+    <section class="panel memory">
+      <h2>Book Memory</h2><p>Լուսանկարիր տպագիր գրքի էջը և պահպանիր կարևոր հատվածը։</p>
+      <img src="{% static 'books/scan.webp' %}" alt="Ընդգծված հատվածով բաց գիրք">
+      <button class="primary" type="button" data-open="scan">{% icon 'camera' %} Սքանավորել էջը</button>
+    </section>
+    <section class="panel">
+      <h2>Նշումներ և ընդգծումներ</h2>
+      <form method="get" action="{% url 'notes' %}" class="aside-search">{% include 'books/filters.html' with placeholder='Որոնել նշումներում...' %}</form>
+      {% for note in recent %}<a class="note-preview" href="{% url 'notes' %}?book={{ note.book_id }}&amp;open={{ note.pk }}"><span>«{{ note.quote|default:note.body|truncatechars:150 }}»</span><small>{{ note.book.title }} · Էջ {{ note.page }}</small></a>
+      {% empty %}<p class="empty">Պահպանված նշումներ դեռ չկան։</p>{% endfor %}
+    </section>
+  </aside>
+</div>
+{% endblock %}
+{% block dialogs %}
+{% if featured %}{% include 'books/book_dialog.html' with book=featured %}{% endif %}
+{% for book in books %}{% if book.pk != featured.pk %}{% include 'books/book_dialog.html' %}{% endif %}{% endfor %}
+{% if tour %}
+<dialog id="welcome" class="modal tour" data-auto-open>
+  <div class="row"><h2>Բարի գալուստ ReadLink</h2><form method="post" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="onboarding"><button class="close" aria-label="Փակել">×</button></form></div>
+  <form method="post" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="onboarding">
+    {% for title,body,art in tour %}
+    <section data-tour-step {% if not forloop.first %}hidden{% endif %}>
+      <h3>{{ title }}</h3><div class="tour-art"><img src="{% asset art %}" alt=""></div><p>{{ body }}</p>
+      {% if forloop.counter == 2 %}<div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}"> {{ genre }}</label>{% endfor %}</div>{% endif %}
+    </section>
+    {% endfor %}
+    <progress data-tour-progress value="1" max="7">1 / 7</progress>
+    <div class="row end"><button class="secondary">Բաց թողնել</button><button class="primary" type="button" data-tour-next>Հաջորդը</button><button class="primary" data-tour-finish hidden>Սկսել</button></div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

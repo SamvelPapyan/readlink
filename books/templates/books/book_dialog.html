@@ -1,0 +1,19 @@
+{% load readlink %}
+<dialog class="modal" id="book-{{ book.pk }}">
+  <div class="row"><h2>{{ book.title }}</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <div class="book-details">{% include 'books/cover.html' %}<div><p>{{ book.author }}</p><p>{{ book.genre }}</p><p>{{ book.get_format_display }} · {{ book.total_pages }} էջ</p><p>{{ book.get_status_display }} · {{ book.percent }}%</p></div></div>
+  {% if book.format == 'pdf' %}
+    {% if book.catalog_key %}<p class="muted">Ընթերցիչում բացվում է ReadLink-ի ցուցադրական PDF-ը։</p>{% endif %}
+    <a class="primary" href="{% url 'reader' book.pk %}">{% icon 'book' %} Բացել ընթերցիչը</a>
+    <details class="book-status"><summary>Կարգավիճակ</summary><form method="post" action="{% url 'print_progress' book.pk %}">{% csrf_token %}
+      <label>Ընթերցանության կարգավիճակ<select name="status">{% for value,label in status_options %}<option value="{{ value }}" {% if book.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <button class="secondary">Պահպանել</button></form></details>
+  {% else %}
+    <form class="form-stack" action="{% url 'print_progress' book.pk %}" method="post">{% csrf_token %}
+      <label>Ընթացիկ էջը<input name="position" type="number" min="1" max="{{ book.total_pages }}" value="{% if book.position %}{{ book.position }}{% endif %}" placeholder="Էջ"></label>
+      <div class="form-row"><label>Ընթերցած ժամանակը (րոպե)<input name="minutes" type="number" min="0" max="1440" value="0"></label>
+      <label>Կարգավիճակ<select name="status"><option value="">{{ book.get_status_display }} · ինքնաշխատ</option>{% for value,label in status_options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label></div>
+      <div class="row end"><button class="secondary" type="button" data-open="scan" data-scan-book="{{ book.pk }}">{% icon 'camera' %} Սքանավորել էջը</button><button class="primary">Պահպանել առաջընթացը</button></div>
+    </form>
+  {% endif %}
+</dialog>

@@ -1,0 +1,24 @@
+{% extends 'books/base.html' %}{% load readlink %}
+{% block title %}Ընթերցանության առաջընթաց · ReadLink{% endblock %}
+{% block main %}
+<section class="panel heading"><div class="row"><h1>Ընթերցանության առաջընթաց</h1><button class="secondary" type="button" data-open="goals">{% icon 'settings' %} Նպատակներ</button></div><p>Հետևիր ընթերցած էջերին և ժամանակին։</p></section>
+<div class="stats">
+  <section class="panel"><h3>Օրական նպատակ</h3><strong>{{ today }} / {{ user.daily_goal }}</strong><progress value="{{ today }}" max="{{ user.daily_goal }}"></progress></section>
+  <section class="panel"><h3>Վերջին 7 օրվա նպատակը</h3><strong>{{ week }} / {{ user.weekly_goal }}</strong><progress value="{{ week }}" max="{{ user.weekly_goal }}"></progress></section>
+  <section class="panel"><h3>Վերջին 7 օրվա ժամանակը</h3><strong>{{ minutes }} րոպե</strong></section>
+  <section class="panel"><h3>Ավարտված գրքեր</h3><strong>{{ completed }}</strong></section>
+</div>
+<section class="panel"><h2>Վերջին 7 օրը</h2><div class="table-wrap"><table><thead><tr><th scope="col">Ամսաթիվ</th><th scope="col">Էջեր</th><th scope="col">Րոպեներ</th></tr></thead><tbody>{% for day in days %}<tr><th scope="row">{{ day.label }}</th><td>{{ day.pages }}</td><td>{{ day.minutes }}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><div class="panel-heading"><h2>Ընթերցվում են</h2></div><div class="book-grid">{% include 'books/book_cards.html' with books=reading %}</div></section>
+{% endblock %}
+{% block dialogs %}
+{% for book in reading %}{% include 'books/book_dialog.html' %}{% endfor %}
+<dialog class="modal" id="goals">
+  <div class="row"><h2>Ընթերցանության նպատակներ</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <form method="post" action="{% url 'preferences' %}" class="form-stack">{% csrf_token %}<input type="hidden" name="section" value="goals">
+    <label>Էջեր մեկ օրում<input type="number" name="daily" min="1" max="10000" required value="{{ user.daily_goal }}"></label>
+    <label>Էջեր յոթ օրում<input type="number" name="weekly" min="1" max="70000" required value="{{ user.weekly_goal }}"></label>
+    <button class="primary">Պահպանել</button>
+  </form>
+</dialog>
+{% endblock %}

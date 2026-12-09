@@ -1,0 +1,62 @@
+{% load static readlink %}
+<dialog id="add-book" class="modal">
+  <div class="row"><h2>Ավելացնել գիրք</h2><button class="close" type="button" data-close aria-label="Փակել">×</button></div>
+  <form method="post" action="{% url 'add_book' %}" enctype="multipart/form-data" class="form-stack">{% csrf_token %}
+    <label>Վերնագիր<input name="title" maxlength="220" required></label>
+    <label>Հեղինակ<input name="author" maxlength="180"></label>
+    <div class="form-row"><label>Ձևաչափ<select name="format" data-book-format><option value="print">Տպագիր</option><option value="pdf">PDF</option></select></label>
+    <label data-print-pages>Էջերի քանակը<input name="total" type="number" min="1" max="100000" required></label></div>
+    <label>Ժանր կամ կատեգորիա<input name="genre" list="genres" maxlength="80"><datalist id="genres">{% for genre in genres %}<option value="{{ genre }}">{% endfor %}</datalist></label>
+    <label data-pdf-file hidden>PDF ֆայլ<input type="file" name="pdf" accept="application/pdf,.pdf" disabled></label>
+    <label>Գրքի կազմը<input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label>
+    <button class="primary">{% icon 'plus' %} Ավելացնել</button>
+  </form>
+</dialog>
+<dialog id="scan" class="modal wide">
+  <div class="row"><h2>Սքանավորել էջը</h2><button class="close" type="button" data-close aria-label="Փակել">×</button></div>
+  <div class="scan-layout" data-ocr-url="{% url 'ocr' %}">
+    <div class="scan-media"><img data-scan-image src="{% static 'books/scan.webp' %}" alt="Գրքի էջի նախադիտում"><video data-camera playsinline autoplay muted hidden></video>
+      <div class="scan-actions">
+        <button class="primary" type="button" data-camera-start>{% icon 'camera' %} Միացնել տեսախցիկը</button>
+        <button class="primary" type="button" data-camera-capture hidden>{% icon 'camera' %} Լուսանկարել</button>
+        <label class="secondary file-label">Ընտրել լուսանկար<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-scan-input></label>
+        <button class="quiet" type="button" data-scan-example>Փորձել օրինակով</button>
+      </div>
+    </div>
+    <form method="post" action="{% url 'save_note' %}" class="form-stack" data-scan-form>{% csrf_token %}<input type="hidden" name="kind" value="memory">
+      <label>Ճանաչված կամ մուտքագրված տեքստ<textarea name="quote" rows="5" maxlength="15000"></textarea></label>
+      <p class="scan-status" data-scan-status aria-live="polite"></p>
+      {% if book_choices %}
+      <label>Գիրք<select name="book" required><option value="">Ընտրել գիրքը</option>{% for book in book_choices %}<option value="{{ book.pk }}">{{ book.title }}</option>{% endfor %}</select></label>
+      <div class="form-row"><label>Էջ<input type="number" name="page" min="1" value="1" required></label><label>Պիտակներ<input name="tags" maxlength="220"></label></div>
+      <label>Իմ նշումը<textarea name="body" rows="2" maxlength="10000"></textarea></label>
+      <button class="primary">Պահպանել հատվածը</button>
+      {% else %}<button class="primary" type="button" data-open="add-book">Ավելացնել գիրք</button>{% endif %}
+    </form>
+  </div>
+</dialog>
+<dialog id="profile" class="modal">
+  <div class="row"><h2>Խմբագրել պրոֆիլը</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <form method="post" class="form-stack" enctype="multipart/form-data" action="{% url 'profile' %}">{% csrf_token %}
+    <div class="profile-photo">{% if user.avatar %}<img class="avatar" src="{% url 'avatar' %}" alt="">{% endif %}<label>Պրոֆիլի լուսանկար<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label></div>
+    <label>Անուն<input name="first_name" autocomplete="given-name" value="{{ user.first_name }}" maxlength="150"></label>
+    <label>Ազգանուն<input name="last_name" autocomplete="family-name" value="{{ user.last_name }}" maxlength="150"></label>
+    <label>Էլ. փոստի հասցե<input type="email" name="email" autocomplete="email" value="{{ user.email }}" required></label>
+    <label>Հեռախոսահամար<input type="tel" name="phone" autocomplete="tel" value="{{ user.phone }}" maxlength="32"></label>
+    <button class="primary">Պահպանել</button>
+  </form>
+</dialog>
+<dialog id="columns" class="modal">
+  <div class="row"><h2>«Բացահայտել» էջի դասավորություն</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <form method="post" class="form-stack" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="columns">
+    <label>Սյուների քանակը մեծ էկրանին<select name="columns">{% for count in '4568' %}<option {% if count == user.discover_columns|stringformat:"s" %}selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
+    <button class="primary">Պահպանել</button>
+  </form>
+</dialog>
+<dialog id="interests" class="modal">
+  <div class="row"><h2>Ընթերցանության հետաքրքրություններ</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <form method="post" class="form-stack" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="interests">
+    <div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}" {% if genre in user.interests %}checked{% endif %}> {{ genre }}</label>{% endfor %}</div>
+    <button class="primary">Պահպանել</button>
+  </form>
+</dialog>

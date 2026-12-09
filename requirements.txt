@@ -1,0 +1,6 @@
+Django==5.2.20
+psycopg[binary]==3.3.10
+Authlib==1.9.11
+requests>=2.32,<3
+PyMuPDF==1.26.6
+Pillow>=11.3,<14

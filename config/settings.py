@@ -1,0 +1,79 @@
+import os
+import secrets
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(os.getenv("READLINK_DATA", BASE_DIR / "data")).resolve()
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+secret_file = DATA_DIR / ".secret"
+if not os.getenv("READLINK_SECRET"):
+    try:
+        with secret_file.open("x") as key:
+            key.write(secrets.token_urlsafe(64))
+        secret_file.chmod(0o600)
+    except FileExistsError:
+        pass
+SECRET_KEY = os.getenv("READLINK_SECRET") or secret_file.read_text()
+DEBUG = os.getenv("READLINK_DEBUG", "0") == "1"
+ALLOWED_HOSTS = os.getenv("READLINK_HOSTS", "localhost,127.0.0.1,[::1]").split(",")
+ROOT_URLCONF = "config.urls"
+INSTALLED_APPS = [
+    "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
+    "django.contrib.messages", "django.contrib.staticfiles", "books",
+]
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+TEMPLATES = [{
+    "BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True,
+    "OPTIONS": {"context_processors": [
+        "django.template.context_processors.request", "django.contrib.auth.context_processors.auth",
+        "django.contrib.messages.context_processors.messages",
+    ]},
+}]
+database_url = os.getenv("DATABASE_URL")
+if database_url:
+    db = urlsplit(database_url)
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.postgresql", "NAME": unquote(db.path.lstrip("/")),
+        "USER": unquote(db.username or ""), "PASSWORD": unquote(db.password or ""),
+        "HOST": db.hostname or "", "PORT": db.port or 5432,
+    }}
+else:
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.sqlite3", "NAME": DATA_DIR / "readlink.sqlite3",
+        "OPTIONS": {"timeout": 20},
+    }}
+AUTH_USER_MODEL = "books.Account"
+LOGIN_URL = "login"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+LANGUAGE_CODE = "hy"
+TIME_ZONE = os.getenv("READLINK_TIME_ZONE", "Asia/Yerevan")
+USE_TZ = True
+STATIC_URL = "/static/"
+MEDIA_ROOT = DATA_DIR / "uploads"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
+EMAIL_HOST = os.getenv("SMTP_HOST", "")
+EMAIL_PORT = int(os.getenv("SMTP_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("SMTP_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("SMTP_TLS", "1") == "1"
+EMAIL_TIMEOUT = 10
+EMAIL_BACKEND = ("django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
+                 else "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = os.getenv("SMTP_FROM", "ReadLink <readlink@localhost>")
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+DEMO_ENABLED = os.getenv("READLINK_DEMO", "1") == "1"
+OCR_LANGUAGES = os.getenv("OCR_LANGUAGES", "hye+eng")

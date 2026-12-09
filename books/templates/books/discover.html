@@ -1,0 +1,30 @@
+{% extends 'books/base.html' %}{% load readlink %}
+{% block title %}Բացահայտել գրքեր · ReadLink{% endblock %}
+{% block main %}
+<section class="panel heading"><h1>Բացահայտել գրքեր</h1><p>Գտիր գիրք ըստ վերնագրի, հեղինակի կամ թեմայի։</p></section>
+<section class="panel discover">
+  <form method="get" class="filters">
+    {% include 'books/filters.html' with placeholder='Որոնել գրքեր...' %}
+    <select name="genre" aria-label="Ժանր"><option value="">Բոլոր ժանրերը</option>{% for genre in genres %}<option {% if request.GET.genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select><button class="secondary">Որոնել</button>
+  </form>
+  <div class="book-grid catalog cols-{{ user.discover_columns }}">
+  {% for book in catalog %}
+    <article class="book-card">
+      <button type="button" class="cover-button" data-open="catalog-{{ book.key }}" aria-label="{{ book.title }}"><img class="cover" src="{{ book.cover }}" alt="{{ book.title }}"></button>
+      <button type="button" class="card-title" data-open="catalog-{{ book.key }}">{{ book.title }}</button><p>{{ book.author }}</p>
+      <span class="tag">{% if book.format == 'pdf' %}{% icon 'file' %} PDF{% else %}{% icon 'book' %} Տպագիր{% endif %}</span>
+    </article>
+  {% empty %}<p class="empty">Որոնման արդյունք չկա։</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block dialogs %}
+{% for book in catalog %}
+<dialog class="modal" id="catalog-{{ book.key }}">
+  <div class="row"><h2>{{ book.title }}</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <div class="book-details"><img class="cover" src="{{ book.cover }}" alt=""><div><p>{{ book.author }}</p><p>{{ book.genre }}</p><p>{{ book.description }}</p></div></div>
+  {% if book.key in owned_keys %}<a class="primary" href="{% url 'home' %}?all=1">Բացել գրադարանը</a>
+  {% else %}<form action="{% url 'add_book' %}" method="post">{% csrf_token %}<input type="hidden" name="catalog" value="{{ book.key }}"><button class="primary">{% icon 'plus' %} Ավելացնել գրադարանին</button></form>{% endif %}
+</dialog>
+{% endfor %}
+{% endblock %}

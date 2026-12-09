@@ -1,0 +1,37 @@
+{% extends 'books/shell.html' %}{% load static readlink %}
+{% block body %}
+<header class="top">
+  <a class="brand" href="{% url 'home' %}"><img src="{% static 'books/logo.webp' %}" alt="ReadLink"></a>
+  <p class="slogan">ԱՆՍԱՀՄԱՆ ԳՐՔԵՐ, ԱՆՍԱՀՄԱՆ ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ։</p>
+  <div class="top-tools">
+    <span class="locale" title="Հավելվածի լեզուն՝ հայերեն">🇦🇲 <span>Հայերեն</span></span>
+    <details class="settings"><summary aria-label="Կարգավորումներ" title="Կարգավորումներ">{% icon 'settings' %}</summary>
+      <div class="dropdown">
+        <button type="button" data-open="interests">Ընթերցանության հետաքրքրություններ</button>
+        <button type="button" data-open="columns">«Բացահայտել» էջի դասավորություն</button>
+      </div>
+    </details>
+    <details class="settings"><summary aria-label="Պրոֆիլ" title="{{ user.display_name }}">
+      {% if user.avatar %}<img class="avatar" src="{% url 'avatar' %}" alt="">
+      {% elif user.email|slice:"-17:" == "@readlink.invalid" %}<img class="avatar" src="{% static 'books/avatar.webp' %}" alt="">
+      {% else %}<span class="avatar initials">{{ user.display_name|slice:":1"|upper }}</span>{% endif %}
+      <span class="profile-arrow">⌄</span></summary>
+      <div class="dropdown"><strong>{{ user.display_name }}</strong><small>{{ active_count }} ընթերցվող գիրք</small>
+        <button type="button" data-open="profile">Խմբագրել պրոֆիլը</button>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Դուրս գալ</button></form>
+      </div>
+    </details>
+  </div>
+</header>
+<div class="app-layout">
+  <nav class="main-nav" aria-label="Հիմնական ընտրացանկ">
+    <a class="{% if nav == 'home' %}active{% endif %}" href="{% url 'home' %}" aria-label="Գրադարան" title="Գրադարան">{% icon 'book' %}<span>Գրադարան</span></a>
+    <a class="{% if nav == 'notes' %}active{% endif %}" href="{% url 'notes' %}" aria-label="Նշումներ" title="Նշումներ">{% icon 'note' %}<span>Նշումներ</span></a>
+    <a class="{% if nav == 'journey' %}active{% endif %}" href="{% url 'journey' %}" aria-label="Առաջընթաց" title="Առաջընթաց">{% icon 'chart' %}<span>Առաջընթաց</span></a>
+    <a class="{% if nav == 'discover' %}active{% endif %}" href="{% url 'discover' %}" aria-label="Բացահայտել" title="Բացահայտել">{% icon 'compass' %}<span>Բացահայտել</span></a>
+  </nav>
+  <main class="main">{% block main %}{% endblock %}</main>
+</div>
+{% include 'books/dialogs.html' %}
+{% block dialogs %}{% endblock %}
+{% endblock %}
