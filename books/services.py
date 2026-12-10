@@ -1,12 +1,10 @@
 import io
-import os
 import re
-import subprocess
 from datetime import timedelta
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import pymupdf
+import pytesseract
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -15,6 +13,8 @@ from django.utils import timezone
 from PIL import Image, ImageOps
 
 from .models import Book, ReadingDay
+
+pytesseract.pytesseract.tesseract_cmd = settings.TESSERACT_CMD
 
 ASSET_DIR = Path(__file__).parent / "static" / "books"
 MAX_PDF = 35 * 1024 * 1024
@@ -67,18 +67,11 @@ def recognize(upload):
     languages = settings.OCR_LANGUAGES
     if not re.fullmatch(r"[a-z]+(?:\+[a-z]+)*", languages):
         raise ValidationError("Ստուգիր OCR_LANGUAGES կարգավորումը։")
-    command = os.getenv("TESSERACT_CMD", "tesseract")
     try:
-        with TemporaryDirectory() as directory:
-            image_path = Path(directory) / "page.png"
-            image.save(image_path)
-            result = subprocess.run(
-                [command, str(image_path), "stdout", "-l", languages, "--psm", "3"],
-                capture_output=True, timeout=25, check=True,
-            )
-    except (OSError, subprocess.SubprocessError) as error:
+        result = pytesseract.image_to_string(image, lang=languages, config="--psm 3", timeout=25)
+    except (OSError, RuntimeError) as error:
         raise ValidationError("OCR-ը հասանելի չէ։ Ստուգիր Tesseract-ը և լեզվական փաթեթները կամ մուտքագրիր տեքստը ձեռքով։") from error
-    return result.stdout.decode("utf-8", errors="replace").strip()[:15000]
+    return result.strip()[:15000]
 
 
 @transaction.atomic

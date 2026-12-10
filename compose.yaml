@@ -1,18 +1,51 @@
 services:
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-readlink}
+      POSTGRES_USER: ${POSTGRES_USER:-readlink}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-readlink_local}
+      READLINK_SECRET: ${READLINK_SECRET:-}
+      READLINK_DEMO: ${READLINK_DEMO:-1}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-hye+eng}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-ReadLink <readlink@localhost>}
+      SMTP_TLS: ${SMTP_TLS:-1}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:${READLINK_PORT:-8000}:8000"
+    volumes:
+      - readlink_app:/var/lib/readlink
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: readlink
-      POSTGRES_USER: readlink
-      POSTGRES_PASSWORD: readlink_local
-    ports:
-      - "127.0.0.1:5432:5432"
+      POSTGRES_DB: ${POSTGRES_DB:-readlink}
+      POSTGRES_USER: ${POSTGRES_USER:-readlink}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-readlink_local}
     volumes:
       - readlink_db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U readlink -d readlink"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 3s
       timeout: 3s
-      retries: 15
+      retries: 20
+
 volumes:
+  readlink_app:
   readlink_db:

@@ -38,19 +38,26 @@ TEMPLATES = [{
         "django.contrib.messages.context_processors.messages",
     ]},
 }]
-database_url = os.getenv("DATABASE_URL")
-if database_url:
+postgres = {
+    "ENGINE": "django.db.backends.postgresql",
+    "NAME": os.getenv("POSTGRES_DB", "readlink"),
+    "USER": os.getenv("POSTGRES_USER", "readlink"),
+    "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
+    "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
+    "PORT": os.getenv("POSTGRES_PORT", "5432"),
+}
+if database_url := os.getenv("DATABASE_URL"):
     db = urlsplit(database_url)
-    DATABASES = {"default": {
-        "ENGINE": "django.db.backends.postgresql", "NAME": unquote(db.path.lstrip("/")),
-        "USER": unquote(db.username or ""), "PASSWORD": unquote(db.password or ""),
-        "HOST": db.hostname or "", "PORT": db.port or 5432,
-    }}
-else:
-    DATABASES = {"default": {
-        "ENGINE": "django.db.backends.sqlite3", "NAME": DATA_DIR / "readlink.sqlite3",
-        "OPTIONS": {"timeout": 20},
-    }}
+    if db.scheme not in {"postgres", "postgresql"}:
+        raise ValueError("DATABASE_URL must use postgres:// or postgresql://.")
+    postgres.update({
+        "NAME": unquote(db.path.lstrip("/")),
+        "USER": unquote(db.username or ""),
+        "PASSWORD": unquote(db.password or ""),
+        "HOST": db.hostname or "",
+        "PORT": db.port or 5432,
+    })
+DATABASES = {"default": postgres}
 AUTH_USER_MODEL = "books.Account"
 LOGIN_URL = "login"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -77,3 +84,4 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
 DEMO_ENABLED = os.getenv("READLINK_DEMO", "1") == "1"
 OCR_LANGUAGES = os.getenv("OCR_LANGUAGES", "hye+eng")
+TESSERACT_CMD = os.getenv("TESSERACT_CMD", "tesseract")
