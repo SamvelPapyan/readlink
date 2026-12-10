@@ -109,3 +109,72 @@ class LocalFlows(TestCase):
         token = self.client.cookies["csrftoken"].value
         result = self.client.patch(detail, {"position": 40}, content_type="application/json", HTTP_X_CSRFTOKEN=token)
         self.assertEqual(result.json()["position"], 40)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend", EMAIL_HOST="")
+    def test_missing_smtp_does_not_create_verification_challenge(self):
+        self.assertContains(self.client.post(reverse("signup"), {"email": "mail@example.test"}),
+                            "Էլ. փոստով ուղարկումն այս պահին հասանելի չէ։")
+        from .models import EmailChallenge
+        self.assertFalse(EmailChallenge.objects.filter(email="mail@example.test").exists())
+
+    def test_pdf_note_highlights_only_the_selected_occurrence(self):
+        import pymupdf
+        self.client.force_login(self.owner)
+        with pymupdf.open() as pdf:
+            pdf.new_page().insert_text((40, 40), "Same quote. Same quote.")
+            upload = SimpleUploadedFile("repeat.pdf", pdf.tobytes(), content_type="application/pdf")
+        self.client.post(reverse("add_book"), {"title": "Repeated quote", "format": "pdf", "pdf": upload})
+        book = Book.objects.get(owner=self.owner)
+        url = reverse("reader", args=[book.pk])
+        response = self.client.post(reverse("save_note"), {
+            "origin": "reader", "book": book.pk, "page": 1, "kind": "note",
+            "quote": "Same quote.", "quote_start": 12, "body": "Second occurrence",
+        }, follow=True)
+        note = Note.objects.get(book=book)
+        self.assertEqual(note.quote_start, 12)
+        self.assertContains(response, 'Same quote. <mark id="focused-note" class="note-focus">Same quote.</mark>')
+        self.assertContains(self.client.get(url), "Same quote. <mark>Same quote.</mark>")
+        self.assertContains(self.client.get(reverse("notes")), f'{url}?p=1&amp;note={note.pk}')
+
+    def test_external_catalog_import_is_idempotent_and_signed(self):
+        from django.core import signing
+        from .views import LIBRARY_TOKEN
+
+        self.client.force_login(self.owner)
+        work = {"id": "ol:OL3W", "title": "Open Library example", "author": "Writer",
+                "genre": "", "format": "print", "total": 175,
+                "cover": "https://covers.openlibrary.org/b/id/1-M.jpg",
+                "url": "https://openlibrary.org/works/OL3W", "source": "Open Library"}
+        with patch("books.views.search_books", return_value=[work]):
+            self.assertContains(self.client.get(reverse("discover")), work["title"])
+
+        destination = reverse("add_book")
+        token = signing.dumps(work, salt=LIBRARY_TOKEN)
+        self.client.post(destination, {"external_book": token + "invalid"})
+        self.assertFalse(Book.objects.filter(owner=self.owner).exists())
+        for _ in range(2):
+            self.client.post(destination, {"external_book": token, "total": 175})
+        book = Book.objects.get(owner=self.owner)
+        self.assertEqual((book.external_id, book.total_pages, book.external_cover), (work["id"], 175, work["cover"]))
+
+    def test_external_pdf_is_saved_and_opens_in_reader(self):
+        from django.core import signing
+        from .views import LIBRARY_TOKEN
+
+        self.client.force_login(self.owner)
+        record = {"id": "ia:test-public-pdf", "format": "pdf", "title": "Archived book",
+                  "author": "Author", "genre": "", "cover": "", "total": None}
+
+        def archived_pdf(identifier, temporary):
+            self.assertEqual(identifier, "test-public-pdf")
+            return SimpleUploadedFile("public.pdf", (ASSET_DIR / "sample.pdf").read_bytes())
+
+        with patch("books.views.download_pdf", side_effect=archived_pdf):
+            response = self.client.post(reverse("add_book"), {
+                "external_book": signing.dumps(record, salt=LIBRARY_TOKEN),
+            }, follow=True)
+        book = Book.objects.get(owner=self.owner, external_id=record["id"])
+        self.assertTrue(book.pdf)
+        self.assertEqual(book.total_pages, 8)
+        self.assertContains(response, "Archived book")
+        self.assertNotContains(response, "Ընթերցման օրինակ")

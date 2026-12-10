@@ -72,16 +72,17 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 EMAIL_HOST = os.getenv("SMTP_HOST", "")
-EMAIL_PORT = int(os.getenv("SMTP_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("SMTP_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("SMTP_PASSWORD", "")
-EMAIL_USE_TLS = os.getenv("SMTP_TLS", "1") == "1"
+EMAIL_USE_SSL = os.getenv("SMTP_SSL", "0") == "1"
+EMAIL_USE_TLS = (os.getenv("SMTP_TLS") or ("0" if EMAIL_USE_SSL else "1")) == "1"
+EMAIL_PORT = int(os.getenv("SMTP_PORT") or (465 if EMAIL_USE_SSL else 587))
 EMAIL_TIMEOUT = 10
-EMAIL_BACKEND = ("django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
-                 else "django.core.mail.backends.console.EmailBackend")
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 DEFAULT_FROM_EMAIL = os.getenv("SMTP_FROM", "ReadLink <readlink@localhost>")
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
 DEMO_ENABLED = os.getenv("READLINK_DEMO", "1") == "1"
-OCR_LANGUAGES = os.getenv("OCR_LANGUAGES", "hye+eng")
+OCR_LANGUAGES = os.getenv("OCR_LANGUAGES", "hye+eng+rus")
 TESSERACT_CMD = os.getenv("TESSERACT_CMD", "tesseract")
+LIBRARY_CONTACT_EMAIL = os.getenv("LIBRARY_CONTACT_EMAIL", "")

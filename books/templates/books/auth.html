@@ -9,7 +9,7 @@
     <span class="locale">🇦🇲 Հայերեն</span>
     {% if mode == 'verify' %}
       <h1>Հաստատման կոդ</h1><p><strong>{{ email }}</strong></p>
-      {% if mail_console %}<p>Տեղային ռեժիմում կոդը ցուցադրվում է սերվերի տերմինալում։</p>{% else %}<p>Մուտքագրիր էլ. փոստով ստացված 6-նիշանոց կոդը։</p>{% endif %}
+      <p>Մուտքագրիր էլ. փոստով ստացված 6-նիշանոց կոդը։</p>
       <form method="post" class="form-stack">{% csrf_token %}
         <label>6-նիշանոց կոդ<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
         <button class="primary">Հաստատել</button><button class="secondary" name="resend" value="1" formnovalidate>Նորից ուղարկել</button>

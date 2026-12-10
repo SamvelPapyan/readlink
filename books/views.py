@@ -1,9 +1,12 @@
 import re
 from collections import defaultdict
 from secrets import token_hex
+from tempfile import TemporaryFile
+from urllib.parse import urlencode
 
 import pymupdf
 from django.contrib import messages
+from django.core import signing
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
@@ -16,12 +19,18 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .auth_views import begin_email
-from .catalog import CATALOG, EXAMPLE_QUOTE, GENRES, add_catalog, items
+from .catalog import CATALOG, EXAMPLE_QUOTE, GENRES, add_catalog
+from .library_api import download_pdf, search_books
 from .models import Account, Book, Note, ReadingDay
 from .services import (clean_image, image_bytes, inspect_pdf, open_pdf, recognize,
                        recent_days, update_progress)
 
 COLUMNS = (4, 5, 6, 8)
+LIBRARY_TOKEN = "readlink.external-library"
+SUBJECTS = {
+    "Ինքնազարգացում": "self-help", "Արտադրողականություն": "time management",
+    "Հոգեբանություն": "psychology", "Հաղորդակցություն": "communication",
+}
 THEMES = {"day": "Լուսավոր", "night": "Մուգ", "sepia": "Սեպիա"}
 FONTS = {"serif": "Serif", "sans": "Sans serif"}
 TOUR = [
@@ -102,18 +111,79 @@ def home(request):
 
 @login_required
 def discover(request):
-    term = request.GET.get("q", "").strip().casefold()
+    term = request.GET.get("q", "").strip()[:120]
     genre = request.GET.get("genre", "")
-    catalog = [item for item in items() if term in " ".join(
-        [item["title"], item["author"], item["genre"]]).casefold() and (not genre or item["genre"] == genre)]
-    catalog.sort(key=lambda item: item["genre"] not in request.user.interests)
-    return page(request, "discover", catalog=catalog, columns=COLUMNS,
-                owned_keys=set(owner_books(request.user).values_list("catalog_key", flat=True)))
+    kind = "pdf" if request.GET.get("format") == "pdf" else "print"
+    error = ""
+    try:
+        records = search_books(term, SUBJECTS.get(genre, ""), kind)
+    except ValidationError as exc:
+        records, error = [], exc.messages[0]
+    catalog = [{**record, "token": signing.dumps(record, salt=LIBRARY_TOKEN)} for record in records]
+    owned = dict(owner_books(request.user).filter(external_id__in=[record["id"] for record in catalog])
+                 .values_list("external_id", "pk"))
+    for record in catalog:
+        record["owned_pk"] = owned.get(record["id"])
+    return page(request, "discover", catalog=catalog, library_error=error, selected_format=kind)
+
+
+def store_book(book, pdf=None, cover=None):
+    try:
+        if pdf:
+            book.pdf.save(f"{token_hex(18)}.pdf", pdf, save=False)
+        if cover:
+            book.cover.save(f"{token_hex(18)}.jpg", ContentFile(image_bytes(cover)), save=False)
+        book.save()
+    except Exception:
+        for saved_file in (book.pdf, book.cover):
+            if saved_file:
+                saved_file.delete(save=False)
+        raise
+    return book
+
+
+def import_library_book(user, token, total):
+    try:
+        record = signing.loads(token, salt=LIBRARY_TOKEN, max_age=3600)
+    except signing.BadSignature as error:
+        raise ValidationError("Որոնման արդյունքի ժամկետն անցել է։ Կրկին որոնիր գիրքը։") from error
+
+    books = owner_books(user)
+    book = books.filter(external_id=record["id"]).first()
+    if book:
+        return book
+    digital = record["format"] == Book.Format.PDF
+    with TemporaryFile() as temporary:
+        pdf = download_pdf(record["id"].removeprefix("ia:"), temporary) if digital else None
+        pages = inspect_pdf(pdf) if digital else number(total or record["total"], 1, 100000, "Էջերի քանակը")
+        with transaction.atomic():
+            Account.objects.select_for_update().get(pk=user.pk)
+            existing = books.filter(external_id=record["id"]).first()
+            if existing:
+                return existing
+            return store_book(Book(
+                owner=user, title=record["title"], author=record["author"],
+                genre=record["genre"], format=record["format"], total_pages=pages,
+                external_id=record["id"], external_cover=record["cover"],
+            ), pdf=pdf)
 
 
 @require_POST
 @login_required
 def add_book(request):
+    if token := request.POST.get("external_book"):
+        try:
+            book = import_library_book(request.user, token, request.POST.get("total"))
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            params = urlencode({"q": request.POST.get("q", "")[:120],
+                                "format": request.POST.get("format", "")[:8],
+                                "genre": request.POST.get("genre", "")[:80]})
+            return redirect(f'{reverse("discover")}?{params}')
+        messages.success(request, "Գիրքն ավելացված է։")
+        if book.format == Book.Format.PDF:
+            return redirect("reader", pk=book.pk)
+        return redirect(reverse("home") + "?all=1")
     key = request.POST.get("catalog")
     if key:
         if key not in CATALOG:
@@ -136,17 +206,7 @@ def add_book(request):
         book = Book(owner=request.user, title=title, format=kind, total_pages=total,
                     author=request.POST.get("author", "").strip()[:180],
                     genre=request.POST.get("genre", "").strip()[:80])
-        try:
-            if pdf:
-                book.pdf.save(f"{token_hex(18)}.pdf", pdf, save=False)
-            if cover:
-                book.cover.save(f"{token_hex(18)}.jpg", ContentFile(image_bytes(cover)), save=False)
-            book.save()
-        except Exception:
-            for saved_file in (book.pdf, book.cover):
-                if saved_file:
-                    saved_file.delete(save=False)
-            raise
+        store_book(book, pdf=pdf, cover=cover)
     except ValidationError as error:
         messages.error(request, error.messages[0])
     else:
@@ -193,17 +253,27 @@ def save_note(request):
     choice = request.POST.get("book", "")
     book = owned_book(request, int(choice)) if choice.isdecimal() and len(choice) < 18 else None
     origin = request.POST.get("origin")
-    target = reverse("reader", args=[book.pk]) + "?p=" + request.POST.get("page", "")[:8] if origin == "reader" and book else reverse("notes")
+    target = reverse("reader", args=[book.pk]) if origin == "reader" and book else reverse("notes")
     try:
         kind = request.POST.get("kind", "")
-        quote, body = request.POST.get("quote", "").strip()[:15000], request.POST.get("body", "").strip()[:10000]
+        quote, body = request.POST.get("quote", "").replace("\r\n", "\n").strip()[:15000], request.POST.get("body", "").strip()[:10000]
         if not book or kind not in (Note.Kind.NOTE, Note.Kind.HIGHLIGHT, Note.Kind.MEMORY) or not (quote or body):
             raise ValidationError("Ընտրիր գիրքը և մուտքագրիր նշումը կամ ընդգծված հատվածը։")
         if kind == Note.Kind.HIGHLIGHT and not quote:
             raise ValidationError("Ընտրիր ընդգծվող տեքստը։")
         page_num = number(request.POST.get("page") or 1, 1, book.total_pages, "Էջը")
-        Note.objects.create(book=book, page=page_num, kind=kind, quote=quote, body=body,
-                            tags=request.POST.get("tags", "").strip()[:220])
+        raw_start = request.POST.get("quote_start", "")
+        offset = None
+        if quote and book.format == Book.Format.PDF and raw_start.isascii() and raw_start.isdecimal() and len(raw_start) <= 8:
+            with open_pdf(book) as pdf:
+                _, text = reader_text(book, pdf[page_num - 1])
+            start = int(raw_start)
+            if text[start:start + len(quote)] == quote:
+                offset = start
+        note = Note.objects.create(book=book, page=page_num, kind=kind, quote=quote, quote_start=offset, body=body,
+                                   tags=request.POST.get("tags", "").strip()[:220])
+        if origin == "reader":
+            target += "?" + urlencode({"p": page_num, "note": note.pk})
         messages.success(request, "Նշումը պահպանված է։")
     except ValidationError as error:
         messages.error(request, error.messages[0])
@@ -224,7 +294,7 @@ def ocr(request):
     try:
         if request.POST.get("example"):
             return JsonResponse({"text": EXAMPLE_QUOTE, "example": True})
-        result = recognize(request.FILES.get("image"))
+        result = recognize(request.FILES.get("image"), request.POST.get("language", "mixed"))
         if not result:
             raise ValidationError("Տեքստ չճանաչվեց։ Փորձիր ավելի պարզ լուսանկար կամ մուտքագրիր հատվածը։")
         return JsonResponse({"text": result})
@@ -334,25 +404,44 @@ def cover_file(request, pk):
         raise Http404 from error
 
 
-def marked_segments(text, quotes):
+def reader_text(book, pdf_page):
+    text = pdf_page.get_text(sort=True).strip()
+    if book.catalog_key and not book.pdf and "\n" in text:
+        return text.split("\n", 1)
+    return "", text
+
+
+def marked_segments(text, notes, focused_id=None):
     spans = []
-    for quote in sorted(set(quotes), key=len, reverse=True):
+    for note in notes:
+        quote = note.quote.strip()
         if not quote:
             continue
-        # Textareas normalize line endings and PDF selections may wrap across lines.
-        pattern = r"\s+".join(re.escape(word) for word in quote.split())
-        if not pattern:
-            continue
-        for match in re.finditer(pattern, text):
-            left, right = match.span()
-            if not any(left < end and start < right for start, end in spans):
-                spans.append((left, right))
+        start = note.quote_start
+        if start is not None and text[start:start + len(quote)] == quote:
+            matches = [(start, start + len(quote))]
+        else:
+            # Legacy notes may have no position or may span PDF line wraps.
+            pattern = r"\s+".join(re.escape(word) for word in quote.split())
+            matches = [match.span() for match in re.finditer(pattern, text)]
+        for index, (left, right) in enumerate(matches):
+            focus = note.pk == focused_id and index == 0
+            spans.append((left, right, focus))
+
+    merged = []
+    for left, right, focus in sorted(spans):
+        if merged and left < merged[-1][1]:
+            previous, end, was_focused = merged[-1]
+            merged[-1] = (previous, max(end, right), was_focused or focus)
+        else:
+            merged.append((left, right, focus))
+
     cursor = 0
     segments = []
-    for left, right in sorted(spans):
-        segments.extend([(text[cursor:left], False), (text[left:right], True)])
+    for left, right, focus in merged:
+        segments.extend([(text[cursor:left], False, False), (text[left:right], True, focus)])
         cursor = right
-    segments.append((text[cursor:], False))
+    segments.append((text[cursor:], False, False))
     return segments
 
 
@@ -369,19 +458,17 @@ def reader(request, pk):
         book = update_progress(request.user, pk, position=current)
     page_numbers = list(range(current, min(current + 1, book.total_pages) + 1))
     highlights = defaultdict(list)
-    for note in Note.objects.filter(book=book, page__in=page_numbers, kind=Note.Kind.HIGHLIGHT):
-        highlights[note.page].append(note.quote)
+    for note in Note.objects.filter(book=book, page__in=page_numbers).exclude(quote="").exclude(kind=Note.Kind.BOOKMARK):
+        highlights[note.page].append(note)
+    raw_focus = request.GET.get("note", "")
+    focused_id = int(raw_focus) if raw_focus.isdecimal() and len(raw_focus) < 18 else None
     documents = []
     with open_pdf(book) as pdf:
         outline = [(label, index) for _, label, index in pdf.get_toc() if 1 <= index <= book.total_pages]
         for page_num in page_numbers:
-            pdf_page = pdf[page_num - 1]
-            value = pdf_page.get_text(sort=True).strip()
-            heading = ""
-            if book.catalog_key and "\n" in value:
-                heading, value = value.split("\n", 1)
-            documents.append({"page": page_num, "heading": heading, "text": value,
-                              "segments": marked_segments(value, highlights[page_num])})
+            heading, text = reader_text(book, pdf[page_num - 1])
+            documents.append({"page": page_num, "heading": heading, "text": text,
+                              "segments": marked_segments(text, highlights[page_num], focused_id)})
     bookmarks = list(Note.objects.filter(book=book, kind=Note.Kind.BOOKMARK).order_by("page").values_list("page", flat=True))
     return page(request, "reader", book=book, current=current, documents=documents, outline=outline,
                 bookmarks=bookmarks, all_pages=range(1, book.total_pages + 1), themes=THEMES, fonts=FONTS,

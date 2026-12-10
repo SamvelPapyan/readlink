@@ -23,7 +23,7 @@
   {% if note.quote %}<blockquote>{{ note.quote|linebreaksbr }}</blockquote>{% endif %}
   {% if note.body %}<p>{{ note.body|linebreaksbr }}</p>{% endif %}
   {% if note.tags %}<p class="tag">{{ note.tags }}</p>{% endif %}
-  <div class="row end">{% if note.book.format == 'pdf' %}<a class="primary" href="{% url 'reader' note.book_id %}?p={{ note.page }}">Բացել էջը</a>{% endif %}
+  <div class="row end">{% if note.book.format == 'pdf' %}<a class="primary" href="{% url 'reader' note.book_id %}?p={{ note.page }}&amp;note={{ note.pk }}">Բացել էջը</a>{% endif %}
     <form method="post" action="{% url 'delete_note' note.pk %}" data-confirm="Ջնջե՞լ գրառումը։">{% csrf_token %}<button class="secondary">Ջնջել</button></form>
   </div>
 </dialog>

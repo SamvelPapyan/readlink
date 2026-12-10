@@ -77,6 +77,8 @@ if (scanner) {
     const start = scanner.querySelector("[data-camera-start]");
     const capture = scanner.querySelector("[data-camera-capture]");
     const example = scanner.querySelector("[data-scan-example]");
+    const language = scanner.querySelector("[data-scan-language]");
+    let previewFile = null;
     let stream;
     let previewUrl;
     let currentRequest;
@@ -94,6 +96,7 @@ if (scanner) {
     }
 
     function preview(file) {
+        previewFile = file;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = file ? URL.createObjectURL(file) : null;
         image.src = previewUrl || exampleImage;
@@ -105,6 +108,7 @@ if (scanner) {
         currentRequest = controller;
         const data = new FormData();
         data.set("csrfmiddlewaretoken", form.elements.csrfmiddlewaretoken.value);
+        data.set("language", language.value);
         if (file) data.set("image", file, "photo.jpg");
         else data.set("example", "1");
         status.textContent = "Տեքստի ճանաչում…";
@@ -136,6 +140,9 @@ if (scanner) {
         preview(file);
         transcribe(file);
         fileInput.value = "";
+    });
+    language.addEventListener("change", () => {
+        if (previewFile) transcribe(previewFile);
     });
     example.addEventListener("click", () => {
         stopCamera();
@@ -176,5 +183,31 @@ if (scanner) {
             preview(file);
             transcribe(file);
         }, "image/jpeg", 0.92);
+    });
+}
+
+const pinnedHeader = document.querySelector(".top, .reader-top");
+if (pinnedHeader) {
+    const readerNavigation = document.querySelector(".reader-nav");
+    const narrowScreen = window.matchMedia("(max-width: 680px)");
+    const updatePinnedPositions = () => {
+        const offset = pinnedHeader.getBoundingClientRect().height;
+        document.body.style.setProperty("--pinned-header", offset + "px");
+        const navigationHeight = narrowScreen.matches && readerNavigation
+            ? readerNavigation.getBoundingClientRect().height : 0;
+        document.body.style.setProperty("--mobile-reader-nav", navigationHeight + "px");
+    };
+    const headerObserver = new ResizeObserver(updatePinnedPositions);
+    headerObserver.observe(pinnedHeader);
+    if (readerNavigation) headerObserver.observe(readerNavigation);
+    narrowScreen.addEventListener("change", updatePinnedPositions);
+    updatePinnedPositions();
+}
+
+for (const form of document.querySelectorAll("[data-external-import]")) {
+    form.addEventListener("submit", () => {
+        const button = form.querySelector("button");
+        button.disabled = true;
+        button.textContent = "Գիրքն ավելացվում է…";
     });
 }

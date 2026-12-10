@@ -15,10 +15,10 @@
 </header>
 <div class="reader-layout">
   <aside class="reader-nav">
-    <div class="reader-tabs" aria-label="Ընթերցիչի ընտրացանկ"><button type="button" class="selected" data-tab="outline">Բովանդակություն</button><button type="button" data-tab="pages">Էջեր</button><button type="button" data-tab="bookmarks">Էջանիշներ</button></div>
-    <div data-tab-panel="outline">{% for label,index in outline %}<a href="?p={{ index }}"><span>{{ label }}</span><span>{{ index }}</span></a>{% empty %}<p>PDF-ում գլուխներ նշված չեն։</p>{% endfor %}</div>
-    <div data-tab-panel="pages" hidden>{% for number in all_pages %}<a class="{% if number == current %}selected{% endif %}" href="?p={{ number }}"><img src="{% url 'pdf_image' book.pk number %}?size=thumb" loading="lazy" alt=""><span>Էջ {{ number }}</span></a>{% endfor %}</div>
-    <div data-tab-panel="bookmarks" hidden>{% for number in bookmarks %}<a href="?p={{ number }}" data-mark-page="{{ number }}">Էջ {{ number }}</a>{% empty %}<p data-no-bookmarks>Էջանիշներ դեռ չկան։</p>{% endfor %}</div>
+    <div class="reader-tabs" aria-label="Ընթերցիչի ընտրացանկ"><button type="button" class="selected" data-tab="outline" aria-controls="reader-outline" aria-expanded="true">Բովանդակություն</button><button type="button" data-tab="pages" aria-controls="reader-pages" aria-expanded="false">Էջեր</button><button type="button" data-tab="bookmarks" aria-controls="reader-bookmarks" aria-expanded="false">Էջանիշներ</button></div>
+    <div id="reader-outline" data-tab-panel="outline">{% for label,index in outline %}<a href="?p={{ index }}"><span>{{ label }}</span><span>{{ index }}</span></a>{% empty %}<p>PDF-ում գլուխներ նշված չեն։</p>{% endfor %}</div>
+    <div id="reader-pages" data-tab-panel="pages" hidden>{% for number in all_pages %}<a class="{% if number == current %}selected{% endif %}" href="?p={{ number }}"><img src="{% url 'pdf_image' book.pk number %}?size=thumb" loading="lazy" alt=""><span>Էջ {{ number }}</span></a>{% endfor %}</div>
+    <div id="reader-bookmarks" data-tab-panel="bookmarks" hidden>{% for number in bookmarks %}<a href="?p={{ number }}" data-mark-page="{{ number }}">Էջ {{ number }}</a>{% empty %}<p data-no-bookmarks>Էջանիշներ դեռ չկան։</p>{% endfor %}</div>
   </aside>
   <main class="reader-main">
     <div class="reader-paper-wrap">
@@ -28,7 +28,7 @@
         <article class="reader-paper" data-page="{{ part.page }}">
           <div class="paper-meta">{{ book.title }}{% if book.catalog_key %} · Ընթերցման օրինակ{% endif %}</div>
           {% if part.heading %}<h2 class="paper-heading">{{ part.heading }}</h2>{% endif %}
-          {% if part.text %}<div class="page-text" data-text-view>{% for chunk,highlighted in part.segments %}{% if highlighted %}<mark>{{ chunk }}</mark>{% else %}{{ chunk }}{% endif %}{% endfor %}</div>
+          {% if part.text %}<div class="page-text" data-text-view>{% for chunk,highlighted,focused in part.segments %}{% if highlighted %}<mark{% if focused %} id="focused-note" class="note-focus"{% endif %}>{{ chunk }}</mark>{% else %}{{ chunk }}{% endif %}{% endfor %}</div>
           <details class="original"><summary>Էջի բնօրինակը</summary><img src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="Էջ {{ part.page }}"></details>
           {% else %}<img class="original-page" src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="Էջ {{ part.page }}">{% endif %}
           <footer>{{ part.page }}</footer>
@@ -43,7 +43,7 @@
 </div>
 <dialog class="modal" id="reader-note"><div class="row"><h2 data-note-title>Նոր նշում</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
   <form method="post" class="form-stack" action="{% url 'save_note' %}">{% csrf_token %}
-    <input type="hidden" name="origin" value="reader"><input type="hidden" name="book" value="{{ book.pk }}"><input type="hidden" name="kind" value="note">
+    <input type="hidden" name="origin" value="reader"><input type="hidden" name="book" value="{{ book.pk }}"><input type="hidden" name="kind" value="note"><input type="hidden" name="quote_start" value="">
     <label>Էջ<input type="number" name="page" min="1" max="{{ book.total_pages }}" required value="{{ current }}"></label>
     <label>Ընտրված հատվածը<textarea name="quote" rows="3" maxlength="15000"></textarea></label>
     <label>Իմ նշումը<textarea name="body" rows="3" maxlength="10000"></textarea></label>

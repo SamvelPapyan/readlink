@@ -45,6 +45,8 @@ class Book(models.Model):
     cover = models.ImageField(upload_to="covers/", blank=True)
     pdf = models.FileField(upload_to="pdfs/", blank=True)
     catalog_key = models.CharField(max_length=24, blank=True)
+    external_id = models.CharField(max_length=110, blank=True)
+    external_cover = models.URLField(max_length=320, blank=True)
     updated = models.DateTimeField(auto_now=True)
     search_text = models.TextField(editable=False, blank=True)
 
@@ -53,6 +55,9 @@ class Book(models.Model):
         constraints = [models.UniqueConstraint(
             fields=["owner", "catalog_key"], condition=~models.Q(catalog_key=""),
             name="unique_catalog_book_per_owner",
+        ), models.UniqueConstraint(
+            fields=["owner", "external_id"], condition=~models.Q(external_id=""),
+            name="unique_external_book_per_owner",
         )]
 
     def save(self, *args, **kwargs):
@@ -76,6 +81,7 @@ class Note(models.Model):
     page = models.PositiveIntegerField(default=1)
     kind = models.CharField(max_length=12, choices=Kind.choices)
     quote = models.TextField(blank=True)
+    quote_start = models.PositiveIntegerField(null=True, blank=True)
     body = models.TextField(blank=True)
     tags = models.CharField(max_length=220, blank=True)
     created = models.DateTimeField(auto_now_add=True)

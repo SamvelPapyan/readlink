@@ -10,7 +10,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 from .models import Book, ReadingDay
 
@@ -62,16 +62,57 @@ def image_bytes(image, kind="JPEG"):
     return buffer.getvalue()
 
 
-def recognize(upload):
+OCR_PROFILES = {
+    "hy": "hye", "en": "eng", "ru": "rus", "fr": "fra", "de": "deu",
+    "es": "spa", "it": "ita", "pt": "por", "ar": "ara", "ka": "kat",
+}
+
+
+def read_ocr(image, languages, mode, timeout):
+    result = pytesseract.image_to_data(
+        image, lang=languages, config=f"--oem 1 --psm {mode}",
+        output_type=pytesseract.Output.DICT, timeout=timeout,
+    )
+    lines = {}
+    weighted_confidence = characters = 0
+    for index, value in enumerate(result["text"]):
+        word = value.strip()
+        if not word:
+            continue
+        line = tuple(result[key][index] for key in ("block_num", "par_num", "line_num"))
+        lines.setdefault(line, []).append(word)
+        count = len(word)
+        characters += count
+        weighted_confidence += max(0, float(result["conf"][index])) * count
+    output = "\n".join(" ".join(words) for words in lines.values())
+    return output, weighted_confidence / max(1, characters), characters
+
+
+def recognize(upload, language="mixed"):
     image = clean_image(upload)
-    languages = settings.OCR_LANGUAGES
-    if not re.fullmatch(r"[a-z]+(?:\+[a-z]+)*", languages):
-        raise ValidationError("Ստուգիր OCR_LANGUAGES կարգավորումը։")
+    languages = settings.OCR_LANGUAGES if language == "mixed" else OCR_PROFILES.get(language)
+    if not languages or not re.fullmatch(r"[a-z]+(?:\+[a-z]+)*", languages):
+        raise ValidationError("Ընտրիր ճանաչման լեզուն։")
+    gray = ImageOps.grayscale(image)
+    if max(gray.size) < 1600:
+        scale = min(2, 1600 / max(gray.size))
+        gray = gray.resize(tuple(round(size * scale) for size in gray.size), Image.Resampling.LANCZOS)
+    enhanced = ImageOps.autocontrast(gray, cutoff=1).filter(ImageFilter.UnsharpMask(radius=1.2, percent=90, threshold=3))
     try:
-        result = pytesseract.image_to_string(image, lang=languages, config="--psm 3", timeout=25)
+        text, confidence, length = read_ocr(enhanced, languages, mode=3, timeout=14)
+        if confidence < 84 or length < 16:
+            try:
+                alternative, score, other_length = read_ocr(gray, languages, mode=6, timeout=10)
+            except (OSError, RuntimeError):
+                if not text:
+                    raise
+            else:
+                coverage = min(1, other_length / max(1, length))
+                if alternative and (not text or score * coverage > confidence):
+                    text = alternative
     except (OSError, RuntimeError) as error:
-        raise ValidationError("OCR-ը հասանելի չէ։ Ստուգիր Tesseract-ը և լեզվական փաթեթները կամ մուտքագրիր տեքստը ձեռքով։") from error
-    return result.strip()[:15000]
+        raise ValidationError("OCR-ը հասանելի չէ կամ մշակումը շատ երկարեց։ Ստուգիր լեզվական փաթեթը կամ փորձիր ավելի պարզ նկար։") from error
+    return text.strip()[:15000]
 
 
 @transaction.atomic

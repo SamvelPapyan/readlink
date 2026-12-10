@@ -250,3 +250,18 @@ dialog{color:var(--ink)}
 
 .home-aside .panel:not(.memory) h2{font-size:clamp(22px,2.05vw,31px)}
 @media(min-width:681px) and (max-width:1150px){.home-aside .panel:not(.memory) h2{font-size:24px}}
+
+.top,.reader-top{position:sticky;top:0;z-index:4}
+.main-nav,.reader-nav{position:sticky;top:var(--pinned-header,0px);align-self:start;z-index:3}
+@media(min-width:681px){
+ .main-nav,.reader-nav{height:calc(100dvh - var(--pinned-header,0px));overflow:auto}
+ .main-nav a{flex:none}
+ .reader-nav [data-tab-panel]{max-height:none;overflow:visible}
+}
+@media(max-width:680px){
+ .reader-nav [data-tab-panel]{max-height:min(135px,25dvh)}
+ .reader-nav:not([data-open-tab]) [data-tab-panel]{display:none}
+}
+mark[id]{scroll-margin-top:calc(var(--pinned-header,0px) + var(--mobile-reader-nav,0px) + 16px)}
+.page-text mark{background:#ffe36a;color:#25200e}
+.page-text mark.note-focus{box-shadow:0 0 0 2px #b4730a;border-radius:2px}

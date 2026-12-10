@@ -24,6 +24,13 @@
       </div>
     </div>
     <form method="post" action="{% url 'save_note' %}" class="form-stack" data-scan-form>{% csrf_token %}<input type="hidden" name="kind" value="memory">
+      <label>Սկանավորման լեզու<select data-scan-language>
+        <option value="mixed">Խառը լեզուներ</option>
+        <option value="hy">Հայերեն</option><option value="en">Անգլերեն</option><option value="ru">Ռուսերեն</option>
+        <option value="fr">Ֆրանսերեն</option><option value="de">Գերմաներեն</option><option value="es">Իսպաներեն</option>
+        <option value="it">Իտալերեն</option><option value="pt">Պորտուգալերեն</option>
+        <option value="ar">Արաբերեն</option><option value="ka">Վրացերեն</option>
+      </select></label>
       <label>Ճանաչված կամ մուտքագրված տեքստ<textarea name="quote" rows="5" maxlength="15000"></textarea></label>
       <p class="scan-status" data-scan-status aria-live="polite"></p>
       {% if book_choices %}

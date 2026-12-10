@@ -13,6 +13,7 @@ let size = Number(toolbar.dataset.fontSize);
 let preferences = Promise.resolve();
 let selectedText = "";
 let selectedPage = toolbar.dataset.current;
+let selectedStart = "";
 
 function action(values, keepalive = false) {
     const body = new URLSearchParams({...values, csrfmiddlewaretoken: csrf});
@@ -42,13 +43,43 @@ for (const button of toolbar.querySelectorAll("[data-size]")) {
 theme.addEventListener("change", updatePreferences);
 font.addEventListener("change", updatePreferences);
 
-for (const tab of document.querySelectorAll("[data-tab]")) {
+const readerNav = document.querySelector(".reader-nav");
+const readerTabs = [...readerNav.querySelectorAll("[data-tab]")];
+const tabPanels = [...readerNav.querySelectorAll("[data-tab-panel]")];
+const compactReader = window.matchMedia("(max-width: 680px)");
+let desktopTab = "outline";
+let mobileTab = "";
+
+function showReaderTab() {
+    const active = compactReader.matches ? mobileTab : desktopTab;
+    readerNav.toggleAttribute("data-open-tab", Boolean(active));
+    for (const tab of readerTabs) {
+        const selected = tab.dataset.tab === active;
+        tab.classList.toggle("selected", selected);
+        tab.setAttribute("aria-expanded", selected);
+    }
+    for (const panel of tabPanels) panel.hidden = panel.dataset.tabPanel !== active;
+}
+
+for (const tab of readerTabs) {
     tab.addEventListener("click", () => {
-        for (const other of document.querySelectorAll("[data-tab]")) other.classList.toggle("selected", other === tab);
-        for (const panel of document.querySelectorAll("[data-tab-panel]")) {
-            panel.hidden = panel.dataset.tabPanel !== tab.dataset.tab;
-        }
+        const target = tab.dataset.tab;
+        if (compactReader.matches) mobileTab = mobileTab === target ? "" : target;
+        else desktopTab = target;
+        showReaderTab();
     });
+}
+compactReader.addEventListener("change", () => {
+    mobileTab = "";
+    showReaderTab();
+});
+showReaderTab();
+
+const focusedNote = document.getElementById("focused-note");
+if (focusedNote) {
+    const scrollToNote = () => focusedNote.scrollIntoView({block: "center"});
+    if (document.readyState === "complete") requestAnimationFrame(scrollToNote);
+    else window.addEventListener("load", scrollToNote, {once: true});
 }
 
 bookmark.addEventListener("click", async () => {
@@ -82,16 +113,29 @@ bookmark.addEventListener("click", async () => {
     }
 });
 
+function pageTextFor(node) {
+    const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    return element?.closest(".page-text");
+}
+
 function captureSelection() {
     const selection = window.getSelection();
-    if (!selection || selection.isCollapsed) return;
-    const start = selection.anchorNode?.parentElement?.closest(".page-text");
-    const end = selection.focusNode?.parentElement?.closest(".page-text");
+    if (!selection || selection.isCollapsed || !selection.rangeCount) return;
+    const range = selection.getRangeAt(0);
+    const start = pageTextFor(range.startContainer);
+    const end = pageTextFor(range.endContainer);
     if (start && start === end) {
-        selectedText = selection.toString().trim().slice(0, 15000);
+        const rawText = range.toString();
+        const before = range.cloneRange();
+        before.selectNodeContents(start);
+        before.setEnd(range.startContainer, range.startOffset);
+        const leading = rawText.slice(0, rawText.length - rawText.trimStart().length);
+        selectedText = Array.from(rawText.trim()).slice(0, 15000).join("");
+        selectedStart = String(Array.from(before.toString() + leading).length);
         selectedPage = start.closest(".reader-paper").dataset.page;
-    } else {
+    } else if (!noteDialog.open) {
         selectedText = "";
+        selectedStart = "";
         selectedPage = toolbar.dataset.current;
     }
 }
@@ -109,8 +153,13 @@ for (const button of document.querySelectorAll("[data-reader-note]")) {
         note.elements.kind.value = kind;
         note.elements.quote.value = selectedText;
         note.elements.page.value = selectedPage;
+        note.elements.quote_start.value = selectedStart;
         noteDialog.querySelector("[data-note-title]").textContent = kind === "highlight" ? "Նոր ընդգծում" : "Նոր նշում";
         openDialog("reader-note");
+        window.getSelection()?.removeAllRanges();
+        selectedText = "";
+        selectedStart = "";
+        selectedPage = toolbar.dataset.current;
     });
 }
 
