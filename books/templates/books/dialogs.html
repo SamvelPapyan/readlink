@@ -63,6 +63,11 @@
 <dialog id="interests" class="modal">
   <div class="row"><h2>Ընթերցանության հետաքրքրություններ</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
   <form method="post" class="form-stack" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="interests">
+    {% if nav == 'discover' %}
+      <input type="hidden" name="discover" value="1">
+      <input type="hidden" name="format" value="{{ selected_format }}">
+      <input type="hidden" name="per_page" value="{{ per_page }}">
+    {% endif %}
     <div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}" {% if genre in user.interests %}checked{% endif %}> {{ genre }}</label>{% endfor %}</div>
     <button class="primary">Պահպանել</button>
   </form>

@@ -10,6 +10,7 @@ from django.urls import reverse
 from PIL import Image
 
 from .auth_views import create_account
+from .library_api import BookResults
 from .models import Book, Note, ReadingDay
 from .services import ASSET_DIR
 
@@ -145,7 +146,7 @@ class LocalFlows(TestCase):
                 "genre": "", "format": "print", "total": 175,
                 "cover": "https://covers.openlibrary.org/b/id/1-M.jpg",
                 "url": "https://openlibrary.org/works/OL3W", "source": "Open Library"}
-        with patch("books.views.search_books", return_value=[work]):
+        with patch("books.views.search_books", return_value=BookResults([work], 1)):
             self.assertContains(self.client.get(reverse("discover")), work["title"])
 
         destination = reverse("add_book")
@@ -178,3 +179,26 @@ class LocalFlows(TestCase):
         self.assertEqual(book.total_pages, 8)
         self.assertContains(response, "Archived book")
         self.assertNotContains(response, "Ընթերցման օրինակ")
+
+
+    def test_discover_personalizes_browsing_but_searches_external_catalog_explicitly(self):
+        self.client.force_login(self.owner)
+        self.client.post(reverse("preferences"), {"section": "interests", "interests": ["Հոգեբանություն"],
+                                                   "discover": 1, "format": "pdf", "per_page": 10})
+        with patch("books.views.search_books", return_value=BookResults([], 0)) as search:
+            result = self.client.get(reverse("discover"), {"format": "pdf", "per_page": 10})
+            self.assertContains(result, "Առաջարկներ քեզ համար")
+            search.assert_called_once_with("", ("psychology",), "pdf", 1, 10)
+        with patch("books.views.search_books", return_value=BookResults([], 0)) as search:
+            self.client.get(reverse("discover"), {"q": "Armenian history", "list_page": 3, "per_page": 40})
+            search.assert_called_once_with("Armenian history", (), "print", 3, 40)
+
+    def test_discover_has_two_paginators_and_clamps_out_of_range_pages(self):
+        self.client.force_login(self.owner)
+        with patch("books.views.search_books", return_value=BookResults([], 25)) as search:
+            result = self.client.get(reverse("discover"), {"q": "Austen", "per_page": 10, "list_page": 9})
+            self.assertEqual([call.args for call in search.call_args_list],
+                             [("Austen", (), "print", 9, 10), ("Austen", (), "print", 3, 10)])
+            self.assertContains(result, 'aria-current="page">3</span>', count=2)
+            self.assertContains(result, 'name="per_page" aria-label="Գրքերի քանակը մեկ էջում"', count=2)
+            self.assertContains(result, "q=Austen&amp;genre=&amp;format=print&amp;per_page=10&amp;list_page=2")

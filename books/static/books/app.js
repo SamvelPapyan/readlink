@@ -193,3 +193,14 @@ for (const form of document.querySelectorAll("[data-external-import]")) {
         button.textContent = "Գիրքն ավելացվում է…";
     });
 }
+
+for (const select of document.querySelectorAll("[data-discover-page-size]")) {
+    select.addEventListener("change", () => select.form.requestSubmit());
+}
+for (const links of document.querySelectorAll(".discover-page-links")) {
+    const current = links.querySelector('[aria-current="page"]');
+    if (current && links.scrollWidth > links.clientWidth) {
+        const offset = current.getBoundingClientRect().left - links.getBoundingClientRect().left;
+        links.scrollLeft = Math.max(0, offset - (links.clientWidth - current.offsetWidth) / 2);
+    }
+}

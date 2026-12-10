@@ -45,8 +45,6 @@ def code_hash(email, code):
 
 
 def begin_email(request, email, purpose):
-    print(settings.EMAIL_BACKEND)
-    print(settings.EMAIL_HOST)
     email = email.strip().lower()
     validate_email(email)
     if len(email) > 254:

@@ -1,0 +1,32 @@
+{% if pagination.paginator.count %}
+<div class="discover-page-controls">
+  <nav class="discover-page-links" aria-label="Գրքերի էջեր՝ {{ position }}">
+    {% if pagination.has_previous %}
+      <a class="discover-page-link" href="{% querystring discover_query list_page=pagination.previous_page_number %}" aria-label="Նախորդ էջ" rel="prev">‹</a>
+    {% endif %}
+    {% for item in page_links %}
+      {% if item == pagination.paginator.ELLIPSIS %}
+        <span class="discover-page-gap" aria-hidden="true">…</span>
+      {% elif item == pagination.number %}
+        <span class="discover-page-link current" aria-current="page">{{ item }}</span>
+      {% else %}
+        <a class="discover-page-link" href="{% querystring discover_query list_page=item %}" aria-label="Էջ {{ item }}">{{ item }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if pagination.has_next %}
+      <a class="discover-page-link" href="{% querystring discover_query list_page=pagination.next_page_number %}" aria-label="Հաջորդ էջ" rel="next">›</a>
+    {% endif %}
+  </nav>
+  <form class="discover-page-size" method="get">
+    <input type="hidden" name="q" value="{{ discover_query.q }}">
+    <input type="hidden" name="genre" value="{{ discover_query.genre }}">
+    <input type="hidden" name="format" value="{{ selected_format }}">
+    <label><span>Մեկ էջում</span>
+      <select name="per_page" aria-label="Գրքերի քանակը մեկ էջում" data-discover-page-size>
+        {% for size in page_sizes %}<option value="{{ size }}" {% if size == per_page %}selected{% endif %}>{{ size }}</option>{% endfor %}
+      </select>
+    </label>
+    <noscript><button class="secondary">Կիրառել</button></noscript>
+  </form>
+</div>
+{% endif %}

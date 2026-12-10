@@ -13,19 +13,21 @@ from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q, Sum
-from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .auth_views import begin_email
 from .catalog import CATALOG, EXAMPLE_QUOTE, GENRES, add_catalog
-from .library_api import download_pdf, search_books
+from .library_api import MAX_SEARCH_RESULTS, download_pdf, search_books
 from .models import Account, Book, Note, ReadingDay
 from .services import (clean_image, image_bytes, inspect_pdf, open_pdf, recognize,
                        recent_days, update_progress)
 
 COLUMNS = (4, 5, 6, 8)
+DISCOVER_PAGE_SIZES = (10, 20, 40)
+DEFAULT_DISCOVER_SIZE = 20
 LIBRARY_TOKEN = "readlink.external-library"
 SUBJECTS = {
     "Ինքնազարգացում": "self-help", "Արտադրողականություն": "time management",
@@ -109,22 +111,54 @@ def home(request):
                 full=full, pagination=pagination, tour=TOUR if request.user.onboarding else [])
 
 
+def discover_page_size(value):
+    return next((size for size in DISCOVER_PAGE_SIZES if str(size) == value), DEFAULT_DISCOVER_SIZE)
+
+
 @login_required
 def discover(request):
     term = request.GET.get("q", "").strip()[:120]
     genre = request.GET.get("genre", "")
+    if genre not in SUBJECTS:
+        genre = ""
     kind = "pdf" if request.GET.get("format") == "pdf" else "print"
+    per_page = discover_page_size(request.GET.get("per_page"))
+    raw_page = request.GET.get("list_page", "1")
+    requested_page = int(raw_page) if raw_page.isascii() and raw_page.isdecimal() and len(raw_page) <= 4 else 1
+    page_number = min(max(1, requested_page), MAX_SEARCH_RESULTS // per_page)
+
+    recommended = not term and not genre
+    interests = [label for label in SUBJECTS if label in request.user.interests] if recommended else []
+    subjects = tuple(SUBJECTS[label] for label in (interests if not genre else [genre]))
     error = ""
+    records = []
+    pagination = None
+    page_links = []
     try:
-        records = search_books(term, SUBJECTS.get(genre, ""), kind)
+        results = search_books(term, subjects, kind, page_number, per_page)
+        pagination = Paginator(range(results.total), per_page).get_page(page_number)
+        if results.total and page_number != pagination.number:
+            results = search_books(term, subjects, kind, pagination.number, per_page)
+        records = results.books
+        page_links = list(pagination.paginator.get_elided_page_range(
+            pagination.number, on_each_side=1, on_ends=1))
     except ValidationError as exc:
-        records, error = [], exc.messages[0]
-    catalog = [{**record, "token": signing.dumps(record, salt=LIBRARY_TOKEN)} for record in records]
+        error = exc.messages[0]
+
+    query = QueryDict(mutable=True)
+    query.update({"q": term, "genre": genre, "format": kind, "per_page": per_page})
+    catalog = []
+    for record in records:
+        record = {**record, "genre": genre}
+        catalog.append({**record, "token": signing.dumps(record, salt=LIBRARY_TOKEN)})
     owned = dict(owner_books(request.user).filter(external_id__in=[record["id"] for record in catalog])
                  .values_list("external_id", "pk"))
     for record in catalog:
         record["owned_pk"] = owned.get(record["id"])
-    return page(request, "discover", catalog=catalog, library_error=error, selected_format=kind)
+    return page(request, "discover", catalog=catalog, library_error=error, selected_format=kind,
+                discover_query=query, per_page=per_page, page_sizes=DISCOVER_PAGE_SIZES,
+                pagination=pagination, page_links=page_links, recommended=recommended,
+                recommendation_interests=interests)
 
 
 def store_book(book, pdf=None, cover=None):
@@ -178,7 +212,9 @@ def add_book(request):
             messages.error(request, error.messages[0])
             params = urlencode({"q": request.POST.get("q", "")[:120],
                                 "format": request.POST.get("format", "")[:8],
-                                "genre": request.POST.get("genre", "")[:80]})
+                                "genre": request.POST.get("genre", "")[:80],
+                                "list_page": request.POST.get("list_page", "")[:4],
+                                "per_page": discover_page_size(request.POST.get("per_page"))})
             return redirect(f'{reverse("discover")}?{params}')
         messages.success(request, "Գիրքն ավելացված է։")
         if book.format == Book.Format.PDF:
@@ -343,6 +379,10 @@ def preferences(request):
         user.save(update_fields=fields)
     except ValidationError as error:
         messages.error(request, error.messages[0])
+    if kind == "interests" and request.POST.get("discover") == "1":
+        params = urlencode({"format": "pdf" if request.POST.get("format") == "pdf" else "print",
+                            "per_page": discover_page_size(request.POST.get("per_page"))})
+        return redirect(f'{reverse("discover")}?{params}')
     return redirect(destination)
 
 
