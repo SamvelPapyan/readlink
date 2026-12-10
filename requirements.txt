@@ -4,3 +4,4 @@ Authlib==1.9.11
 requests>=2.32,<3
 PyMuPDF==1.26.6
 Pillow>=11.3,<14
+pytesseract==0.3.13
