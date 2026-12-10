@@ -1,7 +1,6 @@
 import hashlib
 import json
 import re
-import time
 from typing import NamedTuple
 from urllib.parse import quote, urljoin, urlsplit
 
@@ -11,12 +10,11 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files import File
 
-from .services import MAX_PDF
 
 OPEN_LIBRARY = "https://openlibrary.org"
 ARCHIVE = "https://archive.org"
 DEFAULT_TITLES = ("Pride and Prejudice", "The Time Machine", "The Adventures of Sherlock Holmes")
-PDF_FORMATS = {"pdf", "text pdf", "image pdf", "additional pdf"}
+PDF_FORMATS = {"pdf", "text pdf", "image pdf", "additional pdf", "grayscale pdf"}
 MAX_SEARCH_RESULTS = 10000
 ARCHIVE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}")
 WORK_ID = re.compile(r"(?:/works/)?(OL\d+W)")
@@ -153,15 +151,15 @@ def public_pdf(identifier):
         name = item.get("name", "")
         kind = str(item.get("format", "")).lower()
         try:
-            size = int(item.get("size", 0))
+            size = int(item.get("size") or 0) or float("inf")
         except (TypeError, ValueError):
-            continue
+            size = float("inf")
         if (isinstance(name, str) and "/" not in name and "\\" not in name and name.lower().endswith(".pdf")
-                and kind in PDF_FORMATS and 0 < size <= MAX_PDF
+                and kind in PDF_FORMATS
                 and str(item.get("private", "")).lower() not in {"1", "true", "yes"}):
             files.append((kind != "text pdf", size, name))
     if not files:
-        raise ValidationError("Այս գրքի համար բաց ներբեռնման PDF մինչև 35 ՄԲ չի գտնվել։")
+        raise ValidationError("Այս գրքի համար բաց ներբեռնման PDF չի գտնվել։")
     name = min(files)[2]
     return f"{ARCHIVE}/download/{identifier}/{quote(name, safe='')}"
 
@@ -185,20 +183,13 @@ def download_pdf(identifier, temporary):
                     continue
                 if response.status_code != 200 or "html" in response.headers.get("content-type", "").lower():
                     raise ValueError
-                size = 0
-                deadline = time.monotonic() + 45
                 for chunk in response.iter_content(64 * 1024):
-                    size += len(chunk)
-                    if size > MAX_PDF or time.monotonic() > deadline:
-                        raise ValueError
                     temporary.write(chunk)
                 temporary.seek(0)
                 if b"%PDF-" not in temporary.read(1024):
                     raise ValueError
                 temporary.seek(0)
-                result = File(temporary, name="archive.pdf")
-                result.size = size
-                return result
+                return File(temporary, name="archive.pdf")
         raise ValueError
-    except (requests.RequestException, KeyError, ValueError) as error:
+    except (OSError, requests.RequestException, KeyError, ValueError) as error:
         raise ValidationError("Չհաջողվեց ներբեռնել բաց PDF-ը Internet Archive-ից։") from error

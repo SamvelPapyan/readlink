@@ -35,10 +35,19 @@ def inspect_pdf(upload):
         upload.seek(0)
 
 
+def imported_pdf_pages(path):
+    try:
+        with pymupdf.open(path, filetype="pdf") as document:
+            if not document.is_pdf or document.needs_pass or not len(document):
+                raise ValueError
+            return len(document)
+    except (OSError, ValueError, RuntimeError) as error:
+        raise ValidationError("Ներբեռնված PDF-ը չի բացվում կամ գաղտնաբառով պաշտպանված է։") from error
+
+
 def open_pdf(book):
     if book.pdf:
-        with book.pdf.open("rb") as source:
-            return pymupdf.open(stream=source.read(), filetype="pdf")
+        return pymupdf.open(book.pdf.path, filetype="pdf")
     return pymupdf.open(ASSET_DIR / "sample.pdf")
 
 

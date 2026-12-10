@@ -160,6 +160,7 @@ class LocalFlows(TestCase):
 
     def test_external_pdf_is_saved_and_opens_in_reader(self):
         from django.core import signing
+        from django.core.files import File
         from .views import LIBRARY_TOKEN
 
         self.client.force_login(self.owner)
@@ -168,7 +169,9 @@ class LocalFlows(TestCase):
 
         def archived_pdf(identifier, temporary):
             self.assertEqual(identifier, "test-public-pdf")
-            return SimpleUploadedFile("public.pdf", (ASSET_DIR / "sample.pdf").read_bytes())
+            temporary.write((ASSET_DIR / "sample.pdf").read_bytes())
+            temporary.seek(0)
+            return File(temporary, name="public.pdf")
 
         with patch("books.views.download_pdf", side_effect=archived_pdf):
             response = self.client.post(reverse("add_book"), {
@@ -179,6 +182,13 @@ class LocalFlows(TestCase):
         self.assertEqual(book.total_pages, 8)
         self.assertContains(response, "Archived book")
         self.assertNotContains(response, "Ընթերցման օրինակ")
+        attachment = self.client.post(reverse("add_book"), {
+            "external_book": signing.dumps(record, salt=LIBRARY_TOKEN),
+            "pdf_action": "download",
+        }, follow=True)
+        self.assertTrue(b"".join(attachment.streaming_content).startswith(b"%PDF-"))
+        self.assertEqual(attachment["Content-Type"], "application/pdf")
+        self.assertIn("attachment", attachment["Content-Disposition"])
 
 
     def test_discover_personalizes_browsing_but_searches_external_catalog_explicitly(self):
@@ -202,3 +212,22 @@ class LocalFlows(TestCase):
             self.assertContains(result, 'aria-current="page">3</span>', count=2)
             self.assertContains(result, 'name="per_page" aria-label="Գրքերի քանակը մեկ էջում"', count=2)
             self.assertContains(result, "q=Austen&amp;genre=&amp;format=print&amp;per_page=10&amp;list_page=2")
+
+
+    def test_recommendations_use_book_content_when_no_preferences_are_saved(self):
+        self.client.force_login(self.owner)
+        Book.objects.create(owner=self.owner, title="A field guide", description="An introduction to biology",
+                            format=Book.Format.PRINT, status=Book.Status.READING, total_pages=80)
+        with patch("books.views.search_books", return_value=BookResults([], 0)) as search:
+            self.assertContains(self.client.get(reverse("discover")), "Գիտություն")
+            search.assert_called_once_with("", ("science",), "print", 1, 20)
+
+    def test_public_pdf_above_previous_size_limit_is_available(self):
+        from .library_api import public_pdf
+
+        metadata = {"metadata": {}, "files": [
+            {"name": "restricted.pdf", "format": "Text PDF", "size": "1000", "private": True},
+            {"name": "complete.pdf", "format": "Text PDF", "size": str(80 * 1024 * 1024)},
+        ]}
+        with patch("books.library_api.api_json", return_value=metadata):
+            self.assertEqual(public_pdf("public-book"), "https://archive.org/download/public-book/complete.pdf")

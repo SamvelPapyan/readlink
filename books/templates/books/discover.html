@@ -2,14 +2,14 @@
 {% block title %}Բացահայտել գրքեր · ReadLink{% endblock %}
 {% block main %}
 <section class="panel heading">
-  <div class="discover-heading">
-    <h1>Բացահայտել գրքեր</h1>
-    <button class="secondary" type="button" data-open="interests">Ընթերցանության նախասիրություններ</button>
-  </div>
+  <h1>Բացահայտել գրքեր</h1>
   <p>Գտիր գիրք ըստ վերնագրի, հեղինակի կամ թեմայի։</p>
 </section>
 <section class="panel discover">
-  <form method="get" class="filters">
+  <p class="discover-loading" role="status" data-discover-loading hidden>
+    <span class="discover-spinner" aria-hidden="true"></span> Ներբեռնում․․․
+  </p>
+  <form method="get" class="filters" data-discover-search>
     {% include 'books/filters.html' with placeholder='Որոնել գրքեր...' %}
     <select name="format" aria-label="Ձևաչափ">
       <option value="print">Տպագիր · Open Library</option>
@@ -24,7 +24,7 @@
   {% if recommended %}
     <h2 class="discover-results-title">{% if recommendation_interests %}Առաջարկներ քեզ համար{% else %}Գրքեր բացահայտելու համար{% endif %}</h2>
     {% if recommendation_interests %}<p class="muted">{{ recommendation_interests|join:" · " }}</p>
-    {% else %}<p class="muted">Ընտրիր նախասիրություններդ՝ համապատասխան առաջարկներ ստանալու համար։</p>{% endif %}
+    {% endif %}
   {% endif %}
   {% include 'books/discover_page_controls.html' with position='վերևում' %}
   <div class="book-grid catalog cols-{{ user.discover_columns }}">
@@ -48,7 +48,9 @@
     <p>{{ book.author }}</p><p><a href="{{ book.url }}" target="_blank" rel="noopener noreferrer">{{ book.source }}</a></p>
   </div></div>
   {% if book.owned_pk %}
-    {% if book.format == 'pdf' %}<a class="primary" href="{% url 'reader' book.owned_pk %}">Բացել ընթերցիչը</a>
+    {% if book.format == 'pdf' %}
+      <a class="primary" href="{% url 'reader' book.owned_pk %}">Բացել ընթերցիչը</a>
+      <a class="secondary" href="{% url 'pdf_file' book.owned_pk %}">Ներբեռնել PDF-ը</a>
     {% else %}<a class="primary" href="{% url 'home' %}?all=1">Բացել գրադարանը</a>{% endif %}
   {% else %}
     <form action="{% url 'add_book' %}" method="post" class="form-stack" data-external-import>{% csrf_token %}
@@ -56,7 +58,12 @@
       <input type="hidden" name="q" value="{{ discover_query.q }}"><input type="hidden" name="format" value="{{ selected_format }}"><input type="hidden" name="genre" value="{{ discover_query.genre }}">
       <input type="hidden" name="list_page" value="{{ pagination.number }}"><input type="hidden" name="per_page" value="{{ per_page }}">
       {% if book.format == 'print' %}<label>Էջերի քանակը<input type="number" name="total" value="{{ book.total|default_if_none:'' }}" min="1" max="100000" required></label>{% endif %}
-      <button class="primary">{% if book.format == 'pdf' %}Ներբեռնել PDF-ը և բացել{% else %}{% icon 'plus' %} Ավելացնել գրադարանին{% endif %}</button>
+      {% if book.format == 'pdf' %}
+        <button class="primary">Ներբեռնել PDF-ը և բացել</button>
+        <button class="secondary" name="pdf_action" value="download">Ներբեռնել PDF-ը սարքում</button>
+      {% else %}
+        <button class="primary">{% icon 'plus' %} Ավելացնել գրադարանին</button>
+      {% endif %}
     </form>
   {% endif %}
 </dialog>

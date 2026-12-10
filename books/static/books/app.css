@@ -267,7 +267,6 @@ dialog{color:var(--ink)}
  .main-nav{padding-block:7px}
 }
 
-.discover-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .discover-results-title{font-size:clamp(20px,2.4vw,25px)}
 .discover-page-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0}
 .discover-page-controls:last-child{margin-bottom:0}
@@ -284,3 +283,9 @@ dialog{color:var(--ink)}
  .discover-page-links{gap:4px}
  .discover-page-link{min-width:30px}
 }
+
+.library-book-dialogs{display:contents}
+.discover-loading{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--green);font-weight:600}
+.discover-spinner{width:18px;height:18px;flex:none;border:2px solid #cbd8c8;border-top-color:var(--green);border-radius:50%;animation:discover-spin .8s linear infinite}
+@keyframes discover-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.discover-spinner{animation:none}}

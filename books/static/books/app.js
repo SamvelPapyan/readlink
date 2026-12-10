@@ -187,8 +187,9 @@ if (scanner) {
 }
 
 for (const form of document.querySelectorAll("[data-external-import]")) {
-    form.addEventListener("submit", () => {
-        const button = form.querySelector("button");
+    form.addEventListener("submit", (event) => {
+        const button = event.submitter || form.querySelector("button");
+        if (button.value === "download") return;
         button.disabled = true;
         button.textContent = "Գիրքն ավելացվում է…";
     });
@@ -203,4 +204,74 @@ for (const links of document.querySelectorAll(".discover-page-links")) {
         const offset = current.getBoundingClientRect().left - links.getBoundingClientRect().left;
         links.scrollLeft = Math.max(0, offset - (links.clientWidth - current.offsetWidth) / 2);
     }
+}
+
+const discoverSearch = document.querySelector("[data-discover-search]");
+if (discoverSearch) {
+    const spinner = document.querySelector("[data-discover-loading]");
+    discoverSearch.addEventListener("submit", () => {
+        spinner.hidden = false;
+        discoverSearch.setAttribute("aria-busy", "true");
+    });
+    window.addEventListener("pageshow", () => {
+        spinner.hidden = true;
+        discoverSearch.removeAttribute("aria-busy");
+    });
+}
+
+const libraryFilters = document.querySelector("[data-library-filters]");
+if (libraryFilters) {
+    const results = document.querySelector("[data-library-results]");
+    const dialogs = document.querySelector("[data-library-book-dialogs]");
+    const error = document.querySelector("[data-library-filter-error]");
+    let timer;
+    let request;
+
+    async function refreshLibrary() {
+        const controller = new AbortController();
+        request = controller;
+        const url = new URL(libraryFilters.action);
+        url.search = new URLSearchParams(new FormData(libraryFilters)).toString();
+        results.setAttribute("aria-busy", "true");
+        try {
+            const response = await fetch(url, {signal: controller.signal});
+            if (!response.ok) throw new Error("Library request failed");
+            const page = new DOMParser().parseFromString(await response.text(), "text/html");
+            const incomingResults = page.querySelector("[data-library-results]");
+            const incomingDialogs = page.querySelector("[data-library-book-dialogs]");
+            if (controller.signal.aborted) return;
+            if (!incomingResults || !incomingDialogs) {
+                window.location.assign(response.url);
+                return;
+            }
+            results.replaceChildren(...incomingResults.childNodes);
+            dialogs.replaceChildren(...incomingDialogs.childNodes);
+            history.replaceState(history.state, "", url);
+        } catch (failure) {
+            if (failure.name !== "AbortError") error.hidden = false;
+        } finally {
+            if (request === controller) {
+                results.removeAttribute("aria-busy");
+                request = null;
+            }
+        }
+    }
+
+    function scheduleRefresh(delay) {
+        clearTimeout(timer);
+        request?.abort();
+        error.hidden = true;
+        timer = setTimeout(refreshLibrary, delay);
+    }
+
+    libraryFilters.addEventListener("submit", (event) => {
+        event.preventDefault();
+        scheduleRefresh(0);
+    });
+    libraryFilters.addEventListener("change", (event) => {
+        if (event.target.matches("select")) scheduleRefresh(0);
+    });
+    libraryFilters.addEventListener("input", (event) => {
+        if (event.target.matches("input[type=search]") && !event.isComposing) scheduleRefresh(250);
+    });
 }

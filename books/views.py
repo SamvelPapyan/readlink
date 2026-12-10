@@ -1,7 +1,8 @@
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
+from pathlib import Path
 from secrets import token_hex
-from tempfile import TemporaryFile
+from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
 
 import pymupdf
@@ -22,7 +23,7 @@ from .auth_views import begin_email
 from .catalog import CATALOG, EXAMPLE_QUOTE, GENRES, add_catalog
 from .library_api import MAX_SEARCH_RESULTS, download_pdf, search_books
 from .models import Account, Book, Note, ReadingDay
-from .services import (clean_image, image_bytes, inspect_pdf, open_pdf, recognize,
+from .services import (clean_image, image_bytes, imported_pdf_pages, inspect_pdf, open_pdf, recognize,
                        recent_days, update_progress)
 
 COLUMNS = (4, 5, 6, 8)
@@ -32,6 +33,17 @@ LIBRARY_TOKEN = "readlink.external-library"
 SUBJECTS = {
     "Ինքնազարգացում": "self-help", "Արտադրողականություն": "time management",
     "Հոգեբանություն": "psychology", "Հաղորդակցություն": "communication",
+}
+BOOK_SUBJECT_HINTS = {
+    "Ինքնազարգացում": ("self-help", ("ինքնազարգացում", "սովորություն", "self-help", "self improvement", "habits")),
+    "Արտադրողականություն": ("time management", ("արտադրողականություն", "ժամանակի կառավարում", "productivity", "time management", "focus")),
+    "Հոգեբանություն": ("psychology", ("հոգեբանություն", "psychology", "cognition", "behavior", "thinking")),
+    "Հաղորդակցություն": ("communication", ("հաղորդակցություն", "շփում", "communication", "public speaking", "negotiation")),
+    "Պատմություն": ("history", ("պատմություն", "պատմական", "history", "historical", "biography", "կենսագրություն")),
+    "Գեղարվեստական գրականություն": ("fiction", ("գեղարվեստական", "վեպ", "fiction", "novel", "romance")),
+    "Ֆանտաստիկա": ("fantasy", ("ֆանտաստիկա", "fantasy", "magic", "դիցաբանություն")),
+    "Գիտություն": ("science", ("գիտություն", "գիտական", "science", "physics", "chemistry", "biology")),
+    "Բիզնես": ("business", ("բիզնես", "տնտեսագիտություն", "business", "economics", "entrepreneurship")),
 }
 THEMES = {"day": "Լուսավոր", "night": "Մուգ", "sepia": "Սեպիա"}
 FONTS = {"serif": "Serif", "sans": "Sans serif"}
@@ -115,6 +127,26 @@ def discover_page_size(value):
     return next((size for size in DISCOVER_PAGE_SIZES if str(size) == value), DEFAULT_DISCOVER_SIZE)
 
 
+def recommendation_topics(user):
+    interests = [label for label in SUBJECTS if label in user.interests]
+    if interests:
+        return interests, tuple(SUBJECTS[label] for label in interests)
+
+    scores = Counter()
+    recent_books = owner_books(user).order_by("-updated").values_list(
+        "genre", "title", "description", "status", "furthest")[:24]
+    for genre, title, description, status, furthest in recent_books:
+        priority = 2 if furthest or status in (Book.Status.READING, Book.Status.COMPLETE) else 1
+        text = f"{genre} {title} {description}".casefold()
+        for label, (subject, cues) in BOOK_SUBJECT_HINTS.items():
+            if genre.casefold() in {label.casefold(), subject}:
+                scores[label] += 3 * priority
+            elif any(re.search(rf"(?<!\w){re.escape(cue)}(?!\w)", text) for cue in cues):
+                scores[label] += priority
+    labels = [label for label, _ in scores.most_common(3)]
+    return labels, tuple(BOOK_SUBJECT_HINTS[label][0] for label in labels)
+
+
 @login_required
 def discover(request):
     term = request.GET.get("q", "").strip()[:120]
@@ -128,8 +160,10 @@ def discover(request):
     page_number = min(max(1, requested_page), MAX_SEARCH_RESULTS // per_page)
 
     recommended = not term and not genre
-    interests = [label for label in SUBJECTS if label in request.user.interests] if recommended else []
-    subjects = tuple(SUBJECTS[label] for label in (interests if not genre else [genre]))
+    if recommended:
+        interests, subjects = recommendation_topics(request.user)
+    else:
+        interests, subjects = [], (SUBJECTS[genre],) if genre else ()
     error = ""
     records = []
     pagination = None
@@ -187,9 +221,9 @@ def import_library_book(user, token, total):
     if book:
         return book
     digital = record["format"] == Book.Format.PDF
-    with TemporaryFile() as temporary:
+    with TemporaryDirectory() as directory, (Path(directory) / "archive.pdf").open("w+b") as temporary:
         pdf = download_pdf(record["id"].removeprefix("ia:"), temporary) if digital else None
-        pages = inspect_pdf(pdf) if digital else number(total or record["total"], 1, 100000, "Էջերի քանակը")
+        pages = imported_pdf_pages(temporary.name) if digital else number(total or record["total"], 1, 100000, "Էջերի քանակը")
         with transaction.atomic():
             Account.objects.select_for_update().get(pk=user.pk)
             existing = books.filter(external_id=record["id"]).first()
@@ -216,6 +250,8 @@ def add_book(request):
                                 "list_page": request.POST.get("list_page", "")[:4],
                                 "per_page": discover_page_size(request.POST.get("per_page"))})
             return redirect(f'{reverse("discover")}?{params}')
+        if book.format == Book.Format.PDF and request.POST.get("pdf_action") == "download":
+            return redirect("pdf_file", pk=book.pk)
         messages.success(request, "Գիրքն ավելացված է։")
         if book.format == Book.Format.PDF:
             return redirect("reader", pk=book.pk)
