@@ -20,7 +20,7 @@
     <div id="reader-pages" data-tab-panel="pages" hidden>{% for number in all_pages %}<a class="{% if number == current %}selected{% endif %}" href="?p={{ number }}"><img src="{% url 'pdf_image' book.pk number %}?size=thumb" loading="lazy" alt=""><span>Էջ {{ number }}</span></a>{% endfor %}</div>
     <div id="reader-bookmarks" data-tab-panel="bookmarks" hidden>{% for number in bookmarks %}<a href="?p={{ number }}" data-mark-page="{{ number }}">Էջ {{ number }}</a>{% empty %}<p data-no-bookmarks>Էջանիշներ դեռ չկան։</p>{% endfor %}</div>
   </aside>
-  <main class="reader-main">
+  <main class="reader-main" tabindex="0">
     <div class="reader-paper-wrap">
       {% if current > 1 %}<a class="reader-arrow before" href="?p={{ previous }}" aria-label="Նախորդ էջ">‹</a>{% endif %}
       <div class="reader-spread" style="--font-size: {{ user.font_size }}px">

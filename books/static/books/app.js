@@ -186,24 +186,6 @@ if (scanner) {
     });
 }
 
-const pinnedHeader = document.querySelector(".top, .reader-top");
-if (pinnedHeader) {
-    const readerNavigation = document.querySelector(".reader-nav");
-    const narrowScreen = window.matchMedia("(max-width: 680px)");
-    const updatePinnedPositions = () => {
-        const offset = pinnedHeader.getBoundingClientRect().height;
-        document.body.style.setProperty("--pinned-header", offset + "px");
-        const navigationHeight = narrowScreen.matches && readerNavigation
-            ? readerNavigation.getBoundingClientRect().height : 0;
-        document.body.style.setProperty("--mobile-reader-nav", navigationHeight + "px");
-    };
-    const headerObserver = new ResizeObserver(updatePinnedPositions);
-    headerObserver.observe(pinnedHeader);
-    if (readerNavigation) headerObserver.observe(readerNavigation);
-    narrowScreen.addEventListener("change", updatePinnedPositions);
-    updatePinnedPositions();
-}
-
 for (const form of document.querySelectorAll("[data-external-import]")) {
     form.addEventListener("submit", () => {
         const button = form.querySelector("button");

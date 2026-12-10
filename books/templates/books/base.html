@@ -1,4 +1,5 @@
 {% extends 'books/shell.html' %}{% load static readlink %}
+{% block bodyclass %}app-shell{% endblock %}
 {% block body %}
 <header class="top">
   <a class="brand" href="{% url 'home' %}"><img src="{% static 'books/logo.webp' %}" alt="ReadLink"></a>
@@ -30,7 +31,7 @@
     <a class="{% if nav == 'journey' %}active{% endif %}" href="{% url 'journey' %}" aria-label="Առաջընթաց" title="Առաջընթաց">{% icon 'chart' %}<span>Առաջընթաց</span></a>
     <a class="{% if nav == 'discover' %}active{% endif %}" href="{% url 'discover' %}" aria-label="Բացահայտել" title="Բացահայտել">{% icon 'compass' %}<span>Բացահայտել</span></a>
   </nav>
-  <main class="main">{% block main %}{% endblock %}</main>
+  <main class="main" tabindex="0">{% block main %}{% endblock %}</main>
 </div>
 {% include 'books/dialogs.html' %}
 {% block dialogs %}{% endblock %}

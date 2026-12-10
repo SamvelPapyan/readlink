@@ -69,9 +69,21 @@ for (const tab of readerTabs) {
         showReaderTab();
     });
 }
-compactReader.addEventListener("change", () => {
+function closeMobileTab() {
     mobileTab = "";
     showReaderTab();
+}
+
+compactReader.addEventListener("change", closeMobileTab);
+window.addEventListener("pageshow", (event) => {
+    if (event.persisted && compactReader.matches) closeMobileTab();
+});
+readerNav.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !compactReader.matches || !mobileTab) return;
+    event.preventDefault();
+    const openButton = readerTabs.find((tab) => tab.dataset.tab === mobileTab);
+    closeMobileTab();
+    openButton?.focus();
 });
 showReaderTab();
 
