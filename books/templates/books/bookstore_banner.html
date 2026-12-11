@@ -1,0 +1,29 @@
+{% load i18n static %}
+{% if campaign.slides %}
+<section class="bookstore-banner" data-bookstore-banner aria-label="{% translate 'Գրախանութի գովազդ' %}">
+  <p class="bookstore-banner-label">{% translate 'Գովազդ' %} · {{ campaign.store }}{% if campaign.demo %} · {% translate 'Ցուցադրական' %}{% endif %}</p>
+  {% for slide in campaign.slides %}
+    <a class="bookstore-slide" data-bookstore-slide href="{{ campaign.homepage }}" target="_blank" rel="noopener noreferrer"{% if not forloop.first %} hidden{% endif %}>
+      <div class="bookstore-copy">
+        <p class="bookstore-category">{{ slide.category }}</p>
+        <h2>{{ slide.title }}</h2>
+        <p class="bookstore-author">{{ slide.author }}</p>
+        <span class="bookstore-link">{% translate 'Այցելել գրախանութ' %} <span aria-hidden="true">↗</span><span class="sr-only"> ({% translate 'Բացվում է նոր ներդիրում' %})</span></span>
+      </div>
+      <img src="{% static slide.cover %}" alt="" width="90" height="130">
+    </a>
+  {% endfor %}
+  {% if campaign.slides|length > 1 %}
+    <div class="bookstore-controls" data-bookstore-controls hidden>
+      {% for slide in campaign.slides %}
+        <button type="button" class="bookstore-dot" data-bookstore-select aria-label="{{ slide.category }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
+      {% endfor %}
+      <button type="button" class="bookstore-playback" data-bookstore-playback
+        data-pause-label="{% translate 'Դադարեցնել սլայդերի հերթափոխը' %}"
+        data-play-label="{% translate 'Միացնել սլայդերի հերթափոխը' %}">
+        <span aria-hidden="true" data-bookstore-pause-icon>Ⅱ</span><span aria-hidden="true" data-bookstore-play-icon hidden>▶</span>
+      </button>
+    </div>
+  {% endif %}
+</section>
+{% endif %}

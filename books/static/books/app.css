@@ -306,3 +306,103 @@ dialog{color:var(--ink)}
  .top-tools .language-switch summary.locale{padding-inline:6px;gap:4px}
  .top-tools .language-switch .locale span.language-name{display:inline;font-size:12px}
 }
+
+.bookstore-banner {
+  --banner-ink: #fff9ed;
+  --banner-accent: #f2d39b;
+  min-width: 0;
+  padding: 12px 18px 8px;
+  border: 1px solid #315945;
+  border-radius: 14px;
+  background: linear-gradient(118deg, #173a2b 26%, #27543f 100%);
+  color: var(--banner-ink);
+  box-shadow: 0 3px 10px #442d1420;
+}
+.bookstore-banner-label {
+  color: var(--banner-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.bookstore-slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 3vw, 30px);
+  min-height: 133px;
+  padding: 5px 0;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.bookstore-slide:focus-visible,
+.bookstore-controls button:focus-visible {
+  outline-color: var(--banner-accent);
+}
+.bookstore-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bookstore-category,
+.bookstore-author {
+  font-size: clamp(12px, 2.5vw, 15px);
+}
+.bookstore-category {
+  color: var(--banner-accent);
+}
+.bookstore-copy h2 {
+  margin: 3px 0;
+  font-size: clamp(20px, 3.1vw, 33px);
+}
+.bookstore-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bookstore-slide:hover .bookstore-link {
+  color: var(--banner-accent);
+}
+.bookstore-slide img {
+  width: clamp(58px, 9vw, 82px);
+  height: auto;
+  aspect-ratio: 9 / 13;
+  object-fit: contain;
+  border-radius: 4px;
+  filter: drop-shadow(0 4px 6px #12261bcc);
+}
+.bookstore-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.bookstore-controls button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--banner-ink);
+}
+.bookstore-controls button:hover {
+  background: #ffffff24;
+}
+.bookstore-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--banner-accent);
+  border-radius: 50%;
+}
+.bookstore-dot[aria-current="true"]::before {
+  background: var(--banner-accent);
+}
+@media (max-width: 680px) {
+  .bookstore-banner {
+    padding-inline: 12px;
+  }
+}

@@ -889,3 +889,36 @@ msgstr "min"
 
 msgid "← Հետ"
 msgstr "← Back"
+
+msgid "Զանգակ գրատուն"
+msgstr "Zangak Bookstore"
+
+msgid "Նոր հրատարակություն"
+msgstr "New release"
+
+msgid "Շաբաթվա ամենաընթերցվող գիրքը"
+msgstr "Most-read book this week"
+
+msgid "Շաբաթվա առաջարկը"
+msgstr "Bookstore pick of the week"
+
+msgid "Գրախանութի գովազդ"
+msgstr "Bookstore advertisement"
+
+msgid "Գովազդ"
+msgstr "Advertisement"
+
+msgid "Ցուցադրական"
+msgstr "Demo"
+
+msgid "Այցելել գրախանութ"
+msgstr "Visit the bookstore"
+
+msgid "Բացվում է նոր ներդիրում"
+msgstr "Opens in a new tab"
+
+msgid "Դադարեցնել սլայդերի հերթափոխը"
+msgstr "Pause slideshow"
+
+msgid "Միացնել սլայդերի հերթափոխը"
+msgstr "Play slideshow"

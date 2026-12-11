@@ -21,6 +21,8 @@ from django.views.decorators.http import require_POST
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
+from config.bookstore_ads import CAMPAIGN
+
 from .auth_views import begin_email
 from .catalog import CATALOG, EXAMPLE_QUOTE, GENRES, add_catalog
 from .library_api import MAX_SEARCH_RESULTS, download_pdf, search_books
@@ -122,7 +124,8 @@ def home(request):
             demo_order.index(book.catalog_key) if book.catalog_key in demo_order else -1))
     recent = Note.objects.filter(book__owner=request.user).exclude(kind=Note.Kind.BOOKMARK).select_related("book").order_by("-created")[:2]
     return page(request, "home", featured=featured, books=books, recent=recent,
-                full=full, pagination=pagination, tour=TOUR if request.user.onboarding else [])
+                full=full, pagination=pagination, campaign=CAMPAIGN,
+                tour=TOUR if request.user.onboarding else [])
 
 
 def discover_page_size(value):
