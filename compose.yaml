@@ -1,6 +1,13 @@
 services:
   app:
     build: .
+    develop:
+      watch:
+        - action: rebuild
+          path: .
+          ignore:
+            - compose.yaml
+            - README.md
     depends_on:
       db:
         condition: service_healthy
