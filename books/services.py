@@ -10,6 +10,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from PIL import Image, ImageFilter, ImageOps
 
 from .models import Book, ReadingDay
@@ -23,14 +24,14 @@ MAX_IMAGE = 12 * 1024 * 1024
 
 def inspect_pdf(upload):
     if not upload or upload.size > MAX_PDF:
-        raise ValidationError("Ընտրիր մինչև 35 ՄԲ չափի PDF ֆայլ։")
+        raise ValidationError(_("Ընտրիր մինչև 35 ՄԲ չափի PDF ֆայլ։"))
     try:
         with pymupdf.open(stream=upload.read(), filetype="pdf") as document:
             if not document.is_pdf or document.needs_pass or not 1 <= len(document) <= 5000:
                 raise ValueError
             return len(document)
     except (ValueError, RuntimeError) as error:
-        raise ValidationError("PDF-ը չի բացվում, գաղտնաբառով պաշտպանված է կամ ունի 5000-ից ավելի էջ։") from error
+        raise ValidationError(_("PDF-ը չի բացվում, գաղտնաբառով պաշտպանված է կամ ունի 5000-ից ավելի էջ։")) from error
     finally:
         upload.seek(0)
 
@@ -42,7 +43,7 @@ def imported_pdf_pages(path):
                 raise ValueError
             return len(document)
     except (OSError, ValueError, RuntimeError) as error:
-        raise ValidationError("Ներբեռնված PDF-ը չի բացվում կամ գաղտնաբառով պաշտպանված է։") from error
+        raise ValidationError(_("Ներբեռնված PDF-ը չի բացվում կամ գաղտնաբառով պաշտպանված է։")) from error
 
 
 def open_pdf(book):
@@ -53,7 +54,7 @@ def open_pdf(book):
 
 def clean_image(upload):
     if not upload or upload.size > MAX_IMAGE:
-        raise ValidationError("Ընտրիր մինչև 12 ՄԲ չափի JPEG, PNG կամ WebP նկար։")
+        raise ValidationError(_("Ընտրիր մինչև 12 ՄԲ չափի JPEG, PNG կամ WebP նկար։"))
     try:
         with Image.open(upload) as image:
             if image.format not in {"JPEG", "PNG", "WEBP"} or image.width * image.height > 25_000_000:
@@ -62,7 +63,7 @@ def clean_image(upload):
             result.thumbnail((2400, 2400))
             return result
     except (OSError, ValueError, Image.DecompressionBombError) as error:
-        raise ValidationError("Նկարը չի բացվում։ Ընտրիր JPEG, PNG կամ WebP։") from error
+        raise ValidationError(_("Նկարը չի բացվում։ Ընտրիր JPEG, PNG կամ WebP։")) from error
 
 
 def image_bytes(image, kind="JPEG"):
@@ -101,7 +102,7 @@ def recognize(upload, language="mixed"):
     image = clean_image(upload)
     languages = settings.OCR_LANGUAGES if language == "mixed" else OCR_PROFILES.get(language)
     if not languages or not re.fullmatch(r"[a-z]+(?:\+[a-z]+)*", languages):
-        raise ValidationError("Ընտրիր ճանաչման լեզուն։")
+        raise ValidationError(_("Ընտրիր ճանաչման լեզուն։"))
     gray = ImageOps.grayscale(image)
     if max(gray.size) < 1600:
         scale = min(2, 1600 / max(gray.size))
@@ -120,7 +121,7 @@ def recognize(upload, language="mixed"):
                 if alternative and (not text or score * coverage > confidence):
                     text = alternative
     except (OSError, RuntimeError) as error:
-        raise ValidationError("OCR-ը հասանելի չէ կամ մշակումը շատ երկարեց։ Ստուգիր լեզվական փաթեթը կամ փորձիր ավելի պարզ նկար։") from error
+        raise ValidationError(_("OCR-ը հասանելի չէ կամ մշակումը շատ երկարեց։ Ստուգիր լեզվական փաթեթը կամ փորձիր ավելի պարզ նկար։")) from error
     return text.strip()[:15000]
 
 
@@ -130,7 +131,7 @@ def update_progress(owner, book_id, *, position=None, seconds=0, status=None):
     pages = 0
     if position is not None:
         if not 1 <= position <= book.total_pages:
-            raise ValidationError("Էջի համարը գրքի սահմաններից դուրս է։")
+            raise ValidationError(_("Էջի համարը գրքի սահմաններից դուրս է։"))
         if position == book.total_pages:
             status = Book.Status.COMPLETE
         elif not status and book.status == Book.Status.WANT:
@@ -140,12 +141,12 @@ def update_progress(owner, book_id, *, position=None, seconds=0, status=None):
         book.position = position
     if status:
         if status not in Book.Status.values:
-            raise ValidationError("Անվավեր կարգավիճակ։")
+            raise ValidationError(_("Անվավեր կարգավիճակ։"))
         book.status = status
     if position is not None or status:
         book.save(update_fields=["position", "furthest", "status", "updated"])
     if pages or seconds:
-        day, _ = ReadingDay.objects.get_or_create(book=book, day=timezone.localdate())
+        day, _created = ReadingDay.objects.get_or_create(book=book, day=timezone.localdate())
         ReadingDay.objects.filter(pk=day.pk).update(pages=F("pages") + pages, seconds=F("seconds") + seconds)
     return book
 

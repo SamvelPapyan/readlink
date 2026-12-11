@@ -1,0 +1,19 @@
+{% load i18n readlink %}{% get_current_language as language_code %}
+{% language_options as languages %}
+<details class="settings language-switch">
+  <summary class="locale" aria-label="{% translate 'Միջերեսի լեզուն' %}">
+    {% for code, name in languages %}{% if code == language_code %}
+      {% include "books/language_option.html" %}
+    {% endif %}{% endfor %}
+    <span class="language-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <form class="dropdown language-options" action="{% url 'set_language' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% for code, name in languages %}
+      <button type="submit" name="language" value="{{ code }}" {% if code == language_code %}aria-current="true"{% endif %}>
+        {% include "books/language_option.html" %}
+      </button>
+    {% endfor %}
+  </form>
+</details>

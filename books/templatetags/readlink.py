@@ -1,5 +1,7 @@
 from django import template
+from django.conf import settings
 from django.contrib.staticfiles.storage import staticfiles_storage
+from django.utils.translation import gettext
 from django.utils.html import format_html
 
 register = template.Library()
@@ -30,3 +32,30 @@ def icon(name):
 @register.simple_tag
 def asset(name, extension="webp"):
     return staticfiles_storage.url(f"books/{name}.{extension}")
+
+
+@register.simple_tag
+def language_options():
+    return settings.LANGUAGES
+
+
+JS_MESSAGES = (
+    'Գիրքն ավելացվում է…',
+    'Էջ ',
+    'Էջանիշը չթարմացվեց։',
+    'Էջանիշներ դեռ չկան։',
+    'Ընթերցման կարգավորումները չպահպանվեցին։',
+    'Նախ ընտրիր ընդգծվող տեքստը ընթերցիչում։',
+    'Նոր ընդգծում',
+    'Նոր նշում',
+    'Չհաջողվեց ճանաչել տեքստը։',
+    'Ստուգիր և անհրաժեշտության դեպքում խմբագրիր տեքստը։',
+    'Տեսախցիկը հասանելի չէ։ Կարող ես ընտրել լուսանկար։',
+    'Տեքստի ճանաչում…',
+    'Ցուցադրական հատված։',
+)
+
+
+@register.simple_tag
+def javascript_strings():
+    return {message: gettext(message) for message in JS_MESSAGES}

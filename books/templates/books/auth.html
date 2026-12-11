@@ -1,31 +1,31 @@
-{% extends 'books/shell.html' %}{% load static readlink %}
-{% block title %}{% if mode == 'signup' %}Գրանցվել{% elif mode == 'verify' %}Հաստատման կոդ{% else %}Մուտք{% endif %} · ReadLink{% endblock %}
+{% extends 'books/shell.html' %}{% load static readlink %}{% load i18n %}
+{% block title %}{% if mode == 'signup' %}{% translate "Գրանցվել" %}{% elif mode == 'verify' %}{% translate "Հաստատման կոդ" %}{% else %}{% translate "Մուտք" %}{% endif %} · ReadLink{% endblock %}
 {% block bodyclass %}auth-body{% endblock %}
 {% block body %}
 <main class="auth-card">
   <div class="auth-form">
     <img class="brand" src="{% static 'books/logo.webp' %}" alt="ReadLink">
-    <p class="slogan">ԱՆՍԱՀՄԱՆ ԳՐՔԵՐ, ԱՆՍԱՀՄԱՆ ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ։</p>
-    <span class="locale">🇦🇲 Հայերեն</span>
+    <p class="slogan">{% translate "ԱՆՍԱՀՄԱՆ ԳՐՔԵՐ, ԱՆՍԱՀՄԱՆ ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ։" %}</p>
+    {% include 'books/language_switch.html' %}
     {% if mode == 'verify' %}
-      <h1>Հաստատման կոդ</h1><p><strong>{{ email }}</strong></p>
-      <p>Մուտքագրիր էլ. փոստով ստացված 6-նիշանոց կոդը։</p>
+      <h1>{% translate "Հաստատման կոդ" %}</h1><p><strong>{{ email }}</strong></p>
+      <p>{% translate "Մուտքագրիր էլ. փոստով ստացված 6-նիշանոց կոդը։" %}</p>
       <form method="post" class="form-stack">{% csrf_token %}
-        <label>6-նիշանոց կոդ<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
-        <button class="primary">Հաստատել</button><button class="secondary" name="resend" value="1" formnovalidate>Նորից ուղարկել</button>
+        <label>{% translate "6-նիշանոց կոդ" %}<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
+        <button class="primary">{% translate "Հաստատել" %}</button><button class="secondary" name="resend" value="1" formnovalidate>{% translate "Նորից ուղարկել" %}</button>
       </form>
     {% else %}
-      <h1>{% if mode == 'signup' %}Գրանցվել{% else %}Մուտք{% endif %}</h1>
+      <h1>{% if mode == 'signup' %}{% translate "Գրանցվել" %}{% else %}{% translate "Մուտք" %}{% endif %}</h1>
       <form method="post" class="form-stack">{% csrf_token %}
-        <label>Էլ. փոստի հասցե<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
-        <button class="primary">{% if mode == 'signup' %}Գրանցվել{% else %}Մուտք գործել{% endif %} {% icon 'arrow' %}</button>
+        <label>{% translate "Էլ. փոստի հասցե" %}<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+        <button class="primary">{% if mode == 'signup' %}{% translate "Գրանցվել" %}{% else %}{% translate "Մուտք գործել" %}{% endif %} {% icon 'arrow' %}</button>
       </form>
-      {% if google_enabled %}<a href="{% url 'google' %}" class="secondary google">Շարունակել Google-ով</a>{% endif %}
-      {% if mode == 'signup' %}<p>Արդեն հաշիվ ունե՞ս։ <a href="{% url 'login' %}">Մուտք գործել</a></p>
-      {% else %}<p>Դեռ հաշիվ չունե՞ս։ <a href="{% url 'signup' %}">Գրանցվել</a></p>{% endif %}
-      {% if demo_enabled %}<form action="{% url 'demo' %}" method="post">{% csrf_token %}<button class="secondary demo">Փորձել ցուցադրական տարբերակը</button></form>{% endif %}
+      {% if google_enabled %}<a href="{% url 'google' %}" class="secondary google">{% translate "Շարունակել Google-ով" %}</a>{% endif %}
+      {% if mode == 'signup' %}<p>{% translate "Արդեն հաշիվ ունե՞ս։" %} <a href="{% url 'login' %}">{% translate "Մուտք գործել" %}</a></p>
+      {% else %}<p>{% translate "Դեռ հաշիվ չունե՞ս։" %} <a href="{% url 'signup' %}">{% translate "Գրանցվել" %}</a></p>{% endif %}
+      {% if demo_enabled %}<form action="{% url 'demo' %}" method="post">{% csrf_token %}<button class="secondary demo">{% translate "Փորձել ցուցադրական տարբերակը" %}</button></form>{% endif %}
     {% endif %}
   </div>
-  <img class="auth-art" src="{% static 'books/auth.webp' %}" alt="Տեքստում ընդգծված հատվածներով բաց գիրք">
+  <img class="auth-art" src="{% static 'books/auth.webp' %}" alt="{% translate "Տեքստում ընդգծված հատվածներով բաց գիրք" %}">
 </main>
 {% endblock %}

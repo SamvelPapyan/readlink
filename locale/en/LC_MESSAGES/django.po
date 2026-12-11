@@ -1,0 +1,891 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ReadLink\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, python-format
+msgid "%(label)s մուտքագրիր թվով։"
+msgstr "Enter a number for %(label)s."
+
+#, python-format
+msgid "%(label)s պետք է լինի %(low)s–%(high)s միջակայքում։"
+msgstr "%(label)s must be between %(low)s and %(high)s."
+
+msgid "6-նիշանոց կոդ"
+msgstr "6-digit code"
+
+msgid "Google մուտքը չհաջողվեց։"
+msgstr "Google sign-in failed."
+
+msgid "Google մուտքի համար անհրաժեշտ են OAuth տվյալներ։"
+msgstr "OAuth credentials are required for Google sign-in."
+
+msgid ""
+"OCR-ը հասանելի չէ կամ մշակումը շատ երկարեց։ Ստուգիր լեզվական փաթեթը կամ "
+"փորձիր ավելի պարզ նկար։"
+msgstr ""
+"Text recognition is unavailable or timed out. Check the language pack or try"
+" a clearer image."
+
+msgid "PDF ֆայլ"
+msgstr "PDF file"
+
+msgid "PDF-ը չի բացվում, գաղտնաբառով պաշտպանված է կամ ունի 5000-ից ավելի էջ։"
+msgstr ""
+"The PDF cannot be opened, is password-protected, or has more than 5,000 "
+"pages."
+
+msgid "PDF-ում գլուխներ նշված չեն։"
+msgstr "This PDF has no chapter headings."
+
+msgid "ReadLink · Հաստատման կոդ"
+msgstr "ReadLink · Verification code"
+
+#, python-format
+msgid "ReadLink-ի հաստատման կոդը՝ %(code)s. Այն գործում է 10 րոպե։"
+msgstr ""
+"Your ReadLink verification code is %(code)s. It expires in 10 minutes."
+
+msgid "«Բացահայտել» էջի դասավորություն"
+msgstr "Discover layout"
+
+msgid "· Էջ"
+msgstr "· Page"
+
+msgid "· Ընթերցման օրինակ"
+msgstr "· Reading sample"
+
+msgid "· ինքնաշխատ"
+msgstr "· automatic"
+
+msgid "ԱՆՍԱՀՄԱՆ ԳՐՔԵՐ, ԱՆՍԱՀՄԱՆ ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ։"
+msgstr "ENDLESS BOOKS. ENDLESS POSSIBILITIES."
+
+msgid "Ազգանուն"
+msgstr "Last name"
+
+msgid "Ամսաթիվ"
+msgstr "Date"
+
+msgid "Այս PDF-ի ներբեռնումը սահմանափակված է։"
+msgstr "This PDF has download restrictions."
+
+msgid "Այս գրքի համար բաց ներբեռնման PDF չի գտնվել։"
+msgstr "No public PDF download was found for this book."
+
+msgid "Այս հաշիվը հասանելի չէ։"
+msgstr "This account is unavailable."
+
+msgid "Այս հաշիվն արդեն կապված է այլ Google հաշվի հետ։"
+msgstr "This account is already linked to another Google account."
+
+msgid "Այս ձևաչափով համապատասխան առաջարկներ չեն գտնվել։"
+msgstr "No matching recommendations were found in this format."
+
+msgid "Անգլերեն"
+msgstr "English"
+
+msgid "Անհայտ գործողություն։"
+msgstr "Unknown action."
+
+msgid "Անհայտ կարգավորում։"
+msgstr "Unknown setting."
+
+msgid "Անձնական գրադարան"
+msgstr "Personal library"
+
+msgid "Անուն"
+msgstr "First name"
+
+msgid "Անվավեր ընթերցման կարգավորում։"
+msgstr "Invalid reading setting."
+
+msgid "Անվավեր կարգավիճակ։"
+msgstr "Invalid status."
+
+msgid "Անցնել էջին"
+msgstr "Go to page"
+
+msgid "Առանց եզրագծերի"
+msgstr "Sans serif"
+
+msgid "Առաջարկներ քեզ համար"
+msgstr "Recommended for you"
+
+msgid "Առաջընթաց"
+msgstr "Progress"
+
+msgid "Առաջընթացը պահպանված է։"
+msgstr "Progress saved."
+
+msgid "Ավարտված"
+msgstr "Finished"
+
+msgid "Ավարտված գրքեր"
+msgstr "Books finished"
+
+msgid "Ավելացնել"
+msgstr "Add"
+
+msgid "Ավելացնել գիրք"
+msgstr "Add book"
+
+msgid "Ավելացնել գրադարանին"
+msgstr "Add to library"
+
+msgid "Ավելացնել նշում"
+msgstr "Add note"
+
+msgid "Ավելացրու առաջին տպագիր գիրքը կամ PDF-ը։"
+msgstr "Add your first print book or PDF."
+
+msgid ""
+"Ավելացրու տպագիր կամ PDF գիրք և շարունակիր այն էջից, որտեղ կանգ ես առել։"
+msgstr "Add a print book or PDF and pick up where you left off."
+
+msgid "Արաբերեն"
+msgstr "Arabic"
+
+msgid "Արդեն հաշիվ ունե՞ս։"
+msgstr "Already have an account?"
+
+msgid "Արտադրողականություն"
+msgstr "Productivity"
+
+msgid "Արտաքին գրադարանը ժամանակավորապես հասանելի չէ։ Փորձիր ավելի ուշ։"
+msgstr ""
+"The external library is temporarily unavailable. Please try again later."
+
+msgid "Արտաքին գրադարանը չկարողացավ կատարել որոնումը։"
+msgstr "The external library could not complete the search."
+
+msgid "Արտաքին գրքի նույնացուցիչը սխալ է։"
+msgstr "Invalid external book identifier."
+
+msgid "Բարի գալուստ ReadLink"
+msgstr "Welcome to ReadLink"
+
+msgid "Բաց թողնել"
+msgstr "Skip"
+
+msgid "Բացահայտել"
+msgstr "Discover"
+
+msgid "Բացահայտել գրքեր"
+msgstr "Discover books"
+
+msgid "Բացահայտել գրքեր · ReadLink"
+msgstr "Discover books · ReadLink"
+
+msgid "Բացել գրադարանը"
+msgstr "Open library"
+
+msgid "Բացել էջը"
+msgstr "Open page"
+
+msgid "Բացել ընթերցիչը"
+msgstr "Open reader"
+
+msgid "Բիզնես"
+msgstr "Business"
+
+msgid "Բոլոր գրքերը"
+msgstr "All books"
+
+msgid "Բոլոր ժանրերը"
+msgstr "All genres"
+
+msgid "Բոլոր կարգավիճակները"
+msgstr "All statuses"
+
+msgid "Բոլոր տեսակները"
+msgstr "All types"
+
+msgid "Բոլորը"
+msgstr "View all"
+
+msgid "Բովանդակություն"
+msgstr "Contents"
+
+msgid "Գեղարվեստական գրականություն"
+msgstr "Fiction"
+
+msgid "Գերմաներեն"
+msgstr "German"
+
+msgid "Գիտություն"
+msgstr "Science"
+
+msgid "Գիրք"
+msgstr "Book"
+
+msgid "Գիրք չի գտնվել։"
+msgstr "No books found."
+
+msgid "Գիրքը գրադարանում է։"
+msgstr "The book is in your library."
+
+msgid "Գիրքն ավելացված է։"
+msgstr "Book added."
+
+msgid "Գիրքն ավելացվում է…"
+msgstr "Adding book…"
+
+msgid "Գտիր գիրք ըստ վերնագրի, հեղինակի կամ թեմայի։"
+msgstr "Find books by title, author, or subject."
+
+msgid "Գրադարան"
+msgstr "Library"
+
+msgid "Գրանցվել"
+msgstr "Sign up"
+
+msgid "Գրառման տեսակ"
+msgstr "Entry type"
+
+msgid "Գրքեր բացահայտելու համար"
+msgstr "Books to discover"
+
+msgid "Գրքեր իմ գրադարանում"
+msgstr "Books in my library"
+
+#, python-format
+msgid "Գրքերի էջեր՝ %(position)s"
+msgstr "Book pages: %(position)s"
+
+msgid "Գրքերի քանակը մեկ էջում"
+msgstr "Books per page"
+
+msgid "Գրքի էջի նախադիտում"
+msgstr "Book page preview"
+
+msgid "Գրքի կազմը"
+msgstr "Book cover"
+
+msgid "Դասավորում"
+msgstr "Sort by"
+
+msgid "Դեյլ Քարնեգի"
+msgstr "Dale Carnegie"
+
+msgid "Դեռ հաշիվ չունե՞ս։"
+msgstr "Don't have an account yet?"
+
+msgid "Դուրս գալ"
+msgstr "Sign out"
+
+msgid "Եզրագծերով"
+msgstr "Serif"
+
+msgid "Էլ. փոստի հասցե"
+msgstr "Email address"
+
+msgid "Էլ. փոստի հասցեն արդեն օգտագործվում է։"
+msgstr "This email address is already in use."
+
+msgid "Էլ. փոստի հասցեն հաստատված է։"
+msgstr "Email address verified."
+
+msgid "Էլ. փոստի հասցեն չափազանց երկար է։"
+msgstr "The email address is too long."
+
+msgid "Էլ. փոստով ուղարկումն այս պահին հասանելի չէ։"
+msgstr "Email delivery is currently unavailable."
+
+msgid "Էջ"
+msgstr "Page"
+
+msgid "Էջ "
+msgstr "Page "
+
+#, python-format
+msgid "Էջ %(item)s"
+msgstr "Page %(item)s"
+
+#, python-format
+msgid "Էջ %(page)s"
+msgstr "Page %(page)s"
+
+msgid "Էջանիշ"
+msgstr "Bookmark"
+
+msgid "Էջանիշը չթարմացվեց։"
+msgstr "Could not update the bookmark."
+
+msgid "Էջանիշներ"
+msgstr "Bookmarks"
+
+msgid "Էջանիշներ դեռ չկան։"
+msgstr "No bookmarks yet."
+
+msgid "Էջեր"
+msgstr "Pages"
+
+msgid "Էջեր մեկ օրում"
+msgstr "Pages per day"
+
+msgid "Էջեր յոթ օրում"
+msgstr "Pages per week"
+
+msgid "Էջերի քանակը"
+msgstr "Number of pages"
+
+msgid "Էջը"
+msgstr "Page"
+
+msgid "Էջի բնօրինակը"
+msgstr "Original page"
+
+msgid "Էջի համարը"
+msgstr "Page number"
+
+msgid "Էջի համարը գրքի սահմաններից դուրս է։"
+msgstr "The page number is outside the book's range."
+
+msgid "Ընդգծել"
+msgstr "Highlight"
+
+msgid "Ընդգծում"
+msgstr "Highlight"
+
+msgid "Ընդգծված հատվածով բաց գիրք"
+msgstr "Open book with a highlighted passage"
+
+msgid "Ընթացիկ էջը"
+msgstr "Current page"
+
+msgid "Ընթերցած ժամանակը (րոպե)"
+msgstr "Reading time (minutes)"
+
+msgid "Ընթերցանության առաջընթաց"
+msgstr "Reading progress"
+
+msgid "Ընթերցանության առաջընթաց · ReadLink"
+msgstr "Reading progress · ReadLink"
+
+msgid "Ընթերցանության կարգավիճակ"
+msgstr "Reading status"
+
+msgid "Ընթերցանության հետաքրքրություններ"
+msgstr "Reading interests"
+
+msgid "Ընթերցանության նպատակներ"
+msgstr "Reading goals"
+
+msgid "Ընթերցելիս ընտրիր հատված և պահպանիր այն նշումներում։"
+msgstr "Select a passage as you read and save it to your notes."
+
+msgid "Ընթերցիչ"
+msgstr "Reader"
+
+msgid "Ընթերցիչի ընտրացանկ"
+msgstr "Reader navigation"
+
+msgid "Ընթերցիչում բացվում է ReadLink-ի ցուցադրական PDF-ը։"
+msgstr "The reader opens a ReadLink sample PDF."
+
+msgid "Ընթերցման գունային ռեժիմ"
+msgstr "Reading theme"
+
+msgid "Ընթերցման կարգավորումները չպահպանվեցին։"
+msgstr "Could not save reading settings."
+
+msgid "Ընթերցող"
+msgstr "Reader"
+
+msgid "Ընթերցված է"
+msgstr "Read"
+
+msgid "Ընթերցվում են"
+msgstr "Currently reading"
+
+msgid "Ընթերցվում է"
+msgstr "Reading"
+
+msgid "Ընտրել գիրքը"
+msgstr "Select a book"
+
+msgid "Ընտրել լուսանկար"
+msgstr "Choose photo"
+
+msgid "Ընտրիր 4, 5, 6 կամ 8 սյուն։"
+msgstr "Choose 4, 5, 6, or 8 columns."
+
+msgid "Ընտրիր գիրքը և մուտքագրիր նշումը կամ ընդգծված հատվածը։"
+msgstr "Select a book and enter a note or highlighted passage."
+
+msgid "Ընտրիր ընդգծվող տեքստը։"
+msgstr "Select the text you want to highlight."
+
+msgid ""
+"Ընտրիր հետաքրքրություններդ՝ համապատասխան առաջարկները առաջինը տեսնելու համար։"
+msgstr "Choose your interests to see relevant recommendations first."
+
+msgid "Ընտրիր ճանաչման լեզուն։"
+msgstr "Select a recognition language."
+
+msgid "Ընտրիր մինչև 12 ՄԲ չափի JPEG, PNG կամ WebP նկար։"
+msgstr "Choose a JPEG, PNG, or WebP image up to 12 MB."
+
+msgid "Ընտրիր մինչև 35 ՄԲ չափի PDF ֆայլ։"
+msgstr "Choose a PDF file up to 35 MB."
+
+msgid "Ընտրված հատվածը"
+msgstr "Selected passage"
+
+msgid "Ըստ գրքի"
+msgstr "By book"
+
+msgid "Ըստ վերնագրի"
+msgstr "By title"
+
+msgid "Թիվը"
+msgstr "Number"
+
+msgid "Ժանր"
+msgstr "Genre"
+
+msgid "Ժանր կամ կատեգորիա"
+msgstr "Genre or category"
+
+msgid "Իմ գրադարանը"
+msgstr "My library"
+
+msgid "Իմ գրադարանը · ReadLink"
+msgstr "My library · ReadLink"
+
+msgid "Իմ նշումը"
+msgstr "My note"
+
+msgid ""
+"Ինչպես ժամանակ հատկացնել ամենակարևոր գործերին։ Ընթերցիչում հասանելի է "
+"ցուցադրական նյութ։"
+msgstr "Make time for what matters. A sample is available in the reader."
+
+msgid "Ինչպես ձեռք բերել ընկերներ և ազդել մարդկանց վրա"
+msgstr "How to Win Friends and Influence People"
+
+msgid "Ինքնազարգացում"
+msgstr "Self-development"
+
+msgid "Իսպաներեն"
+msgstr "Spanish"
+
+msgid "Իտալերեն"
+msgstr "Italian"
+
+msgid "Լուսանկարել"
+msgstr "Take photo"
+
+msgid "Լուսանկարիր տպագիր գրքի էջը և պահպանիր կարևոր հատվածը։"
+msgstr "Photograph a book page and save the passage that matters."
+
+msgid ""
+"Լուսանկարիր տպագիր էջը, խմբագրիր ճանաչված տեքստը և պահպանիր կարևոր միտքը։"
+msgstr "Photograph a page, edit the recognized text, and save the key idea."
+
+msgid "Լուսավոր"
+msgstr "Light"
+
+msgid "Խառը լեզուներ"
+msgstr "Mixed languages"
+
+msgid "Խմբագրել պրոֆիլը"
+msgstr "Edit profile"
+
+msgid "Կարգավիճակ"
+msgstr "Status"
+
+msgid "Կարգավորիր ընթերցման տեսքը և անցիր անհրաժեշտ էջին։"
+msgstr "Adjust the reader settings and jump to the page you need."
+
+msgid "Կարգավորումներ"
+msgstr "Settings"
+
+msgid "Կարդալու ցանկում"
+msgstr "Want to read"
+
+msgid "Կենտրոնացած աշխատանքի և ուշադրության կառավարման մասին։"
+msgstr "On focused work and managing attention."
+
+msgid "Կիրառել"
+msgstr "Apply"
+
+msgid "Կոդը սխալ է կամ ժամկետանց։ Կարող ես պահանջել նոր կոդ։"
+msgstr "The code is incorrect or has expired. You can request a new one."
+
+msgid "Հաղորդակցություն"
+msgstr "Communication"
+
+msgid "Հայերեն"
+msgstr "Armenian"
+
+msgid "Հաջորդ էջ"
+msgstr "Next page"
+
+msgid "Հաջորդը"
+msgstr "Next"
+
+msgid "Հաստատել"
+msgstr "Verify"
+
+msgid "Հաստատման կոդ"
+msgstr "Verification code"
+
+msgid "Հեղինակ"
+msgstr "Author"
+
+msgid "Հեռախոսահամար"
+msgstr "Phone number"
+
+msgid "Հետևիր ընթերցած էջերին և ժամանակին։"
+msgstr "Track the pages you've read and the time you've spent reading."
+
+msgid "Հիմնական ընտրացանկ"
+msgstr "Main navigation"
+
+msgid "Հինը առաջինը"
+msgstr "Oldest first"
+
+msgid "Հիշողություն գրքից"
+msgstr "Book Memory"
+
+msgid "Հոգեբանություն"
+msgstr "Psychology"
+
+msgid "Ձևաչափ"
+msgstr "Format"
+
+msgid "Ճանաչված կամ մուտքագրված տեքստ"
+msgstr "Recognized or entered text"
+
+msgid "Մեծացնել տառաչափը"
+msgstr "Increase font size"
+
+msgid "Մեկ էջում"
+msgstr "Per page"
+
+msgid "Միացնել տեսախցիկը"
+msgstr "Turn on camera"
+
+msgid "Միջերեսի լեզուն"
+msgstr "Interface language"
+
+msgid "Մուգ"
+msgstr "Dark"
+
+msgid "Մուտք"
+msgstr "Sign in"
+
+msgid "Մուտք գործել"
+msgstr "Sign in"
+
+msgid "Մուտքագրիր գրքի վերնագիրը և ձևաչափը։"
+msgstr "Enter the book's title and format."
+
+msgid "Մուտքագրիր էլ. փոստով ստացված 6-նիշանոց կոդը։"
+msgstr "Enter the 6-digit code from your email."
+
+msgid ""
+"Մտածողության և որոշումների մասին։ Ընթերցիչում հասանելի է ցուցադրական նյութ։"
+msgstr "On thinking and decision-making. A sample is available in the reader."
+
+msgid "Նախ ընտրիր ընդգծվող տեքստը ընթերցիչում։"
+msgstr "Select the text in the reader first."
+
+msgid "Նախորդ էջ"
+msgstr "Previous page"
+
+msgid "Նախորդը"
+msgstr "Previous"
+
+msgid "Ներբեռնել PDF-ը"
+msgstr "Download PDF"
+
+msgid "Ներբեռնել PDF-ը սարքում"
+msgstr "Download PDF to device"
+
+msgid "Ներբեռնել PDF-ը և բացել"
+msgstr "Download and open PDF"
+
+msgid "Ներբեռնում․․․"
+msgstr "Loading…"
+
+msgid "Ներբեռնված PDF-ը չի բացվում կամ գաղտնաբառով պաշտպանված է։"
+msgstr "The downloaded PDF cannot be opened or is password-protected."
+
+msgid "Նկարը չի բացվում։ Ընտրիր JPEG, PNG կամ WebP։"
+msgstr "The image could not be opened. Choose JPEG, PNG, or WebP."
+
+msgid "Նշում"
+msgstr "Note"
+
+msgid "Նշումը պահպանված է։"
+msgstr "Note saved."
+
+msgid "Նշումը ջնջված է։"
+msgstr "Note deleted."
+
+msgid "Նշումներ"
+msgstr "Notes"
+
+msgid "Նշումներ · ReadLink"
+msgstr "Notes · ReadLink"
+
+msgid "Նշումներ և ընդգծումներ"
+msgstr "Notes and highlights"
+
+msgid "Նոր ընդգծում"
+msgstr "New highlight"
+
+msgid "Նոր կոդ խնդրելուց առաջ սպասիր 45 վայրկյան։"
+msgstr "Wait 45 seconds before requesting a new code."
+
+msgid "Նոր նշում"
+msgstr "New note"
+
+msgid "Նորից ուղարկել"
+msgstr "Resend"
+
+msgid "Նպատակներ"
+msgstr "Goals"
+
+msgid "Շաբաթական նպատակը"
+msgstr "Weekly goal"
+
+msgid "Շարունակել Google-ով"
+msgstr "Continue with Google"
+
+msgid "Շարունակել ընթերցումը"
+msgstr "Continue reading"
+
+msgid "Շփման և միջանձնային հարաբերությունների մասին։"
+msgstr "On communication and interpersonal relationships."
+
+msgid "Որոնել"
+msgstr "Search"
+
+msgid "Որոնել գրքեր..."
+msgstr "Search books…"
+
+msgid "Որոնել նշումներում..."
+msgstr "Search notes…"
+
+msgid "Որոնել պահպանված հատվածներում..."
+msgstr "Search saved passages…"
+
+msgid "Որոնման արդյունք չկա։"
+msgstr "No search results."
+
+msgid "Որոնման արդյունքի ժամկետն անցել է։ Կրկին որոնիր գիրքը։"
+msgstr "This search result has expired. Search for the book again."
+
+msgid "Չհաջողվեց ճանաչել տեքստը։"
+msgstr "Text could not be recognized."
+
+msgid "Չհաջողվեց ներբեռնել բաց PDF-ը Internet Archive-ից։"
+msgstr "Could not download the public PDF from Internet Archive."
+
+msgid "Չհաջողվեց ուղարկել հաստատման կոդը։"
+msgstr "Could not send the verification code."
+
+msgid "Պահպանել"
+msgstr "Save"
+
+msgid "Պահպանել առաջընթացը"
+msgstr "Save progress"
+
+msgid "Պահպանել հատվածը"
+msgstr "Save passage"
+
+msgid "Պահպանել նշումը"
+msgstr "Save note"
+
+msgid "Պահպանված գրառում չի գտնվել։"
+msgstr "No saved entries found."
+
+msgid "Պահպանված մտքեր, ընդգծումներ և էջանիշեր։"
+msgstr "Saved thoughts, highlights, and bookmarks."
+
+msgid "Պահպանված նշումներ դեռ չկան։"
+msgstr "No saved notes yet."
+
+msgid "Պատմություն"
+msgstr "History"
+
+msgid "Պիտակներ"
+msgstr "Tags"
+
+msgid "Պորտուգալերեն"
+msgstr "Portuguese"
+
+msgid "Պրոֆիլ"
+msgstr "Profile"
+
+msgid "Պրոֆիլ և կարգավորումներ"
+msgstr "Profile and settings"
+
+msgid "Պրոֆիլը պահպանված է։"
+msgstr "Profile saved."
+
+msgid "Պրոֆիլի լուսանկար"
+msgstr "Profile photo"
+
+msgid "Պրոֆիլի լուսանկարի նախադիտում"
+msgstr "Profile photo preview"
+
+msgid "Ջնջե՞լ գրառումը։"
+msgstr "Delete this entry?"
+
+msgid "Ջնջել"
+msgstr "Delete"
+
+msgid "Ռուսերեն"
+msgstr "Russian"
+
+msgid "Սահմանիր նպատակներ և հետևիր ընթերցած էջերին։"
+msgstr "Set goals and track the pages you've read."
+
+msgid "Սեպիա"
+msgstr "Sepia"
+
+msgid "Սկանավորման լեզու"
+msgstr "Scanning language"
+
+msgid "Սկսել"
+msgstr "Get started"
+
+msgid "Սյուների քանակը"
+msgstr "Number of columns"
+
+msgid "Սյուների քանակը մեծ էկրանին"
+msgstr "Number of columns on large screens"
+
+msgid "Ստուգիր և անհրաժեշտության դեպքում խմբագրիր տեքստը։"
+msgstr "Review the text and edit it if needed."
+
+msgid "Սքանավորել էջը"
+msgstr "Scan page"
+
+msgid "Վայրկյանները"
+msgstr "Seconds"
+
+msgid "Վերնագիր"
+msgstr "Title"
+
+msgid "Վերջին 7 օրը"
+msgstr "Last 7 days"
+
+msgid "Վերջին 7 օրվա ժամանակը"
+msgstr "Reading time in the last 7 days"
+
+msgid "Վերջին 7 օրվա նպատակը"
+msgstr "Goal for the last 7 days"
+
+msgid "Վերջին փոփոխությամբ"
+msgstr "Last updated"
+
+msgid "Վերջինն առաջինը"
+msgstr "Newest first"
+
+msgid "Վրացերեն"
+msgstr "Georgian"
+
+msgid "Տառաչափը"
+msgstr "Font size"
+
+msgid "Տառատեսակ"
+msgstr "Typeface"
+
+msgid "Տեսախցիկը հասանելի չէ։ Կարող ես ընտրել լուսանկար։"
+msgstr "The camera is unavailable. You can choose a photo."
+
+msgid "Տեքստ չճանաչվեց։ Փորձիր ավելի պարզ լուսանկար կամ մուտքագրիր հատվածը։"
+msgstr ""
+"No text was recognized. Try a clearer photo or enter the passage manually."
+
+msgid "Տեքստի ճանաչում…"
+msgstr "Recognizing text…"
+
+msgid "Տեքստում ընդգծված հատվածներով բաց գիրք"
+msgstr "Open book with highlighted passages"
+
+msgid "Տպագիր"
+msgstr "Print"
+
+msgid "Տպագիր · Open Library"
+msgstr "Print · Open Library"
+
+msgid "Րոպեներ"
+msgstr "Minutes"
+
+msgid "Րոպեները"
+msgstr "Minutes"
+
+msgid "Ցանկը չթարմացվեց։ Կրկին փորձիր։"
+msgstr "Could not refresh the list. Try again."
+
+msgid "Ցանկի էջեր"
+msgstr "List pages"
+
+msgid "Ցուցադրական հատված։"
+msgstr "Sample passage."
+
+msgid "Փակել"
+msgstr "Close"
+
+msgid "Փորձել ցուցադրական տարբերակը"
+msgstr "Try the demo"
+
+msgid "Փորձել օրինակով"
+msgstr "Try an example"
+
+msgid "Փոփոխիր պրոֆիլդ կամ կարգավորիր «Բացահայտել» բաժնի դասավորությունը։"
+msgstr "Edit your profile or customize the Discover layout."
+
+msgid ""
+"Փոքր, հետևողական քայլերով ձևավորիր լավ սովորություններ։ Գործնական ուղեցույց՝"
+" առօրյայում մնայուն փոփոխություններ կատարելու համար։"
+msgstr ""
+"Build better habits with small, consistent steps. A practical guide to "
+"lasting everyday change."
+
+msgid "Փոքրացնել տառաչափը"
+msgstr "Decrease font size"
+
+msgid "Քո գրքերը, նշումներն ու պահպանված մտքերը՝ մեկ տեղում։"
+msgstr "Your books, notes, and saved ideas in one place."
+
+msgid "Օրական նպատակ"
+msgstr "Daily goal"
+
+msgid "Օրական նպատակը"
+msgstr "Daily goal"
+
+msgid "Ֆանտաստիկա"
+msgstr "Fantasy"
+
+msgid "Ֆրանսերեն"
+msgstr "French"
+
+msgid "էջ"
+msgstr "pages"
+
+msgid "ընթերցվող գիրք"
+msgstr "books being read"
+
+msgid "ներքևում"
+msgstr "bottom"
+
+msgid "վերևում"
+msgstr "top"
+
+msgid "րոպե"
+msgstr "min"
+
+msgid "← Հետ"
+msgstr "← Back"

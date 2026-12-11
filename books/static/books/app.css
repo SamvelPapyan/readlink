@@ -165,7 +165,7 @@ dialog{color:var(--ink)}
 .reader-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 18px;background:var(--reader-chrome);color:var(--reader-ink);min-height:69px;position:relative;z-index:4}
 .reader-top h1{font-size:clamp(20px,2.2vw,30px);overflow-wrap:anywhere}
 .reader-tools{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.reader-tools form{display:flex;align-items:center;gap:6px}
+.reader-tools > form{display:flex;align-items:center;gap:6px}
 .reader-tools input{width:76px}
 .reader-tools button{padding-inline:10px}
 .reader-tools [aria-pressed=true] svg{fill:currentColor}
@@ -293,3 +293,16 @@ dialog{color:var(--ink)}
 .discover-spinner{width:18px;height:18px;flex:none;border:2px solid #cbd8c8;border-top-color:var(--green);border-radius:50%;animation:discover-spin .8s linear infinite}
 @keyframes discover-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.discover-spinner{animation:none}}
+
+.language-switch summary.locale{gap:6px}
+.language-switch img{flex:none;border-radius:2px;box-shadow:0 0 0 1px #172e2430}
+.language-switch .language-chevron{line-height:1}
+.language-options{min-width:136px}
+.language-options button{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.language-options button[aria-current=true]{background:#e9ecdf;color:var(--green);font-weight:700}
+.auth-form .language-switch{width:max-content}
+.auth-form .language-options{left:0;right:auto}
+@media(max-width:680px){
+ .top-tools .language-switch summary.locale{padding-inline:6px;gap:4px}
+ .top-tools .language-switch .locale span.language-name{display:inline;font-size:12px}
+}

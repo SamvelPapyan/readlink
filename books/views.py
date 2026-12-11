@@ -18,6 +18,8 @@ from django.http import FileResponse, Http404, HttpResponse, JsonResponse, Query
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 
 from .auth_views import begin_email
 from .catalog import CATALOG, EXAMPLE_QUOTE, GENRES, add_catalog
@@ -45,26 +47,26 @@ BOOK_SUBJECT_HINTS = {
     "Գիտություն": ("science", ("գիտություն", "գիտական", "science", "physics", "chemistry", "biology")),
     "Բիզնես": ("business", ("բիզնես", "տնտեսագիտություն", "business", "economics", "entrepreneurship")),
 }
-THEMES = {"day": "Լուսավոր", "night": "Մուգ", "sepia": "Սեպիա"}
-FONTS = {"serif": "Serif", "sans": "Sans serif"}
+THEMES = {"day": _lazy("Լուսավոր"), "night": _lazy("Մուգ"), "sepia": _lazy("Սեպիա")}
+FONTS = {"serif": _lazy("Եզրագծերով"), "sans": _lazy("Առանց եզրագծերի")}
 TOUR = [
-    ("Անձնական գրադարան", "Ավելացրու տպագիր կամ PDF գիրք և շարունակիր այն էջից, որտեղ կանգ ես առել։", "atomic"),
-    ("Բացահայտել գրքեր", "Ընտրիր հետաքրքրություններդ՝ համապատասխան առաջարկները առաջինը տեսնելու համար։", "deep"),
-    ("Ընթերցիչ", "Կարգավորիր ընթերցման տեսքը և անցիր անհրաժեշտ էջին։", "thinking"),
-    ("Նշումներ և ընդգծումներ", "Ընթերցելիս ընտրիր հատված և պահպանիր այն նշումներում։", "time"),
-    ("Book Memory", "Լուսանկարիր տպագիր էջը, խմբագրիր ճանաչված տեքստը և պահպանիր կարևոր միտքը։", "scan"),
-    ("Ընթերցանության առաջընթաց", "Սահմանիր նպատակներ և հետևիր ընթերցած էջերին։", "deep"),
-    ("Պրոֆիլ և կարգավորումներ", "Փոփոխիր պրոֆիլդ կամ կարգավորիր «Բացահայտել» բաժնի դասավորությունը։", "friends"),
+    (_lazy("Անձնական գրադարան"), _lazy("Ավելացրու տպագիր կամ PDF գիրք և շարունակիր այն էջից, որտեղ կանգ ես առել։"), "atomic"),
+    (_lazy("Բացահայտել գրքեր"), _lazy("Ընտրիր հետաքրքրություններդ՝ համապատասխան առաջարկները առաջինը տեսնելու համար։"), "deep"),
+    (_lazy("Ընթերցիչ"), _lazy("Կարգավորիր ընթերցման տեսքը և անցիր անհրաժեշտ էջին։"), "thinking"),
+    (_lazy("Նշումներ և ընդգծումներ"), _lazy("Ընթերցելիս ընտրիր հատված և պահպանիր այն նշումներում։"), "time"),
+    (_lazy("Հիշողություն գրքից"), _lazy("Լուսանկարիր տպագիր էջը, խմբագրիր ճանաչված տեքստը և պահպանիր կարևոր միտքը։"), "scan"),
+    (_lazy("Ընթերցանության առաջընթաց"), _lazy("Սահմանիր նպատակներ և հետևիր ընթերցած էջերին։"), "deep"),
+    (_lazy("Պրոֆիլ և կարգավորումներ"), _lazy("Փոփոխիր պրոֆիլդ կամ կարգավորիր «Բացահայտել» բաժնի դասավորությունը։"), "friends"),
 ]
 
 
-def number(value, low, high, label="Թիվը"):
+def number(value, low, high, label=_lazy("Թիվը")):
     try:
         parsed = int(str(value))
     except (ValueError, TypeError) as error:
-        raise ValidationError(f"{label} մուտքագրիր թվով։") from error
+        raise ValidationError(_('%(label)s մուտքագրիր թվով։') % {'label': label}) from error
     if not low <= parsed <= high:
-        raise ValidationError(f"{label} պետք է լինի {low}–{high} միջակայքում։")
+        raise ValidationError(_('%(label)s պետք է լինի %(low)s–%(high)s միջակայքում։') % {'label': label, 'low': low, 'high': high})
     return parsed
 
 
@@ -192,7 +194,7 @@ def discover(request):
     return page(request, "discover", catalog=catalog, library_error=error, selected_format=kind,
                 discover_query=query, per_page=per_page, page_sizes=DISCOVER_PAGE_SIZES,
                 pagination=pagination, page_links=page_links, recommended=recommended,
-                recommendation_interests=interests)
+                recommendation_interests=[_(label) for label in interests])
 
 
 def store_book(book, pdf=None, cover=None):
@@ -214,7 +216,7 @@ def import_library_book(user, token, total):
     try:
         record = signing.loads(token, salt=LIBRARY_TOKEN, max_age=3600)
     except signing.BadSignature as error:
-        raise ValidationError("Որոնման արդյունքի ժամկետն անցել է։ Կրկին որոնիր գիրքը։") from error
+        raise ValidationError(_("Որոնման արդյունքի ժամկետն անցել է։ Կրկին որոնիր գիրքը։")) from error
 
     books = owner_books(user)
     book = books.filter(external_id=record["id"]).first()
@@ -223,7 +225,7 @@ def import_library_book(user, token, total):
     digital = record["format"] == Book.Format.PDF
     with TemporaryDirectory() as directory, (Path(directory) / "archive.pdf").open("w+b") as temporary:
         pdf = download_pdf(record["id"].removeprefix("ia:"), temporary) if digital else None
-        pages = imported_pdf_pages(temporary.name) if digital else number(total or record["total"], 1, 100000, "Էջերի քանակը")
+        pages = imported_pdf_pages(temporary.name) if digital else number(total or record["total"], 1, 100000, _("Էջերի քանակը"))
         with transaction.atomic():
             Account.objects.select_for_update().get(pk=user.pk)
             existing = books.filter(external_id=record["id"]).first()
@@ -252,7 +254,7 @@ def add_book(request):
             return redirect(f'{reverse("discover")}?{params}')
         if book.format == Book.Format.PDF and request.POST.get("pdf_action") == "download":
             return redirect("pdf_file", pk=book.pk)
-        messages.success(request, "Գիրքն ավելացված է։")
+        messages.success(request, _("Գիրքն ավելացված է։"))
         if book.format == Book.Format.PDF:
             return redirect("reader", pk=book.pk)
         return redirect(reverse("home") + "?all=1")
@@ -261,28 +263,30 @@ def add_book(request):
         if key not in CATALOG:
             raise Http404
         add_catalog(request.user, key)
-        messages.success(request, "Գիրքը գրադարանում է։")
+        messages.success(request, _("Գիրքը գրադարանում է։"))
         return redirect("discover")
     title = request.POST.get("title", "").strip()[:220]
     kind = request.POST.get("format")
     try:
         if not title or kind not in Book.Format.values:
-            raise ValidationError("Մուտքագրիր գրքի վերնագիրը և ձևաչափը։")
+            raise ValidationError(_("Մուտքագրիր գրքի վերնագիրը և ձևաչափը։"))
         pdf = request.FILES.get("pdf") if kind == Book.Format.PDF else None
         total = inspect_pdf(pdf) if kind == Book.Format.PDF else number(
-            request.POST.get("total"), 1, 100000, "Էջերի քանակը")
+            request.POST.get("total"), 1, 100000, _("Էջերի քանակը"))
         cover_upload = request.FILES.get("cover")
         cover = clean_image(cover_upload) if cover_upload else None
         if cover:
             cover.thumbnail((640, 900))
+        entered_genre = request.POST.get("genre", "").strip()[:80]
+        genre = next((label for label in GENRES if _(label) == entered_genre), entered_genre)
         book = Book(owner=request.user, title=title, format=kind, total_pages=total,
                     author=request.POST.get("author", "").strip()[:180],
-                    genre=request.POST.get("genre", "").strip()[:80])
+                    genre=genre)
         store_book(book, pdf=pdf, cover=cover)
     except ValidationError as error:
         messages.error(request, error.messages[0])
     else:
-        messages.success(request, "Գիրքն ավելացված է։")
+        messages.success(request, _("Գիրքն ավելացված է։"))
     return redirect(reverse("home") + "?all=1")
 
 
@@ -291,11 +295,11 @@ def add_book(request):
 def print_progress(request, pk):
     book = owned_book(request, pk)
     try:
-        position = number(request.POST.get("position"), 1, book.total_pages, "Էջը") if request.POST.get("position") else None
-        minutes = number(request.POST.get("minutes") or 0, 0, 1440, "Րոպեները")
+        position = number(request.POST.get("position"), 1, book.total_pages, _("Էջը")) if request.POST.get("position") else None
+        minutes = number(request.POST.get("minutes") or 0, 0, 1440, _("Րոպեները"))
         update_progress(request.user, pk, position=position, status=request.POST.get("status"),
                         seconds=minutes * 60)
-        messages.success(request, "Առաջընթացը պահպանված է։")
+        messages.success(request, _("Առաջընթացը պահպանված է։"))
     except ValidationError as error:
         messages.error(request, error.messages[0])
     return redirect("home")
@@ -330,15 +334,15 @@ def save_note(request):
         kind = request.POST.get("kind", "")
         quote, body = request.POST.get("quote", "").replace("\r\n", "\n").strip()[:15000], request.POST.get("body", "").strip()[:10000]
         if not book or kind not in (Note.Kind.NOTE, Note.Kind.HIGHLIGHT, Note.Kind.MEMORY) or not (quote or body):
-            raise ValidationError("Ընտրիր գիրքը և մուտքագրիր նշումը կամ ընդգծված հատվածը։")
+            raise ValidationError(_("Ընտրիր գիրքը և մուտքագրիր նշումը կամ ընդգծված հատվածը։"))
         if kind == Note.Kind.HIGHLIGHT and not quote:
-            raise ValidationError("Ընտրիր ընդգծվող տեքստը։")
-        page_num = number(request.POST.get("page") or 1, 1, book.total_pages, "Էջը")
+            raise ValidationError(_("Ընտրիր ընդգծվող տեքստը։"))
+        page_num = number(request.POST.get("page") or 1, 1, book.total_pages, _("Էջը"))
         raw_start = request.POST.get("quote_start", "")
         offset = None
         if quote and book.format == Book.Format.PDF and raw_start.isascii() and raw_start.isdecimal() and len(raw_start) <= 8:
             with open_pdf(book) as pdf:
-                _, text = reader_text(book, pdf[page_num - 1])
+                _page_label, text = reader_text(book, pdf[page_num - 1])
             start = int(raw_start)
             if text[start:start + len(quote)] == quote:
                 offset = start
@@ -346,7 +350,7 @@ def save_note(request):
                                    tags=request.POST.get("tags", "").strip()[:220])
         if origin == "reader":
             target += "?" + urlencode({"p": page_num, "note": note.pk})
-        messages.success(request, "Նշումը պահպանված է։")
+        messages.success(request, _("Նշումը պահպանված է։"))
     except ValidationError as error:
         messages.error(request, error.messages[0])
     return redirect(target)
@@ -356,7 +360,7 @@ def save_note(request):
 @login_required
 def delete_note(request, pk):
     get_object_or_404(Note, pk=pk, book__owner=request.user).delete()
-    messages.success(request, "Նշումը ջնջված է։")
+    messages.success(request, _("Նշումը ջնջված է։"))
     return redirect("notes")
 
 
@@ -368,7 +372,7 @@ def ocr(request):
             return JsonResponse({"text": EXAMPLE_QUOTE, "example": True})
         result = recognize(request.FILES.get("image"), request.POST.get("language", "mixed"))
         if not result:
-            raise ValidationError("Տեքստ չճանաչվեց։ Փորձիր ավելի պարզ լուսանկար կամ մուտքագրիր հատվածը։")
+            raise ValidationError(_("Տեքստ չճանաչվեց։ Փորձիր ավելի պարզ լուսանկար կամ մուտքագրիր հատվածը։"))
         return JsonResponse({"text": result})
     except ValidationError as error:
         return JsonResponse({"error": error.messages[0]}, status=422)
@@ -398,20 +402,20 @@ def preferences(request):
     destination = {"goals": "journey", "columns": "discover"}.get(kind, "home")
     try:
         if kind == "goals":
-            user.daily_goal = number(request.POST.get("daily"), 1, 10000, "Օրական նպատակը")
-            user.weekly_goal = number(request.POST.get("weekly"), 1, 70000, "Շաբաթական նպատակը")
+            user.daily_goal = number(request.POST.get("daily"), 1, 10000, _("Օրական նպատակը"))
+            user.weekly_goal = number(request.POST.get("weekly"), 1, 70000, _("Շաբաթական նպատակը"))
             fields = ["daily_goal", "weekly_goal"]
         elif kind == "columns":
-            user.discover_columns = number(request.POST.get("columns"), 4, 8, "Սյուների քանակը")
+            user.discover_columns = number(request.POST.get("columns"), 4, 8, _("Սյուների քանակը"))
             if user.discover_columns not in COLUMNS:
-                raise ValidationError("Ընտրիր 4, 5, 6 կամ 8 սյուն։")
+                raise ValidationError(_("Ընտրիր 4, 5, 6 կամ 8 սյուն։"))
             fields = ["discover_columns"]
         elif kind in {"interests", "onboarding"}:
             user.interests = [genre for genre in GENRES if genre in request.POST.getlist("interests")]
             user.onboarding = False
             fields = ["interests", "onboarding"]
         else:
-            raise ValidationError("Անհայտ կարգավորում։")
+            raise ValidationError(_("Անհայտ կարգավորում։"))
         user.save(update_fields=fields)
     except ValidationError as error:
         messages.error(request, error.messages[0])
@@ -432,7 +436,7 @@ def profile(request):
         image = clean_image(upload) if upload else None
         if email != user.email:
             if account_taken(email, user):
-                raise ValidationError("Էլ. փոստի հասցեն արդեն օգտագործվում է։")
+                raise ValidationError(_("Էլ. փոստի հասցեն արդեն օգտագործվում է։"))
             response = begin_email(request, email, "change")
         else:
             response = redirect("home")
@@ -448,7 +452,7 @@ def profile(request):
         user.save(update_fields=fields)
         if upload and old_avatar:
             user.avatar.storage.delete(old_avatar)
-        messages.success(request, "Պրոֆիլը պահպանված է։")
+        messages.success(request, _("Պրոֆիլը պահպանված է։"))
         return response
     except ValidationError as error:
         messages.error(request, error.messages[0])
@@ -527,7 +531,7 @@ def reader(request, pk):
     if book.format != Book.Format.PDF:
         return redirect("home")
     try:
-        current = number(request.GET.get("p", book.position or 1), 1, book.total_pages, "Էջը")
+        current = number(request.GET.get("p", book.position or 1), 1, book.total_pages, _("Էջը"))
     except ValidationError:
         current = book.position or 1
     if "p" in request.GET or not book.position:
@@ -593,17 +597,17 @@ def reader_action(request, pk):
                     note.delete()
             return JsonResponse({"bookmarked": created})
         if action == "time":
-            seconds = number(request.POST.get("seconds"), 1, 30, "Վայրկյանները")
+            seconds = number(request.POST.get("seconds"), 1, 30, _("Վայրկյանները"))
             update_progress(request.user, pk, seconds=seconds)
             return JsonResponse({"ok": True})
         if action == "preferences":
             theme, font = request.POST.get("theme"), request.POST.get("font")
-            size = number(request.POST.get("size"), 14, 36, "Տառաչափը")
+            size = number(request.POST.get("size"), 14, 36, _("Տառաչափը"))
             if theme not in THEMES or font not in FONTS:
-                raise ValidationError("Անվավեր ընթերցման կարգավորում։")
+                raise ValidationError(_("Անվավեր ընթերցման կարգավորում։"))
             request.user.theme, request.user.reader_font, request.user.font_size = theme, font, size
             request.user.save(update_fields=["theme", "reader_font", "font_size"])
             return JsonResponse({"ok": True})
-        raise ValidationError("Անհայտ գործողություն։")
+        raise ValidationError(_("Անհայտ գործողություն։"))
     except ValidationError as error:
         return JsonResponse({"error": error.messages[0]}, status=422)

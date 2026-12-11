@@ -1,45 +1,45 @@
-{% extends 'books/base.html' %}{% load readlink %}
-{% block title %}Նշումներ · ReadLink{% endblock %}
+{% extends 'books/base.html' %}{% load readlink %}{% load i18n %}
+{% block title %}{% translate "Նշումներ · ReadLink" %}{% endblock %}
 {% block main %}
-<section class="panel heading"><div class="row"><h1>Նշումներ</h1><button class="primary" type="button" data-open="scan">{% icon 'camera' %} Սքանավորել էջը</button></div><p>Պահպանված մտքեր, ընդգծումներ և էջանիշեր։</p></section>
+<section class="panel heading"><div class="row"><h1>{% translate "Նշումներ" %}</h1><button class="primary" type="button" data-open="scan">{% icon 'camera' %} {% translate "Սքանավորել էջը" %}</button></div><p>{% translate "Պահպանված մտքեր, ընդգծումներ և էջանիշեր։" %}</p></section>
 <section class="panel">
-  <form class="filters" method="get" data-auto-filters>{% include 'books/filters.html' with placeholder='Որոնել պահպանված հատվածներում...' %}
-    <select name="book" aria-label="Գիրք"><option value="">Բոլոր գրքերը</option>{% for book in book_choices %}<option value="{{ book.pk }}" {% if request.GET.book == book.pk|stringformat:"s" %}selected{% endif %}>{{ book.title }}</option>{% endfor %}</select>
-    <select name="kind" aria-label="Գրառման տեսակ"><option value="">Բոլոր տեսակները</option>{% for value,label in note_kinds %}<option value="{{ value }}" {% if request.GET.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-    <select name="sort" aria-label="Դասավորում"><option value="">Վերջինն առաջինը</option><option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>Հինը առաջինը</option><option value="book" {% if request.GET.sort == 'book' %}selected{% endif %}>Ըստ գրքի</option></select>
+  <form class="filters" method="get" data-auto-filters>{% include 'books/filters.html' with placeholder=_('Որոնել պահպանված հատվածներում...') %}
+    <select name="book" aria-label="{% translate "Գիրք" %}"><option value="">{% translate "Բոլոր գրքերը" %}</option>{% for book in book_choices %}<option value="{{ book.pk }}" {% if request.GET.book == book.pk|stringformat:"s" %}selected{% endif %}>{{ book.title }}</option>{% endfor %}</select>
+    <select name="kind" aria-label="{% translate "Գրառման տեսակ" %}"><option value="">{% translate "Բոլոր տեսակները" %}</option>{% for value,label in note_kinds %}<option value="{{ value }}" {% if request.GET.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="sort" aria-label="{% translate "Դասավորում" %}"><option value="">{% translate "Վերջինն առաջինը" %}</option><option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>{% translate "Հինը առաջինը" %}</option><option value="book" {% if request.GET.sort == 'book' %}selected{% endif %}>{% translate "Ըստ գրքի" %}</option></select>
   </form>
-  <p role="status" class="muted" data-filter-error hidden>Ցանկը չթարմացվեց։ Կրկին փորձիր։</p>
+  <p role="status" class="muted" data-filter-error hidden>{% translate "Ցանկը չթարմացվեց։ Կրկին փորձիր։" %}</p>
   <div data-filter-results>
   <div class="note-list">{% for note in notes %}
-    <article class="note-row"><button type="button" class="note-preview" data-open="note-{{ note.pk }}"><span>{{ note.quote|default:note.body|default:note.get_kind_display|truncatechars:220 }}</span><small>{{ note.book.title }} · Էջ {{ note.page }} · {{ note.get_kind_display }}{% if note.tags %} · {{ note.tags }}{% endif %}</small></button></article>
-  {% empty %}<p class="empty">Պահպանված գրառում չի գտնվել։</p>{% endfor %}</div>
+    <article class="note-row"><button type="button" class="note-preview" data-open="note-{{ note.pk }}"><span>{{ note.quote|default:note.body|default:note.get_kind_display|truncatechars:220 }}</span><small>{{ note.book.title }} {% translate "· Էջ" %} {{ note.page }} · {{ note.get_kind_display }}{% if note.tags %} · {{ note.tags }}{% endif %}</small></button></article>
+  {% empty %}<p class="empty">{% translate "Պահպանված գրառում չի գտնվել։" %}</p>{% endfor %}</div>
   {% include "books/pagination.html" %}
   </div>
-  {% if book_choices %}<button class="secondary" type="button" data-open="new-note">{% icon 'plus' %} Ավելացնել նշում</button>{% endif %}
+  {% if book_choices %}<button class="secondary" type="button" data-open="new-note">{% icon 'plus' %} {% translate "Ավելացնել նշում" %}</button>{% endif %}
 </section>
 {% endblock %}
 {% block dialogs %}
 <div class="filter-dialogs" data-filter-dialogs>
 {% for note in notes %}
 <dialog class="modal" id="note-{{ note.pk }}" {% if request.GET.open == note.pk|stringformat:"s" %}data-auto-open{% endif %}>
-  <div class="row"><h2>{{ note.book.title }}</h2><button class="close" data-close type="button" aria-label="Փակել">×</button></div>
-  <p class="muted">Էջ {{ note.page }} · {{ note.get_kind_display }}</p>
+  <div class="row"><h2>{{ note.book.title }}</h2><button class="close" data-close type="button" aria-label="{% translate "Փակել" %}">×</button></div>
+  <p class="muted">{% translate "Էջ" %} {{ note.page }} · {{ note.get_kind_display }}</p>
   {% if note.quote %}<blockquote>{{ note.quote|linebreaksbr }}</blockquote>{% endif %}
   {% if note.body %}<p>{{ note.body|linebreaksbr }}</p>{% endif %}
   {% if note.tags %}<p class="tag">{{ note.tags }}</p>{% endif %}
-  <div class="row end">{% if note.book.format == 'pdf' %}<a class="primary" href="{% url 'reader' note.book_id %}?p={{ note.page }}&amp;note={{ note.pk }}">Բացել էջը</a>{% endif %}
-    <form method="post" action="{% url 'delete_note' note.pk %}" data-confirm="Ջնջե՞լ գրառումը։">{% csrf_token %}<button class="secondary">Ջնջել</button></form>
+  <div class="row end">{% if note.book.format == 'pdf' %}<a class="primary" href="{% url 'reader' note.book_id %}?p={{ note.page }}&amp;note={{ note.pk }}">{% translate "Բացել էջը" %}</a>{% endif %}
+    <form method="post" action="{% url 'delete_note' note.pk %}" data-confirm="{% translate "Ջնջե՞լ գրառումը։" %}">{% csrf_token %}<button class="secondary">{% translate "Ջնջել" %}</button></form>
   </div>
 </dialog>
 {% endfor %}
 </div>
 <dialog class="modal" id="new-note">
-  <div class="row"><h2>Նոր նշում</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <div class="row"><h2>{% translate "Նոր նշում" %}</h2><button type="button" class="close" data-close aria-label="{% translate "Փակել" %}">×</button></div>
   <form class="form-stack" method="post" action="{% url 'save_note' %}">{% csrf_token %}<input type="hidden" name="kind" value="note">
-    <label>Գիրք<select name="book" required><option value="">Ընտրել գիրքը</option>{% for book in book_choices %}<option value="{{ book.pk }}">{{ book.title }}</option>{% endfor %}</select></label>
-    <label>Էջ<input name="page" type="number" min="1" value="1" required></label>
-    <label>Նշում<textarea name="body" rows="4" required maxlength="10000"></textarea></label><label>Պիտակներ<input name="tags" maxlength="220"></label>
-    <button class="primary">Պահպանել նշումը</button>
+    <label>{% translate "Գիրք" %}<select name="book" required><option value="">{% translate "Ընտրել գիրքը" %}</option>{% for book in book_choices %}<option value="{{ book.pk }}">{{ book.title }}</option>{% endfor %}</select></label>
+    <label>{% translate "Էջ" %}<input name="page" type="number" min="1" value="1" required></label>
+    <label>{% translate "Նշում" %}<textarea name="body" rows="4" required maxlength="10000"></textarea></label><label>{% translate "Պիտակներ" %}<input name="tags" maxlength="220"></label>
+    <button class="primary">{% translate "Պահպանել նշումը" %}</button>
   </form>
 </dialog>
 {% endblock %}

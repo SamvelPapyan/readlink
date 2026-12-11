@@ -1,53 +1,53 @@
-{% extends 'books/base.html' %}{% load static readlink %}
-{% block title %}Իմ գրադարանը · ReadLink{% endblock %}
+{% extends 'books/base.html' %}{% load static readlink %}{% load i18n %}
+{% block title %}{% translate "Իմ գրադարանը · ReadLink" %}{% endblock %}
 {% block main %}
 <div class="home-grid">
   <div class="stack">
-    <section class="panel heading"><h1>Իմ գրադարանը</h1><p>Քո գրքերը, նշումներն ու պահպանված մտքերը՝ մեկ տեղում։</p></section>
+    <section class="panel heading"><h1>{% translate "Իմ գրադարանը" %}</h1><p>{% translate "Քո գրքերը, նշումներն ու պահպանված մտքերը՝ մեկ տեղում։" %}</p></section>
     {% if featured %}
     <section class="panel featured">
       {% include 'books/cover.html' with book=featured %}
       <div class="featured-copy">
         <h2>{{ featured.title }}</h2><p class="author">{{ featured.author }}</p>
-        {% if featured.description %}<p class="description">{{ featured.description }}</p>{% endif %}
-        <div class="progress-label"><strong>Ընթերցված է {{ featured.percent }}%</strong><span>Էջ {{ featured.position }} / {{ featured.total_pages }}</span></div>
+        {% if featured.description %}<p class="description">{% translate featured.description %}</p>{% endif %}
+        <div class="progress-label"><strong>{% translate "Ընթերցված է" %} {{ featured.percent }}%</strong><span>{% translate "Էջ" %} {{ featured.position }} / {{ featured.total_pages }}</span></div>
         <progress value="{{ featured.furthest }}" max="{{ featured.total_pages }}">{{ featured.percent }}%</progress>
-        <button class="primary continue" type="button" data-open="book-{{ featured.pk }}">{% icon 'book' %} Շարունակել ընթերցումը</button>
+        <button class="primary continue" type="button" data-open="book-{{ featured.pk }}">{% icon 'book' %} {% translate "Շարունակել ընթերցումը" %}</button>
       </div>
     </section>
     {% endif %}
     <section class="panel">
-      <div class="row panel-heading"><h2>Գրքեր իմ գրադարանում</h2>
-      {% if full %}<button class="primary" type="button" data-open="add-book">{% icon 'plus' %} Ավելացնել գիրք</button>
-      {% else %}<a class="quiet" href="{% url 'home' %}?all=1">Բոլորը {% icon 'arrow' %}</a>{% endif %}</div>
+      <div class="row panel-heading"><h2>{% translate "Գրքեր իմ գրադարանում" %}</h2>
+      {% if full %}<button class="primary" type="button" data-open="add-book">{% icon 'plus' %} {% translate "Ավելացնել գիրք" %}</button>
+      {% else %}<a class="quiet" href="{% url 'home' %}?all=1">{% translate "Բոլորը" %} {% icon 'arrow' %}</a>{% endif %}</div>
       {% if full %}
       <form class="filters" method="get" data-auto-filters>
-        <input type="hidden" name="all" value="1">{% include 'books/filters.html' with placeholder='Որոնել գրքեր...' %}
-        <label class="sr-only" for="status-filter">Կարգավիճակ</label><select id="status-filter" name="status"><option value="">Բոլոր կարգավիճակները</option>{% for value,label in status_options %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-        <label class="sr-only" for="genre-filter">Ժանր</label><select id="genre-filter" name="genre"><option value="">Բոլոր ժանրերը</option>{% for genre in library_genres %}<option {% if request.GET.genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select>
-        <select name="sort" aria-label="Դասավորում"><option value="">Վերջին փոփոխությամբ</option><option value="title" {% if request.GET.sort == 'title' %}selected{% endif %}>Ըստ վերնագրի</option></select>
+        <input type="hidden" name="all" value="1">{% include 'books/filters.html' with placeholder=_('Որոնել գրքեր...') %}
+        <label class="sr-only" for="status-filter">{% translate "Կարգավիճակ" %}</label><select id="status-filter" name="status"><option value="">{% translate "Բոլոր կարգավիճակները" %}</option>{% for value,label in status_options %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="sr-only" for="genre-filter">{% translate "Ժանր" %}</label><select id="genre-filter" name="genre"><option value="">{% translate "Բոլոր ժանրերը" %}</option>{% for genre in library_genres %}<option value="{{ genre }}" {% if request.GET.genre == genre %}selected{% endif %}>{% translate genre %}</option>{% endfor %}</select>
+        <select name="sort" aria-label="{% translate "Դասավորում" %}"><option value="">{% translate "Վերջին փոփոխությամբ" %}</option><option value="title" {% if request.GET.sort == 'title' %}selected{% endif %}>{% translate "Ըստ վերնագրի" %}</option></select>
       </form>
-      <p role="status" class="muted" data-filter-error hidden>Ցանկը չթարմացվեց։ Կրկին փորձիր։</p>
+      <p role="status" class="muted" data-filter-error hidden>{% translate "Ցանկը չթարմացվեց։ Կրկին փորձիր։" %}</p>
       {% endif %}
       <div data-filter-results>
       {% if books %}<div class="book-grid">{% include 'books/book_cards.html' %}</div>
-      {% elif not full %}<p>Ավելացրու առաջին տպագիր գիրքը կամ PDF-ը։</p><button class="primary" type="button" data-open="add-book">{% icon 'plus' %} Ավելացնել գիրք</button>
-      {% else %}<p class="empty">Գիրք չի գտնվել։</p>{% endif %}
+      {% elif not full %}<p>{% translate "Ավելացրու առաջին տպագիր գիրքը կամ PDF-ը։" %}</p><button class="primary" type="button" data-open="add-book">{% icon 'plus' %} {% translate "Ավելացնել գիրք" %}</button>
+      {% else %}<p class="empty">{% translate "Գիրք չի գտնվել։" %}</p>{% endif %}
       {% include "books/pagination.html" %}
       </div>
     </section>
   </div>
   <aside class="stack home-aside">
     <section class="panel memory">
-      <h2>Book Memory</h2><p>Լուսանկարիր տպագիր գրքի էջը և պահպանիր կարևոր հատվածը։</p>
-      <img src="{% static 'books/scan.webp' %}" alt="Ընդգծված հատվածով բաց գիրք">
-      <button class="primary" type="button" data-open="scan">{% icon 'camera' %} Սքանավորել էջը</button>
+      <h2>{% translate "Հիշողություն գրքից" %}</h2><p>{% translate "Լուսանկարիր տպագիր գրքի էջը և պահպանիր կարևոր հատվածը։" %}</p>
+      <img src="{% static 'books/scan.webp' %}" alt="{% translate "Ընդգծված հատվածով բաց գիրք" %}">
+      <button class="primary" type="button" data-open="scan">{% icon 'camera' %} {% translate "Սքանավորել էջը" %}</button>
     </section>
     <section class="panel">
-      <h2>Նշումներ և ընդգծումներ</h2>
-      <form method="get" action="{% url 'notes' %}" class="aside-search">{% include 'books/filters.html' with placeholder='Որոնել նշումներում...' %}</form>
-      {% for note in recent %}<a class="note-preview" href="{% url 'notes' %}?book={{ note.book_id }}&amp;open={{ note.pk }}"><span>«{{ note.quote|default:note.body|truncatechars:150 }}»</span><small>{{ note.book.title }} · Էջ {{ note.page }}</small></a>
-      {% empty %}<p class="empty">Պահպանված նշումներ դեռ չկան։</p>{% endfor %}
+      <h2>{% translate "Նշումներ և ընդգծումներ" %}</h2>
+      <form method="get" action="{% url 'notes' %}" class="aside-search">{% include 'books/filters.html' with placeholder=_('Որոնել նշումներում...') %}</form>
+      {% for note in recent %}<a class="note-preview" href="{% url 'notes' %}?book={{ note.book_id }}&amp;open={{ note.pk }}"><span>«{{ note.quote|default:note.body|truncatechars:150 }}»</span><small>{{ note.book.title }} {% translate "· Էջ" %} {{ note.page }}</small></a>
+      {% empty %}<p class="empty">{% translate "Պահպանված նշումներ դեռ չկան։" %}</p>{% endfor %}
     </section>
   </aside>
 </div>
@@ -59,16 +59,16 @@
 </div>
 {% if tour %}
 <dialog id="welcome" class="modal tour" data-auto-open>
-  <div class="row"><h2>Բարի գալուստ ReadLink</h2><form method="post" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="onboarding"><button class="close" aria-label="Փակել">×</button></form></div>
+  <div class="row"><h2>{% translate "Բարի գալուստ ReadLink" %}</h2><form method="post" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="onboarding"><button class="close" aria-label="{% translate "Փակել" %}">×</button></form></div>
   <form method="post" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="onboarding">
     {% for title,body,art in tour %}
     <section data-tour-step {% if not forloop.first %}hidden{% endif %}>
       <h3>{{ title }}</h3><div class="tour-art"><img src="{% asset art %}" alt=""></div><p>{{ body }}</p>
-      {% if forloop.counter == 2 %}<div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}"> {{ genre }}</label>{% endfor %}</div>{% endif %}
+      {% if forloop.counter == 2 %}<div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}"> {% translate genre %}</label>{% endfor %}</div>{% endif %}
     </section>
     {% endfor %}
     <progress data-tour-progress value="1" max="7">1 / 7</progress>
-    <div class="row end"><button class="secondary">Բաց թողնել</button><button class="primary" type="button" data-tour-next>Հաջորդը</button><button class="primary" data-tour-finish hidden>Սկսել</button></div>
+    <div class="row end"><button class="secondary">{% translate "Բաց թողնել" %}</button><button class="primary" type="button" data-tour-next>{% translate "Հաջորդը" %}</button><button class="primary" data-tour-finish hidden>{% translate "Սկսել" %}</button></div>
   </form>
 </dialog>
 {% endif %}

@@ -1,12 +1,13 @@
 {% load static readlink %}<!doctype html>
-<html lang="hy">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}ReadLink{% endblock %}</title>
 <link rel="icon" href="{% static 'books/icon.webp' %}">
-<link rel="stylesheet" href="{% static 'books/app.css' %}?v=profile-preview-1">
-<script src="{% static 'books/app.js' %}?v=profile-preview-1" defer></script>
+<link rel="stylesheet" href="{% static 'books/app.css' %}?v=languages-1">
+{% javascript_strings as js_messages %}{{ js_messages|json_script:"readlink-ui-strings" }}
+<script src="{% static 'books/app.js' %}?v=languages-1" defer></script>
 {% block head %}{% endblock %}
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
