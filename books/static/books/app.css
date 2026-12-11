@@ -190,7 +190,7 @@ dialog{color:var(--ink)}
 .reader-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:3;display:grid;place-items:center;width:42px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--ivory);box-shadow:0 2px 7px #231b1926;color:var(--green);text-decoration:none;font-size:28px;line-height:1}
 .reader-arrow:hover{background:#f0eddf}
 .reader-arrow.before{left:calc(var(--reader-sidebar-width) + max(var(--reader-arrow-inset),env(safe-area-inset-left)))}
-.reader-arrow.after{right:max(var(--reader-arrow-inset),env(safe-area-inset-right))}
+.reader-arrow.after{right:calc(var(--reader-scrollbar-width,0px) + max(6px,env(safe-area-inset-right)))}
 .reader-bottom{position:fixed;bottom:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:2}
 .reader-feedback:not(:empty){background:var(--ivory);color:var(--ink);padding:10px;border-radius:8px;margin:10px 0}
 .theme-night .reader-top a{color:#f1ead8}
@@ -230,7 +230,7 @@ dialog{color:var(--ink)}
  .reader-nav{padding:6px 9px}.reader-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:3px}
  .reader-tabs button{font-size:12px;justify-content:center;padding:6px 3px}.reader-nav [data-tab-panel]{max-height:min(135px,25dvh)}
  .reader-nav:not([data-open-tab]) [data-tab-panel]{display:none}
- .reader-main{padding:12px 29px 70px}.reader-paper{padding:16px 13px;min-height:420px}
+ .reader-main{padding:12px 33px 70px 29px}.reader-paper{padding:16px 13px;min-height:420px}
  .reader{--reader-sidebar-width:0px;--reader-arrow-inset:2px}
  .reader-paper:nth-child(n+2){display:none}.reader-arrow{width:26px}
  .reader-bottom button,.reader-bottom a{font-size:13px;padding-inline:8px}
@@ -285,7 +285,7 @@ dialog{color:var(--ink)}
  .discover-page-link{min-width:30px}
 }
 
-.library-book-dialogs{display:contents}
+.filter-dialogs{display:contents}
 .discover-loading{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--green);font-weight:600}
 .discover-spinner{width:18px;height:18px;flex:none;border:2px solid #cbd8c8;border-top-color:var(--green);border-radius:50%;animation:discover-spin .8s linear infinite}
 @keyframes discover-spin{to{transform:rotate(360deg)}}

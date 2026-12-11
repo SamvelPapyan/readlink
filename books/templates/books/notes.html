@@ -3,19 +3,23 @@
 {% block main %}
 <section class="panel heading"><div class="row"><h1>Նշումներ</h1><button class="primary" type="button" data-open="scan">{% icon 'camera' %} Սքանավորել էջը</button></div><p>Պահպանված մտքեր, ընդգծումներ և էջանիշեր։</p></section>
 <section class="panel">
-  <form class="filters" method="get">{% include 'books/filters.html' with placeholder='Որոնել պահպանված հատվածներում...' %}
+  <form class="filters" method="get" data-auto-filters>{% include 'books/filters.html' with placeholder='Որոնել պահպանված հատվածներում...' %}
     <select name="book" aria-label="Գիրք"><option value="">Բոլոր գրքերը</option>{% for book in book_choices %}<option value="{{ book.pk }}" {% if request.GET.book == book.pk|stringformat:"s" %}selected{% endif %}>{{ book.title }}</option>{% endfor %}</select>
     <select name="kind" aria-label="Գրառման տեսակ"><option value="">Բոլոր տեսակները</option>{% for value,label in note_kinds %}<option value="{{ value }}" {% if request.GET.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-    <select name="sort" aria-label="Դասավորում"><option value="">Վերջինն առաջինը</option><option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>Հինը առաջինը</option><option value="book" {% if request.GET.sort == 'book' %}selected{% endif %}>Ըստ գրքի</option></select><button class="secondary">Կիրառել</button>
+    <select name="sort" aria-label="Դասավորում"><option value="">Վերջինն առաջինը</option><option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>Հինը առաջինը</option><option value="book" {% if request.GET.sort == 'book' %}selected{% endif %}>Ըստ գրքի</option></select>
   </form>
+  <p role="status" class="muted" data-filter-error hidden>Ցանկը չթարմացվեց։ Կրկին փորձիր։</p>
+  <div data-filter-results>
   <div class="note-list">{% for note in notes %}
     <article class="note-row"><button type="button" class="note-preview" data-open="note-{{ note.pk }}"><span>{{ note.quote|default:note.body|default:note.get_kind_display|truncatechars:220 }}</span><small>{{ note.book.title }} · Էջ {{ note.page }} · {{ note.get_kind_display }}{% if note.tags %} · {{ note.tags }}{% endif %}</small></button></article>
   {% empty %}<p class="empty">Պահպանված գրառում չի գտնվել։</p>{% endfor %}</div>
   {% include "books/pagination.html" %}
+  </div>
   {% if book_choices %}<button class="secondary" type="button" data-open="new-note">{% icon 'plus' %} Ավելացնել նշում</button>{% endif %}
 </section>
 {% endblock %}
 {% block dialogs %}
+<div class="filter-dialogs" data-filter-dialogs>
 {% for note in notes %}
 <dialog class="modal" id="note-{{ note.pk }}" {% if request.GET.open == note.pk|stringformat:"s" %}data-auto-open{% endif %}>
   <div class="row"><h2>{{ note.book.title }}</h2><button class="close" data-close type="button" aria-label="Փակել">×</button></div>
@@ -28,6 +32,7 @@
   </div>
 </dialog>
 {% endfor %}
+</div>
 <dialog class="modal" id="new-note">
   <div class="row"><h2>Նոր նշում</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
   <form class="form-stack" method="post" action="{% url 'save_note' %}">{% csrf_token %}<input type="hidden" name="kind" value="note">

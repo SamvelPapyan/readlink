@@ -219,26 +219,26 @@ if (discoverSearch) {
     });
 }
 
-const libraryFilters = document.querySelector("[data-library-filters]");
-if (libraryFilters) {
-    const results = document.querySelector("[data-library-results]");
-    const dialogs = document.querySelector("[data-library-book-dialogs]");
-    const error = document.querySelector("[data-library-filter-error]");
+const autoFilters = document.querySelector("[data-auto-filters]");
+if (autoFilters) {
+    const results = document.querySelector("[data-filter-results]");
+    const dialogs = document.querySelector("[data-filter-dialogs]");
+    const error = document.querySelector("[data-filter-error]");
     let timer;
     let request;
 
-    async function refreshLibrary() {
+    async function refreshResults() {
         const controller = new AbortController();
         request = controller;
-        const url = new URL(libraryFilters.action);
-        url.search = new URLSearchParams(new FormData(libraryFilters)).toString();
+        const url = new URL(autoFilters.action);
+        url.search = new URLSearchParams(new FormData(autoFilters)).toString();
         results.setAttribute("aria-busy", "true");
         try {
             const response = await fetch(url, {signal: controller.signal});
-            if (!response.ok) throw new Error("Library request failed");
+            if (!response.ok) throw new Error("Filtering request failed");
             const page = new DOMParser().parseFromString(await response.text(), "text/html");
-            const incomingResults = page.querySelector("[data-library-results]");
-            const incomingDialogs = page.querySelector("[data-library-book-dialogs]");
+            const incomingResults = page.querySelector("[data-filter-results]");
+            const incomingDialogs = page.querySelector("[data-filter-dialogs]");
             if (controller.signal.aborted) return;
             if (!incomingResults || !incomingDialogs) {
                 window.location.assign(response.url);
@@ -261,17 +261,17 @@ if (libraryFilters) {
         clearTimeout(timer);
         request?.abort();
         error.hidden = true;
-        timer = setTimeout(refreshLibrary, delay);
+        timer = setTimeout(refreshResults, delay);
     }
 
-    libraryFilters.addEventListener("submit", (event) => {
+    autoFilters.addEventListener("submit", (event) => {
         event.preventDefault();
         scheduleRefresh(0);
     });
-    libraryFilters.addEventListener("change", (event) => {
+    autoFilters.addEventListener("change", (event) => {
         if (event.target.matches("select")) scheduleRefresh(0);
     });
-    libraryFilters.addEventListener("input", (event) => {
+    autoFilters.addEventListener("input", (event) => {
         if (event.target.matches("input[type=search]") && !event.isComposing) scheduleRefresh(250);
     });
 }

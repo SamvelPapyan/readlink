@@ -2,6 +2,14 @@
 
 const toolbar = document.querySelector("[data-reader-action]");
 const spread = document.querySelector(".reader-spread");
+const readingArea = document.querySelector(".reader-main");
+const setScrollbarWidth = () => {
+    const width = readingArea.offsetWidth - readingArea.clientWidth;
+    readingArea.style.setProperty("--reader-scrollbar-width", width + "px");
+};
+const readingAreaObserver = new ResizeObserver(setScrollbarWidth);
+readingAreaObserver.observe(readingArea);
+setScrollbarWidth();
 const theme = document.querySelector("[data-theme]");
 const font = document.querySelector("[data-font]");
 const bookmark = document.querySelector("[data-bookmark]");

@@ -383,7 +383,7 @@ def journey(request):
     totals = {row["day"]: row for row in rows}
     daily = [{"label": day.strftime("%d.%m"), "pages": totals.get(day, {}).get("pages", 0),
               "minutes": totals.get(day, {}).get("seconds", 0) // 60} for day in days]
-    return page(request, "journey", days=daily, today=daily[-1]["pages"],
+    return page(request, "journey", days=daily[::-1], today=daily[-1]["pages"],
                 week=sum(day["pages"] for day in daily),
                 minutes=sum(row["seconds"] for row in totals.values()) // 60,
                 completed=own.filter(status=Book.Status.COMPLETE).count(),

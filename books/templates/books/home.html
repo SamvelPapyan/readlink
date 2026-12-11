@@ -21,15 +21,15 @@
       {% if full %}<button class="primary" type="button" data-open="add-book">{% icon 'plus' %} Ավելացնել գիրք</button>
       {% else %}<a class="quiet" href="{% url 'home' %}?all=1">Բոլորը {% icon 'arrow' %}</a>{% endif %}</div>
       {% if full %}
-      <form class="filters" method="get" data-library-filters>
+      <form class="filters" method="get" data-auto-filters>
         <input type="hidden" name="all" value="1">{% include 'books/filters.html' with placeholder='Որոնել գրքեր...' %}
         <label class="sr-only" for="status-filter">Կարգավիճակ</label><select id="status-filter" name="status"><option value="">Բոլոր կարգավիճակները</option>{% for value,label in status_options %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
         <label class="sr-only" for="genre-filter">Ժանր</label><select id="genre-filter" name="genre"><option value="">Բոլոր ժանրերը</option>{% for genre in library_genres %}<option {% if request.GET.genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select>
         <select name="sort" aria-label="Դասավորում"><option value="">Վերջին փոփոխությամբ</option><option value="title" {% if request.GET.sort == 'title' %}selected{% endif %}>Ըստ վերնագրի</option></select>
       </form>
-      <p role="status" class="muted" data-library-filter-error hidden>Ցանկը չթարմացվեց։ Կրկին փորձիր։</p>
+      <p role="status" class="muted" data-filter-error hidden>Ցանկը չթարմացվեց։ Կրկին փորձիր։</p>
       {% endif %}
-      <div data-library-results>
+      <div data-filter-results>
       {% if books %}<div class="book-grid">{% include 'books/book_cards.html' %}</div>
       {% elif not full %}<p>Ավելացրու առաջին տպագիր գիրքը կամ PDF-ը։</p><button class="primary" type="button" data-open="add-book">{% icon 'plus' %} Ավելացնել գիրք</button>
       {% else %}<p class="empty">Գիրք չի գտնվել։</p>{% endif %}
@@ -53,7 +53,7 @@
 </div>
 {% endblock %}
 {% block dialogs %}
-<div class="library-book-dialogs" data-library-book-dialogs>
+<div class="filter-dialogs" data-filter-dialogs>
 {% if featured %}{% include 'books/book_dialog.html' with book=featured %}{% endif %}
 {% for book in books %}{% if book.pk != featured.pk %}{% include 'books/book_dialog.html' %}{% endif %}{% endfor %}
 </div>
