@@ -1,0 +1,30 @@
+{% extends 'books/company_base.html' %}{% load i18n static %}
+{% block title %}{% translate 'Մեր մասին' %} · ReadLink{% endblock %}
+{% block company_main %}
+<section class="panel company-heading">
+  <h1>{% translate 'Մեր մասին' %}</h1>
+  <p>{% translate 'ReadLink-ը տպագիր և թվային գրքեր ընթերցողների համար ստեղծված անձնական գրադարան է։' %}</p>
+</section>
+<div class="company-grid">
+  <section class="panel company-panel">
+    <h2>{% translate 'Մեր պատմությունը' %}</h2>
+    <p>{% translate 'ReadLink-ի գաղափարը ծնվեց պարզ կարիքից՝ մեկ վայրում պահել տպագիր ու թվային գրքերը և չկորցնել ընթերցելիս գտած կարևոր մտքերը։ Նախագիծը սկսվեց որպես վեբ հավելված՝ անձնական գրադարանով, PDF ընթերցիչով և նշումների համակարգով։ Հետագայում ավելացան տպագիր էջերի սքանավորումը և ընթերցանության առաջընթացին հետևելու հնարավորությունը։' %}</p>
+  </section>
+  <section class="panel company-panel">
+    <h2>{% translate 'Մեր նպատակը' %}</h2>
+    <p>{% translate 'Մենք ուզում ենք հեշտացնել գրքեր գտնելը, ընթերցումը շարունակելը և կարևոր հատվածներին վերադառնալը։ ReadLink-ը միավորում է գրադարանը, ընտրված հատվածներն ու ընթերցանության առաջընթացը մեկ վայրում՝ հայերեն, ռուսերեն և անգլերեն միջերեսով։' %}</p>
+  </section>
+</div>
+<section class="panel company-panel">
+  <h2>{% translate 'Աշխատակազմ' %}</h2>
+  <p class="muted">{% translate 'Այս բաժնի անուններն ու լուսանկարները ցուցադրական են։' %}</p>
+  <div class="company-team">
+    {% for name, profession, photo in team %}
+      <article class="company-member">
+        <img src="{% static photo %}" alt="" width="440" height="506" loading="lazy">
+        <div><h3>{{ name }}</h3><p>{{ profession }}</p></div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

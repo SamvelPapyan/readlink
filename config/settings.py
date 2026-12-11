@@ -91,3 +91,15 @@ DEMO_ENABLED = os.getenv("READLINK_DEMO", "1") == "1"
 OCR_LANGUAGES = os.getenv("OCR_LANGUAGES", "hye+eng+rus")
 TESSERACT_CMD = os.getenv("TESSERACT_CMD", "tesseract")
 LIBRARY_CONTACT_EMAIL = os.getenv("LIBRARY_CONTACT_EMAIL", "")
+
+CONTACT_EMAIL = os.getenv("READLINK_CONTACT_EMAIL", "").strip()
+CONTACT_PHONE = os.getenv("READLINK_CONTACT_PHONE", "").strip()
+CONTACT_ADDRESS = os.getenv("READLINK_CONTACT_ADDRESS", "").strip()
+CONTACT_SOCIAL_LINKS = [
+    (name, icon, url if urlsplit(url).scheme == "https" else "")
+    for name, icon, url in (
+        ("Facebook", "facebook", os.getenv("READLINK_FACEBOOK_URL", "").strip()),
+        ("Instagram", "instagram", os.getenv("READLINK_INSTAGRAM_URL", "").strip()),
+        ("Telegram", "telegram", os.getenv("READLINK_TELEGRAM_URL", "").strip()),
+    )
+]

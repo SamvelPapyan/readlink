@@ -922,3 +922,110 @@ msgstr "Bookinist"
 
 msgid "Newmag գրախանութ"
 msgstr "Newmag Bookstore"
+
+msgid "Արամ Սարգսյան"
+msgstr "Aram Sargsyan"
+
+msgid "Արտադրանքի ղեկավար"
+msgstr "Product Lead"
+
+msgid "Մարիամ Գրիգորյան"
+msgstr "Mariam Grigoryan"
+
+msgid "Միջերեսի դիզայներ"
+msgstr "UI Designer"
+
+msgid "Դավիթ Մկրտչյան"
+msgstr "Davit Mkrtchyan"
+
+msgid "Ծրագրային ինժեներ"
+msgstr "Software Engineer"
+
+msgid "Մուտքագրիր վավեր հեռախոսահամար։"
+msgstr "Enter a valid phone number."
+
+msgid "Հաղորդագրություն"
+msgstr "Message"
+
+msgid "Հաղորդագրությունների ընդունումը դեռ կարգավորված չէ։"
+msgstr "Message delivery has not been configured yet."
+
+msgid "ReadLink · Կապի ձևից նոր հաղորդագրություն"
+msgstr "ReadLink · New contact form message"
+
+msgid "Հաղորդագրությունդ ուղարկվեց։"
+msgstr "Your message was sent."
+
+msgid "Չհաջողվեց ուղարկել հաղորդագրությունը։ Փորձիր կրկին։"
+msgstr "Could not send your message. Please try again."
+
+msgid "ReadLink կազմակերպություն"
+msgstr "ReadLink company"
+
+msgid "Մեր մասին"
+msgstr "About us"
+
+msgid "Կապ"
+msgstr "Contact"
+
+msgid ""
+"ReadLink-ը տպագիր և թվային գրքեր ընթերցողների համար ստեղծված անձնական "
+"գրադարան է։"
+msgstr ""
+"ReadLink is a personal library for readers of print and digital books."
+
+msgid "Մեր պատմությունը"
+msgstr "Our story"
+
+msgid ""
+"ReadLink-ի գաղափարը ծնվեց պարզ կարիքից՝ մեկ վայրում պահել տպագիր ու թվային "
+"գրքերը և չկորցնել ընթերցելիս գտած կարևոր մտքերը։ Նախագիծը սկսվեց որպես վեբ "
+"հավելված՝ անձնական գրադարանով, PDF ընթերցիչով և նշումների համակարգով։ "
+"Հետագայում ավելացան տպագիր էջերի սքանավորումը և ընթերցանության առաջընթացին "
+"հետևելու հնարավորությունը։"
+msgstr ""
+"ReadLink grew out of a simple need: to keep print and digital books together"
+" and hold on to the ideas we find while reading. The project began as a web "
+"app with a personal library, a PDF reader and notes. We later added printed-"
+"page scanning and reading progress tracking."
+
+msgid "Մեր նպատակը"
+msgstr "Our mission"
+
+msgid ""
+"Մենք ուզում ենք հեշտացնել գրքեր գտնելը, ընթերցումը շարունակելը և կարևոր "
+"հատվածներին վերադառնալը։ ReadLink-ը միավորում է գրադարանը, ընտրված "
+"հատվածներն ու ընթերցանության առաջընթացը մեկ վայրում՝ հայերեն, ռուսերեն և "
+"անգլերեն միջերեսով։"
+msgstr ""
+"We want to make it easier to find books, pick up where you left off, and "
+"revisit important passages. ReadLink brings your library, highlights and "
+"reading progress together in an interface available in Armenian, Russian and"
+" English."
+
+msgid "Աշխատակազմ"
+msgstr "Our team"
+
+msgid "Այս բաժնի անուններն ու լուսանկարները ցուցադրական են։"
+msgstr "The names and portraits in this section are illustrative."
+
+msgid "Հարցի, առաջարկի կամ համագործակցության համար գրիր ReadLink-ին։"
+msgstr "Contact ReadLink with a question, suggestion, or partnership inquiry."
+
+msgid "Գրիր մեզ"
+msgstr "Write to us"
+
+msgid "Ուղարկել հաղորդագրությունը"
+msgstr "Send message"
+
+msgid "Կոնտակտային տվյալներ"
+msgstr "Contact details"
+
+msgid "Դեռ հրապարակված չէ"
+msgstr "Not yet published"
+
+msgid "Հասցե"
+msgstr "Address"
+
+msgid "Սոցցանցեր"
+msgstr "Social media"

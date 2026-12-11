@@ -2,12 +2,14 @@ from django.http import JsonResponse
 from django.urls import path
 from django.views.i18n import set_language
 
-from books import api, auth_views, views
+from books import api, auth_views, company_views, views
 
 urlpatterns = [
     path("language/", set_language, name="set_language"),
     path("", views.home, name="home"),
     path("health/", lambda request: JsonResponse({"status": "ok"})),
+    path("about/", company_views.about, name="about"),
+    path("contact/", company_views.contact, name="contact"),
     path("login/", auth_views.auth_screen, name="login"),
     path("signup/", auth_views.auth_screen, {"mode": "signup"}, name="signup"),
     path("verify/", auth_views.verify, name="verify"),
