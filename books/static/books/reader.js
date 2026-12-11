@@ -5,7 +5,7 @@ const spread = document.querySelector(".reader-spread");
 const readingArea = document.querySelector(".reader-main");
 const setScrollbarWidth = () => {
     const width = readingArea.offsetWidth - readingArea.clientWidth;
-    readingArea.style.setProperty("--reader-scrollbar-width", width + "px");
+    readingArea.parentElement.style.setProperty("--reader-scrollbar-width", width + "px");
 };
 const readingAreaObserver = new ResizeObserver(setScrollbarWidth);
 readingAreaObserver.observe(readingArea);

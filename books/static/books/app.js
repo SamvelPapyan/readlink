@@ -224,6 +224,7 @@ if (autoFilters) {
     const results = document.querySelector("[data-filter-results]");
     const dialogs = document.querySelector("[data-filter-dialogs]");
     const error = document.querySelector("[data-filter-error]");
+    const search = autoFilters.querySelector("input[type=search]");
     let timer;
     let request;
 
@@ -271,7 +272,12 @@ if (autoFilters) {
     autoFilters.addEventListener("change", (event) => {
         if (event.target.matches("select")) scheduleRefresh(0);
     });
-    autoFilters.addEventListener("input", (event) => {
-        if (event.target.matches("input[type=search]") && !event.isComposing) scheduleRefresh(250);
+    search.addEventListener("input", (event) => {
+        if (!event.isComposing) scheduleRefresh(250);
     });
+    search.addEventListener("compositionstart", () => {
+        clearTimeout(timer);
+        request?.abort();
+    });
+    search.addEventListener("compositionend", () => scheduleRefresh(250));
 }

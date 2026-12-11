@@ -1,7 +1,7 @@
 {% extends 'books/shell.html' %}{% load static readlink %}
 {% block title %}{{ book.title }} · ReadLink{% endblock %}
 {% block bodyclass %}reader theme-{{ user.theme }} font-{{ user.reader_font }}{% endblock %}
-{% block head %}<script src="{% static 'books/reader.js' %}" defer></script>{% endblock %}
+{% block head %}<script src="{% static 'books/reader.js' %}?v=reader-edge-2" defer></script>{% endblock %}
 {% block body %}
 <header class="reader-top" data-reader-action="{% url 'reader_action' book.pk %}" data-current="{{ current }}" data-font-size="{{ user.font_size }}">
   <a href="{% url 'home' %}?all=1" class="quiet">← Հետ</a><h1>{{ book.title }}</h1>
@@ -21,7 +21,6 @@
     <div id="reader-bookmarks" data-tab-panel="bookmarks" hidden>{% for number in bookmarks %}<a href="?p={{ number }}" data-mark-page="{{ number }}">Էջ {{ number }}</a>{% empty %}<p data-no-bookmarks>Էջանիշներ դեռ չկան։</p>{% endfor %}</div>
   </aside>
   <main class="reader-main" tabindex="0">
-    {% if current > 1 %}<a class="reader-arrow before" href="?p={{ previous }}" aria-label="Նախորդ էջ">‹</a>{% endif %}
     <div class="reader-spread" style="--font-size: {{ user.font_size }}px">
     {% for part in documents %}
       <article class="reader-paper" data-page="{{ part.page }}">
@@ -34,10 +33,11 @@
       </article>
     {% endfor %}
     </div>
-    {% if current < book.total_pages %}<a class="reader-arrow after" href="?p={{ following }}" aria-label="Հաջորդ էջ">›</a>{% endif %}
     <div class="reader-bottom"><a class="secondary" href="{% url 'pdf_file' book.pk %}">{% icon 'file' %} PDF</a><button class="secondary" type="button" data-reader-note="highlight">Ընդգծել</button><button class="primary" type="button" data-reader-note="note">{% icon 'plus' %} Ավելացնել նշում</button></div>
     <p class="reader-feedback" aria-live="polite"></p>
   </main>
+  {% if current > 1 %}<a class="reader-arrow before" href="?p={{ previous }}" aria-label="Նախորդ էջ">‹</a>{% endif %}
+  {% if current < book.total_pages %}<a class="reader-arrow after" href="?p={{ following }}" aria-label="Հաջորդ էջ">›</a>{% endif %}
 </div>
 <dialog class="modal" id="reader-note"><div class="row"><h2 data-note-title>Նոր նշում</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
   <form method="post" class="form-stack" action="{% url 'save_note' %}">{% csrf_token %}
