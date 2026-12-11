@@ -21,22 +21,20 @@
     <div id="reader-bookmarks" data-tab-panel="bookmarks" hidden>{% for number in bookmarks %}<a href="?p={{ number }}" data-mark-page="{{ number }}">Էջ {{ number }}</a>{% empty %}<p data-no-bookmarks>Էջանիշներ դեռ չկան։</p>{% endfor %}</div>
   </aside>
   <main class="reader-main" tabindex="0">
-    <div class="reader-paper-wrap">
-      {% if current > 1 %}<a class="reader-arrow before" href="?p={{ previous }}" aria-label="Նախորդ էջ">‹</a>{% endif %}
-      <div class="reader-spread" style="--font-size: {{ user.font_size }}px">
-      {% for part in documents %}
-        <article class="reader-paper" data-page="{{ part.page }}">
-          <div class="paper-meta">{{ book.title }}{% if book.catalog_key %} · Ընթերցման օրինակ{% endif %}</div>
-          {% if part.heading %}<h2 class="paper-heading">{{ part.heading }}</h2>{% endif %}
-          {% if part.text %}<div class="page-text" data-text-view>{% for chunk,highlighted,focused in part.segments %}{% if highlighted %}<mark{% if focused %} id="focused-note" class="note-focus"{% endif %}>{{ chunk }}</mark>{% else %}{{ chunk }}{% endif %}{% endfor %}</div>
-          <details class="original"><summary>Էջի բնօրինակը</summary><img src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="Էջ {{ part.page }}"></details>
-          {% else %}<img class="original-page" src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="Էջ {{ part.page }}">{% endif %}
-          <footer>{{ part.page }}</footer>
-        </article>
-      {% endfor %}
-      </div>
-      {% if current < book.total_pages %}<a class="reader-arrow after" href="?p={{ following }}" aria-label="Հաջորդ էջ">›</a>{% endif %}
+    {% if current > 1 %}<a class="reader-arrow before" href="?p={{ previous }}" aria-label="Նախորդ էջ">‹</a>{% endif %}
+    <div class="reader-spread" style="--font-size: {{ user.font_size }}px">
+    {% for part in documents %}
+      <article class="reader-paper" data-page="{{ part.page }}">
+        <div class="paper-meta">{{ book.title }}{% if book.catalog_key %} · Ընթերցման օրինակ{% endif %}</div>
+        {% if part.heading %}<h2 class="paper-heading">{{ part.heading }}</h2>{% endif %}
+        {% if part.text %}<div class="page-text" data-text-view>{% for chunk,highlighted,focused in part.segments %}{% if highlighted %}<mark{% if focused %} id="focused-note" class="note-focus"{% endif %}>{{ chunk }}</mark>{% else %}{{ chunk }}{% endif %}{% endfor %}</div>
+        <details class="original"><summary>Էջի բնօրինակը</summary><img src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="Էջ {{ part.page }}"></details>
+        {% else %}<img class="original-page" src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="Էջ {{ part.page }}">{% endif %}
+        <footer>{{ part.page }}</footer>
+      </article>
+    {% endfor %}
     </div>
+    {% if current < book.total_pages %}<a class="reader-arrow after" href="?p={{ following }}" aria-label="Հաջորդ էջ">›</a>{% endif %}
     <div class="reader-bottom"><a class="secondary" href="{% url 'pdf_file' book.pk %}">{% icon 'file' %} PDF</a><button class="secondary" type="button" data-reader-note="highlight">Ընդգծել</button><button class="primary" type="button" data-reader-note="note">{% icon 'plus' %} Ավելացնել նշում</button></div>
     <p class="reader-feedback" aria-live="polite"></p>
   </main>
