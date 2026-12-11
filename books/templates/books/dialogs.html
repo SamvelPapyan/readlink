@@ -45,7 +45,16 @@
 <dialog id="profile" class="modal">
   <div class="row"><h2>Խմբագրել պրոֆիլը</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
   <form method="post" class="form-stack" enctype="multipart/form-data" action="{% url 'profile' %}">{% csrf_token %}
-    <div class="profile-photo">{% if user.avatar %}<img class="avatar" src="{% url 'avatar' %}" alt="">{% endif %}<label>Պրոֆիլի լուսանկար<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label></div>
+    <div class="profile-photo">
+      <div class="profile-photo-frame">
+        <img class="avatar" data-avatar-preview alt="Պրոֆիլի լուսանկարի նախադիտում"
+          {% if user.avatar %}src="{% url 'avatar' %}"{% elif user.email|slice:"-17:" == "@readlink.invalid" %}src="{% static 'books/avatar.webp' %}"{% else %}hidden{% endif %}>
+        {% if not user.avatar and user.email|slice:"-17:" != "@readlink.invalid" %}
+          <span class="avatar initials" data-avatar-initials aria-hidden="true">{{ user.display_name|slice:":1"|upper }}</span>
+        {% endif %}
+      </div>
+      <label>Պրոֆիլի լուսանկար<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" data-avatar-input></label>
+    </div>
     <label>Անուն<input name="first_name" autocomplete="given-name" value="{{ user.first_name }}" maxlength="150"></label>
     <label>Ազգանուն<input name="last_name" autocomplete="family-name" value="{{ user.last_name }}" maxlength="150"></label>
     <label>Էլ. փոստի հասցե<input type="email" name="email" autocomplete="email" value="{{ user.email }}" required></label>

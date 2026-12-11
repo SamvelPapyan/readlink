@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}ReadLink{% endblock %}</title>
 <link rel="icon" href="{% static 'books/icon.webp' %}">
-<link rel="stylesheet" href="{% static 'books/app.css' %}?v=reader-edge-2">
-<script src="{% static 'books/app.js' %}?v=auto-filters-2" defer></script>
+<link rel="stylesheet" href="{% static 'books/app.css' %}?v=profile-preview-1">
+<script src="{% static 'books/app.js' %}?v=profile-preview-1" defer></script>
 {% block head %}{% endblock %}
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
-{% if messages %}<div class="messages" aria-live="polite">{% for notice in messages %}<p class="{{ notice.tags }}">{{ notice }}</p>{% endfor %}</div>{% endif %}
+{% if messages %}<div class="messages" aria-live="polite" data-toast-stack>{% for notice in messages %}<p class="{{ notice.tags }}">{{ notice }}</p>{% endfor %}</div>{% endif %}
 {% block body %}{% endblock %}
 </body>
 </html>

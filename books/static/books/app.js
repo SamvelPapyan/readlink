@@ -281,3 +281,47 @@ if (autoFilters) {
     });
     search.addEventListener("compositionend", () => scheduleRefresh(250));
 }
+
+const toastStack = document.querySelector("[data-toast-stack]");
+if (toastStack) {
+    window.setTimeout(() => toastStack.remove(), 5000);
+}
+
+const avatarInput = document.querySelector("[data-avatar-input]");
+if (avatarInput) {
+    const preview = document.querySelector("[data-avatar-preview]");
+    const initials = document.querySelector("[data-avatar-initials]");
+    const savedSource = preview.getAttribute("src");
+    let previewUrl = null;
+
+    function restoreAvatar() {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        if (savedSource) preview.src = savedSource;
+        else preview.removeAttribute("src");
+        preview.hidden = !savedSource;
+        if (initials) initials.hidden = Boolean(savedSource);
+    }
+
+    avatarInput.addEventListener("change", async () => {
+        restoreAvatar();
+        const file = avatarInput.files[0];
+        if (!file) return;
+
+        const url = URL.createObjectURL(file);
+        previewUrl = url;
+        const image = new Image();
+        image.src = url;
+        try {
+            await image.decode();
+        } catch {
+            if (previewUrl === url) restoreAvatar();
+            return;
+        }
+        if (previewUrl !== url) return;
+        preview.src = url;
+        preview.hidden = false;
+        if (initials) initials.hidden = true;
+    });
+    avatarInput.form.addEventListener("reset", restoreAvatar);
+}
