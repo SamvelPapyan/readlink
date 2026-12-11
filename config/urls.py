@@ -1,9 +1,11 @@
 from django.http import JsonResponse
 from django.urls import path
+from django.views.i18n import set_language
 
 from books import api, auth_views, views
 
 urlpatterns = [
+    path("language/", set_language, name="set_language"),
     path("", views.home, name="home"),
     path("health/", lambda request: JsonResponse({"status": "ok"})),
     path("login/", auth_views.auth_screen, name="login"),

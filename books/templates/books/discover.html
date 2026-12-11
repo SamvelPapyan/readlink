@@ -1,68 +1,68 @@
-{% extends 'books/base.html' %}{% load readlink %}
-{% block title %}Բացահայտել գրքեր · ReadLink{% endblock %}
+{% extends 'books/base.html' %}{% load readlink %}{% load i18n %}
+{% block title %}{% translate "Բացահայտել գրքեր · ReadLink" %}{% endblock %}
 {% block main %}
 <section class="panel heading">
-  <h1>Բացահայտել գրքեր</h1>
-  <p>Գտիր գիրք ըստ վերնագրի, հեղինակի կամ թեմայի։</p>
+  <h1>{% translate "Բացահայտել գրքեր" %}</h1>
+  <p>{% translate "Գտիր գիրք ըստ վերնագրի, հեղինակի կամ թեմայի։" %}</p>
 </section>
 <section class="panel discover">
   <p class="discover-loading" role="status" data-discover-loading hidden>
-    <span class="discover-spinner" aria-hidden="true"></span> Ներբեռնում․․․
+    <span class="discover-spinner" aria-hidden="true"></span> {% translate "Ներբեռնում․․․" %}
   </p>
   <form method="get" class="filters" data-discover-search>
-    {% include 'books/filters.html' with placeholder='Որոնել գրքեր...' %}
-    <select name="format" aria-label="Ձևաչափ">
-      <option value="print">Տպագիր · Open Library</option>
+    {% include 'books/filters.html' with placeholder=_('Որոնել գրքեր...') %}
+    <select name="format" aria-label="{% translate "Ձևաչափ" %}">
+      <option value="print">{% translate "Տպագիր · Open Library" %}</option>
       <option value="pdf" {% if selected_format == 'pdf' %}selected{% endif %}>PDF · Internet Archive</option>
     </select>
-    <select name="genre" aria-label="Ժանր"><option value="">Բոլոր ժանրերը</option>{% for genre in genres %}<option {% if discover_query.genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select>
+    <select name="genre" aria-label="{% translate "Ժանր" %}"><option value="">{% translate "Բոլոր ժանրերը" %}</option>{% for genre in genres %}<option value="{{ genre }}" {% if discover_query.genre == genre %}selected{% endif %}>{% translate genre %}</option>{% endfor %}</select>
     <input type="hidden" name="per_page" value="{{ per_page }}">
-    <button class="secondary">Որոնել</button>
+    <button class="secondary">{% translate "Որոնել" %}</button>
   </form>
   {% if library_error %}<p role="status">{{ library_error }}</p>
   {% else %}
   {% if recommended %}
-    <h2 class="discover-results-title">{% if recommendation_interests %}Առաջարկներ քեզ համար{% else %}Գրքեր բացահայտելու համար{% endif %}</h2>
+    <h2 class="discover-results-title">{% if recommendation_interests %}{% translate "Առաջարկներ քեզ համար" %}{% else %}{% translate "Գրքեր բացահայտելու համար" %}{% endif %}</h2>
     {% if recommendation_interests %}<p class="muted">{{ recommendation_interests|join:" · " }}</p>
     {% endif %}
   {% endif %}
-  {% include 'books/discover_page_controls.html' with position='վերևում' %}
+  {% include 'books/discover_page_controls.html' with position=_('վերևում') %}
   <div class="book-grid catalog cols-{{ user.discover_columns }}">
     {% for book in catalog %}
     <article class="book-card">
       <button type="button" class="cover-button" data-open="external-{{ forloop.counter }}" aria-label="{{ book.title }}">{% include 'books/external_cover.html' with item=book %}</button>
       <button type="button" class="card-title" data-open="external-{{ forloop.counter }}">{{ book.title }}</button><p>{{ book.author }}</p>
-      <span class="tag">{% if book.format == 'pdf' %}{% icon 'file' %} PDF{% else %}{% icon 'book' %} Տպագիր{% endif %}</span>
+      <span class="tag">{% if book.format == 'pdf' %}{% icon 'file' %} PDF{% else %}{% icon 'book' %} {% translate "Տպագիր" %}{% endif %}</span>
     </article>
-    {% empty %}<p class="empty">{% if recommendation_interests %}Այս ձևաչափով համապատասխան առաջարկներ չեն գտնվել։{% else %}Որոնման արդյունք չկա։{% endif %}</p>{% endfor %}
+    {% empty %}<p class="empty">{% if recommendation_interests %}{% translate "Այս ձևաչափով համապատասխան առաջարկներ չեն գտնվել։" %}{% else %}{% translate "Որոնման արդյունք չկա։" %}{% endif %}</p>{% endfor %}
   </div>
-  {% include 'books/discover_page_controls.html' with position='ներքևում' %}
+  {% include 'books/discover_page_controls.html' with position=_('ներքևում') %}
   {% endif %}
 </section>
 {% endblock %}
 {% block dialogs %}
 {% for book in catalog %}
 <dialog class="modal" id="external-{{ forloop.counter }}">
-  <div class="row"><h2>{{ book.title }}</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <div class="row"><h2>{{ book.title }}</h2><button type="button" class="close" data-close aria-label="{% translate "Փակել" %}">×</button></div>
   <div class="book-details">{% include 'books/external_cover.html' with item=book %}<div>
     <p>{{ book.author }}</p><p><a href="{{ book.url }}" target="_blank" rel="noopener noreferrer">{{ book.source }}</a></p>
   </div></div>
   {% if book.owned_pk %}
     {% if book.format == 'pdf' %}
-      <a class="primary" href="{% url 'reader' book.owned_pk %}">Բացել ընթերցիչը</a>
-      <a class="secondary" href="{% url 'pdf_file' book.owned_pk %}">Ներբեռնել PDF-ը</a>
-    {% else %}<a class="primary" href="{% url 'home' %}?all=1">Բացել գրադարանը</a>{% endif %}
+      <a class="primary" href="{% url 'reader' book.owned_pk %}">{% translate "Բացել ընթերցիչը" %}</a>
+      <a class="secondary" href="{% url 'pdf_file' book.owned_pk %}">{% translate "Ներբեռնել PDF-ը" %}</a>
+    {% else %}<a class="primary" href="{% url 'home' %}?all=1">{% translate "Բացել գրադարանը" %}</a>{% endif %}
   {% else %}
     <form action="{% url 'add_book' %}" method="post" class="form-stack" data-external-import>{% csrf_token %}
       <input type="hidden" name="external_book" value="{{ book.token }}">
       <input type="hidden" name="q" value="{{ discover_query.q }}"><input type="hidden" name="format" value="{{ selected_format }}"><input type="hidden" name="genre" value="{{ discover_query.genre }}">
       <input type="hidden" name="list_page" value="{{ pagination.number }}"><input type="hidden" name="per_page" value="{{ per_page }}">
-      {% if book.format == 'print' %}<label>Էջերի քանակը<input type="number" name="total" value="{{ book.total|default_if_none:'' }}" min="1" max="100000" required></label>{% endif %}
+      {% if book.format == 'print' %}<label>{% translate "Էջերի քանակը" %}<input type="number" name="total" value="{{ book.total|default_if_none:'' }}" min="1" max="100000" required></label>{% endif %}
       {% if book.format == 'pdf' %}
-        <button class="primary">Ներբեռնել PDF-ը և բացել</button>
-        <button class="secondary" name="pdf_action" value="download">Ներբեռնել PDF-ը սարքում</button>
+        <button class="primary">{% translate "Ներբեռնել PDF-ը և բացել" %}</button>
+        <button class="secondary" name="pdf_action" value="download">{% translate "Ներբեռնել PDF-ը սարքում" %}</button>
       {% else %}
-        <button class="primary">{% icon 'plus' %} Ավելացնել գրադարանին</button>
+        <button class="primary">{% icon 'plus' %} {% translate "Ավելացնել գրադարանին" %}</button>
       {% endif %}
     </form>
   {% endif %}

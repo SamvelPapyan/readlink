@@ -1,4 +1,4 @@
-{% load readlink %}
+{% load i18n %}{% load readlink %}
 {% for book in books %}
 <article class="book-card">
   <button class="cover-button" type="button" data-open="book-{{ book.pk }}" aria-label="{{ book.title }}">{% include 'books/cover.html' %}</button>
@@ -6,4 +6,4 @@
   <p>{{ book.author }}</p>
   <span class="tag">{% if book.format == 'pdf' %}{% icon 'file' %}{% else %}{% icon 'book' %}{% endif %} {{ book.get_format_display }}</span>
 </article>
-{% empty %}<p class="empty">Գիրք չի գտնվել։</p>{% endfor %}
+{% empty %}<p class="empty">{% translate "Գիրք չի գտնվել։" %}</p>{% endfor %}

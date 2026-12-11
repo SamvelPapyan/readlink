@@ -9,6 +9,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files import File
+from django.utils.translation import gettext as _
 
 
 OPEN_LIBRARY = "https://openlibrary.org"
@@ -38,7 +39,7 @@ def api_json(url, params=None, response_limit=3_000_000):
                 raise ValueError
             return value
     except (requests.RequestException, ValueError) as error:
-        raise ValidationError("Արտաքին գրադարանը ժամանակավորապես հասանելի չէ։ Փորձիր ավելի ուշ։") from error
+        raise ValidationError(_("Արտաքին գրադարանը ժամանակավորապես հասանելի չէ։ Փորձիր ավելի ուշ։")) from error
 
 
 def author_list(value):
@@ -59,7 +60,7 @@ def subject_query(subjects):
 def search_response(payload, source, book_format, map_book):
     documents = payload.get("docs")
     if not isinstance(documents, list):
-        raise ValidationError("Արտաքին գրադարանը չկարողացավ կատարել որոնումը։")
+        raise ValidationError(_("Արտաքին գրադարանը չկարողացավ կատարել որոնումը։"))
     books = [map_book(doc) for doc in documents if isinstance(doc, dict)]
     books = [book for book in books if book is not None]
     total = payload.get("numFound", payload.get("num_found", len(books)))
@@ -124,7 +125,7 @@ def archived_books(query, subjects, page, page_size):
         "rows": page_size, "page": page, "output": "json",
     })
     if not isinstance(data.get("response"), dict):
-        raise ValidationError("Արտաքին գրադարանը չկարողացավ կատարել որոնումը։")
+        raise ValidationError(_("Արտաքին գրադարանը չկարողացավ կատարել որոնումը։"))
     return search_response(data["response"], "Internet Archive", "pdf", archived_book)
 
 
@@ -140,12 +141,12 @@ def search_books(query, subjects, kind, page, page_size):
 
 def public_pdf(identifier):
     if not ARCHIVE_ID.fullmatch(identifier):
-        raise ValidationError("Արտաքին գրքի նույնացուցիչը սխալ է։")
+        raise ValidationError(_("Արտաքին գրքի նույնացուցիչը սխալ է։"))
     metadata = api_json(f"{ARCHIVE}/metadata/{identifier}", response_limit=6_000_000)
     flags = metadata.get("metadata", {})
     if any(str(flags.get(key, "")).lower() in {"true", "1", "yes"}
            for key in ("access-restricted-item", "is_dark")) or metadata.get("is_dark"):
-        raise ValidationError("Այս PDF-ի ներբեռնումը սահմանափակված է։")
+        raise ValidationError(_("Այս PDF-ի ներբեռնումը սահմանափակված է։"))
     files = []
     for item in metadata.get("files", []):
         name = item.get("name", "")
@@ -159,7 +160,7 @@ def public_pdf(identifier):
                 and str(item.get("private", "")).lower() not in {"1", "true", "yes"}):
             files.append((kind != "text pdf", size, name))
     if not files:
-        raise ValidationError("Այս գրքի համար բաց ներբեռնման PDF չի գտնվել։")
+        raise ValidationError(_("Այս գրքի համար բաց ներբեռնման PDF չի գտնվել։"))
     name = min(files)[2]
     return f"{ARCHIVE}/download/{identifier}/{quote(name, safe='')}"
 
@@ -174,7 +175,7 @@ def is_archive_download(url):
 def download_pdf(identifier, temporary):
     url = public_pdf(identifier)
     try:
-        for _ in range(5):
+        for _attempt in range(5):
             if not is_archive_download(url):
                 raise ValueError
             with requests.get(url, stream=True, timeout=(8, 12), allow_redirects=False) as response:
@@ -192,4 +193,4 @@ def download_pdf(identifier, temporary):
                 return File(temporary, name="archive.pdf")
         raise ValueError
     except (OSError, requests.RequestException, KeyError, ValueError) as error:
-        raise ValidationError("Չհաջողվեց ներբեռնել բաց PDF-ը Internet Archive-ից։") from error
+        raise ValidationError(_("Չհաջողվեց ներբեռնել բաց PDF-ը Internet Archive-ից։")) from error

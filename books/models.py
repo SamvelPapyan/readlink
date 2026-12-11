@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.translation import gettext_lazy as _lazy
 
 
 class Account(AbstractUser):
@@ -24,13 +25,13 @@ class Account(AbstractUser):
 
 class Book(models.Model):
     class Format(models.TextChoices):
-        PRINT = "print", "Տպագիր"
+        PRINT = "print", _lazy("Տպագիր")
         PDF = "pdf", "PDF"
 
     class Status(models.TextChoices):
-        WANT = "want", "Կարդալու ցանկում"
-        READING = "reading", "Ընթերցվում է"
-        COMPLETE = "complete", "Ավարտված"
+        WANT = "want", _lazy("Կարդալու ցանկում")
+        READING = "reading", _lazy("Ընթերցվում է")
+        COMPLETE = "complete", _lazy("Ավարտված")
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     title = models.CharField(max_length=220)
@@ -72,10 +73,10 @@ class Book(models.Model):
 
 class Note(models.Model):
     class Kind(models.TextChoices):
-        NOTE = "note", "Նշում"
-        HIGHLIGHT = "highlight", "Ընդգծում"
+        NOTE = "note", _lazy("Նշում")
+        HIGHLIGHT = "highlight", _lazy("Ընդգծում")
         MEMORY = "memory", "Book Memory"
-        BOOKMARK = "bookmark", "Էջանիշ"
+        BOOKMARK = "bookmark", _lazy("Էջանիշ")
 
     book = models.ForeignKey(Book, on_delete=models.CASCADE)
     page = models.PositiveIntegerField(default=1)

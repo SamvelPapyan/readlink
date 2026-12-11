@@ -1,7 +1,7 @@
-{% if pagination.has_other_pages %}
-<nav class="pagination" aria-label="Ցանկի էջեր">
-  {% if pagination.has_previous %}<a class="secondary" href="{% querystring list_page=pagination.previous_page_number %}">Նախորդը</a>{% endif %}
+{% load i18n %}{% if pagination.has_other_pages %}
+<nav class="pagination" aria-label="{% translate "Ցանկի էջեր" %}">
+  {% if pagination.has_previous %}<a class="secondary" href="{% querystring list_page=pagination.previous_page_number %}">{% translate "Նախորդը" %}</a>{% endif %}
   <span>{{ pagination.number }} / {{ pagination.paginator.num_pages }}</span>
-  {% if pagination.has_next %}<a class="secondary" href="{% querystring list_page=pagination.next_page_number %}">Հաջորդը</a>{% endif %}
+  {% if pagination.has_next %}<a class="secondary" href="{% querystring list_page=pagination.next_page_number %}">{% translate "Հաջորդը" %}</a>{% endif %}
 </nav>
 {% endif %}

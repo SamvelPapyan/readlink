@@ -1,83 +1,83 @@
-{% load static readlink %}
+{% load i18n %}{% load static readlink %}
 <dialog id="add-book" class="modal">
-  <div class="row"><h2>Ավելացնել գիրք</h2><button class="close" type="button" data-close aria-label="Փակել">×</button></div>
+  <div class="row"><h2>{% translate "Ավելացնել գիրք" %}</h2><button class="close" type="button" data-close aria-label="{% translate "Փակել" %}">×</button></div>
   <form method="post" action="{% url 'add_book' %}" enctype="multipart/form-data" class="form-stack">{% csrf_token %}
-    <label>Վերնագիր<input name="title" maxlength="220" required></label>
-    <label>Հեղինակ<input name="author" maxlength="180"></label>
-    <div class="form-row"><label>Ձևաչափ<select name="format" data-book-format><option value="print">Տպագիր</option><option value="pdf">PDF</option></select></label>
-    <label data-print-pages>Էջերի քանակը<input name="total" type="number" min="1" max="100000" required></label></div>
-    <label>Ժանր կամ կատեգորիա<input name="genre" list="genres" maxlength="80"><datalist id="genres">{% for genre in genres %}<option value="{{ genre }}">{% endfor %}</datalist></label>
-    <label data-pdf-file hidden>PDF ֆայլ<input type="file" name="pdf" accept="application/pdf,.pdf" disabled></label>
-    <label>Գրքի կազմը<input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label>
-    <button class="primary">{% icon 'plus' %} Ավելացնել</button>
+    <label>{% translate "Վերնագիր" %}<input name="title" maxlength="220" required></label>
+    <label>{% translate "Հեղինակ" %}<input name="author" maxlength="180"></label>
+    <div class="form-row"><label>{% translate "Ձևաչափ" %}<select name="format" data-book-format><option value="print">{% translate "Տպագիր" %}</option><option value="pdf">PDF</option></select></label>
+    <label data-print-pages>{% translate "Էջերի քանակը" %}<input name="total" type="number" min="1" max="100000" required></label></div>
+    <label>{% translate "Ժանր կամ կատեգորիա" %}<input name="genre" list="genres" maxlength="80"><datalist id="genres">{% for genre in genres %}<option value="{% translate genre %}">{% endfor %}</datalist></label>
+    <label data-pdf-file hidden>{% translate "PDF ֆայլ" %}<input type="file" name="pdf" accept="application/pdf,.pdf" disabled></label>
+    <label>{% translate "Գրքի կազմը" %}<input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label>
+    <button class="primary">{% icon 'plus' %} {% translate "Ավելացնել" %}</button>
   </form>
 </dialog>
 <dialog id="scan" class="modal wide">
-  <div class="row"><h2>Սքանավորել էջը</h2><button class="close" type="button" data-close aria-label="Փակել">×</button></div>
+  <div class="row"><h2>{% translate "Սքանավորել էջը" %}</h2><button class="close" type="button" data-close aria-label="{% translate "Փակել" %}">×</button></div>
   <div class="scan-layout" data-ocr-url="{% url 'ocr' %}">
-    <div class="scan-media"><img data-scan-image src="{% static 'books/scan.webp' %}" alt="Գրքի էջի նախադիտում"><video data-camera playsinline autoplay muted hidden></video>
+    <div class="scan-media"><img data-scan-image src="{% static 'books/scan.webp' %}" alt="{% translate "Գրքի էջի նախադիտում" %}"><video data-camera playsinline autoplay muted hidden></video>
       <div class="scan-actions">
-        <button class="primary" type="button" data-camera-start>{% icon 'camera' %} Միացնել տեսախցիկը</button>
-        <button class="primary" type="button" data-camera-capture hidden>{% icon 'camera' %} Լուսանկարել</button>
-        <label class="secondary file-label">Ընտրել լուսանկար<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-scan-input></label>
-        <button class="quiet" type="button" data-scan-example>Փորձել օրինակով</button>
+        <button class="primary" type="button" data-camera-start>{% icon 'camera' %} {% translate "Միացնել տեսախցիկը" %}</button>
+        <button class="primary" type="button" data-camera-capture hidden>{% icon 'camera' %} {% translate "Լուսանկարել" %}</button>
+        <label class="secondary file-label">{% translate "Ընտրել լուսանկար" %}<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" data-scan-input></label>
+        <button class="quiet" type="button" data-scan-example>{% translate "Փորձել օրինակով" %}</button>
       </div>
     </div>
     <form method="post" action="{% url 'save_note' %}" class="form-stack" data-scan-form>{% csrf_token %}<input type="hidden" name="kind" value="memory">
-      <label>Սկանավորման լեզու<select data-scan-language>
-        <option value="mixed">Խառը լեզուներ</option>
-        <option value="hy">Հայերեն</option><option value="en">Անգլերեն</option><option value="ru">Ռուսերեն</option>
-        <option value="fr">Ֆրանսերեն</option><option value="de">Գերմաներեն</option><option value="es">Իսպաներեն</option>
-        <option value="it">Իտալերեն</option><option value="pt">Պորտուգալերեն</option>
-        <option value="ar">Արաբերեն</option><option value="ka">Վրացերեն</option>
+      <label>{% translate "Սկանավորման լեզու" %}<select data-scan-language>
+        <option value="mixed">{% translate "Խառը լեզուներ" %}</option>
+        <option value="hy">{% translate "Հայերեն" %}</option><option value="en">{% translate "Անգլերեն" %}</option><option value="ru">{% translate "Ռուսերեն" %}</option>
+        <option value="fr">{% translate "Ֆրանսերեն" %}</option><option value="de">{% translate "Գերմաներեն" %}</option><option value="es">{% translate "Իսպաներեն" %}</option>
+        <option value="it">{% translate "Իտալերեն" %}</option><option value="pt">{% translate "Պորտուգալերեն" %}</option>
+        <option value="ar">{% translate "Արաբերեն" %}</option><option value="ka">{% translate "Վրացերեն" %}</option>
       </select></label>
-      <label>Ճանաչված կամ մուտքագրված տեքստ<textarea name="quote" rows="5" maxlength="15000"></textarea></label>
+      <label>{% translate "Ճանաչված կամ մուտքագրված տեքստ" %}<textarea name="quote" rows="5" maxlength="15000"></textarea></label>
       <p class="scan-status" data-scan-status aria-live="polite"></p>
       {% if book_choices %}
-      <label>Գիրք<select name="book" required><option value="">Ընտրել գիրքը</option>{% for book in book_choices %}<option value="{{ book.pk }}">{{ book.title }}</option>{% endfor %}</select></label>
-      <div class="form-row"><label>Էջ<input type="number" name="page" min="1" value="1" required></label><label>Պիտակներ<input name="tags" maxlength="220"></label></div>
-      <label>Իմ նշումը<textarea name="body" rows="2" maxlength="10000"></textarea></label>
-      <button class="primary">Պահպանել հատվածը</button>
-      {% else %}<button class="primary" type="button" data-open="add-book">Ավելացնել գիրք</button>{% endif %}
+      <label>{% translate "Գիրք" %}<select name="book" required><option value="">{% translate "Ընտրել գիրքը" %}</option>{% for book in book_choices %}<option value="{{ book.pk }}">{{ book.title }}</option>{% endfor %}</select></label>
+      <div class="form-row"><label>{% translate "Էջ" %}<input type="number" name="page" min="1" value="1" required></label><label>{% translate "Պիտակներ" %}<input name="tags" maxlength="220"></label></div>
+      <label>{% translate "Իմ նշումը" %}<textarea name="body" rows="2" maxlength="10000"></textarea></label>
+      <button class="primary">{% translate "Պահպանել հատվածը" %}</button>
+      {% else %}<button class="primary" type="button" data-open="add-book">{% translate "Ավելացնել գիրք" %}</button>{% endif %}
     </form>
   </div>
 </dialog>
 <dialog id="profile" class="modal">
-  <div class="row"><h2>Խմբագրել պրոֆիլը</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <div class="row"><h2>{% translate "Խմբագրել պրոֆիլը" %}</h2><button type="button" class="close" data-close aria-label="{% translate "Փակել" %}">×</button></div>
   <form method="post" class="form-stack" enctype="multipart/form-data" action="{% url 'profile' %}">{% csrf_token %}
     <div class="profile-photo">
       <div class="profile-photo-frame">
-        <img class="avatar" data-avatar-preview alt="Պրոֆիլի լուսանկարի նախադիտում"
+        <img class="avatar" data-avatar-preview alt="{% translate "Պրոֆիլի լուսանկարի նախադիտում" %}"
           {% if user.avatar %}src="{% url 'avatar' %}"{% elif user.email|slice:"-17:" == "@readlink.invalid" %}src="{% static 'books/avatar.webp' %}"{% else %}hidden{% endif %}>
         {% if not user.avatar and user.email|slice:"-17:" != "@readlink.invalid" %}
           <span class="avatar initials" data-avatar-initials aria-hidden="true">{{ user.display_name|slice:":1"|upper }}</span>
         {% endif %}
       </div>
-      <label>Պրոֆիլի լուսանկար<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" data-avatar-input></label>
+      <label>{% translate "Պրոֆիլի լուսանկար" %}<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" data-avatar-input></label>
     </div>
-    <label>Անուն<input name="first_name" autocomplete="given-name" value="{{ user.first_name }}" maxlength="150"></label>
-    <label>Ազգանուն<input name="last_name" autocomplete="family-name" value="{{ user.last_name }}" maxlength="150"></label>
-    <label>Էլ. փոստի հասցե<input type="email" name="email" autocomplete="email" value="{{ user.email }}" required></label>
-    <label>Հեռախոսահամար<input type="tel" name="phone" autocomplete="tel" value="{{ user.phone }}" maxlength="32"></label>
-    <button class="primary">Պահպանել</button>
+    <label>{% translate "Անուն" %}<input name="first_name" autocomplete="given-name" value="{{ user.first_name }}" maxlength="150"></label>
+    <label>{% translate "Ազգանուն" %}<input name="last_name" autocomplete="family-name" value="{{ user.last_name }}" maxlength="150"></label>
+    <label>{% translate "Էլ. փոստի հասցե" %}<input type="email" name="email" autocomplete="email" value="{{ user.email }}" required></label>
+    <label>{% translate "Հեռախոսահամար" %}<input type="tel" name="phone" autocomplete="tel" value="{{ user.phone }}" maxlength="32"></label>
+    <button class="primary">{% translate "Պահպանել" %}</button>
   </form>
 </dialog>
 <dialog id="columns" class="modal">
-  <div class="row"><h2>«Բացահայտել» էջի դասավորություն</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <div class="row"><h2>{% translate "«Բացահայտել» էջի դասավորություն" %}</h2><button type="button" class="close" data-close aria-label="{% translate "Փակել" %}">×</button></div>
   <form method="post" class="form-stack" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="columns">
-    <label>Սյուների քանակը մեծ էկրանին<select name="columns">{% for count in '4568' %}<option {% if count == user.discover_columns|stringformat:"s" %}selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
-    <button class="primary">Պահպանել</button>
+    <label>{% translate "Սյուների քանակը մեծ էկրանին" %}<select name="columns">{% for count in '4568' %}<option {% if count == user.discover_columns|stringformat:"s" %}selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
+    <button class="primary">{% translate "Պահպանել" %}</button>
   </form>
 </dialog>
 <dialog id="interests" class="modal">
-  <div class="row"><h2>Ընթերցանության հետաքրքրություններ</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
+  <div class="row"><h2>{% translate "Ընթերցանության հետաքրքրություններ" %}</h2><button type="button" class="close" data-close aria-label="{% translate "Փակել" %}">×</button></div>
   <form method="post" class="form-stack" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="interests">
     {% if nav == 'discover' %}
       <input type="hidden" name="discover" value="1">
       <input type="hidden" name="format" value="{{ selected_format }}">
       <input type="hidden" name="per_page" value="{{ per_page }}">
     {% endif %}
-    <div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}" {% if genre in user.interests %}checked{% endif %}> {{ genre }}</label>{% endfor %}</div>
-    <button class="primary">Պահպանել</button>
+    <div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}" {% if genre in user.interests %}checked{% endif %}> {% translate genre %}</label>{% endfor %}</div>
+    <button class="primary">{% translate "Պահպանել" %}</button>
   </form>
 </dialog>

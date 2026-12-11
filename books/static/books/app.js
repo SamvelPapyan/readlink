@@ -1,5 +1,7 @@
 "use strict";
 
+const readlinkMessages = JSON.parse(document.getElementById("readlink-ui-strings").textContent);
+
 function openDialog(id) {
     const dialog = document.getElementById(id);
     if (!(dialog instanceof HTMLDialogElement)) return;
@@ -111,7 +113,7 @@ if (scanner) {
         data.set("language", language.value);
         if (file) data.set("image", file, "photo.jpg");
         else data.set("example", "1");
-        status.textContent = "Տեքստի ճանաչում…";
+        status.textContent = readlinkMessages["Տեքստի ճանաչում…"];
         try {
             const response = await fetch(scanner.dataset.ocrUrl, {
                 method: "POST", body: data, signal: controller.signal,
@@ -119,10 +121,10 @@ if (scanner) {
             const result = await response.json();
             if (!response.ok) throw new Error(result.error);
             form.elements.quote.value = result.text;
-            status.textContent = file ? "Ստուգիր և անհրաժեշտության դեպքում խմբագրիր տեքստը։" : "Ցուցադրական հատված։";
+            status.textContent = file ? readlinkMessages["Ստուգիր և անհրաժեշտության դեպքում խմբագրիր տեքստը։"] : readlinkMessages["Ցուցադրական հատված։"];
         } catch (error) {
             if (error.name !== "AbortError") {
-                status.textContent = error.message || "Չհաջողվեց ճանաչել տեքստը։";
+                status.textContent = error.message || readlinkMessages["Չհաջողվեց ճանաչել տեքստը։"];
             }
         } finally {
             if (currentRequest === controller) currentRequest = null;
@@ -167,7 +169,7 @@ if (scanner) {
             start.hidden = true;
             status.textContent = "";
         } catch {
-            if (requestId === cameraRequest) status.textContent = "Տեսախցիկը հասանելի չէ։ Կարող ես ընտրել լուսանկար։";
+            if (requestId === cameraRequest) status.textContent = readlinkMessages["Տեսախցիկը հասանելի չէ։ Կարող ես ընտրել լուսանկար։"];
         }
     });
     capture.addEventListener("click", () => {
@@ -191,7 +193,7 @@ for (const form of document.querySelectorAll("[data-external-import]")) {
         const button = event.submitter || form.querySelector("button");
         if (button.value === "download") return;
         button.disabled = true;
-        button.textContent = "Գիրքն ավելացվում է…";
+        button.textContent = readlinkMessages["Գիրքն ավելացվում է…"];
     });
 }
 

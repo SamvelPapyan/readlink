@@ -1,0 +1,17 @@
+{% load i18n static %}
+{% if campaigns %}
+<section class="bookstore-banner" data-bookstore-banner aria-label="{% translate 'Գրախանութի գովազդ' %}">
+  {% for campaign in campaigns %}
+    <div class="bookstore-campaign" data-bookstore-campaign="{{ campaign.id }}">
+      {% for slide in campaign.slides %}
+        <a class="bookstore-slide" data-bookstore-slide href="{{ campaign.homepage }}" target="_blank" rel="noopener noreferrer"{% if not forloop.first %} hidden{% endif %}>
+          <picture>
+            <source media="(max-width: 520px)" srcset="{% static slide.mobile_image %}" width="540" height="416">
+            <img src="{% static slide.image %}" width="720" height="300" alt="{{ campaign.store }}{% if campaign.demo %} · {% translate 'Ցուցադրական' %}{% endif %} · {{ slide.category }} · {{ slide.title }} · {{ slide.author }} · {% translate 'Բացվում է նոր ներդիրում' %}">
+          </picture>
+        </a>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</section>
+{% endif %}

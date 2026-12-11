@@ -38,7 +38,7 @@ function updatePreferences() {
     document.body.classList.add("theme-" + theme.value, "font-" + font.value);
     const values = {action: "preferences", theme: theme.value, font: font.value, size};
     preferences = preferences.catch(() => {}).then(() => action(values, true)).catch(() => {
-        feedback.textContent = "Ընթերցման կարգավորումները չպահպանվեցին։";
+        feedback.textContent = readlinkMessages["Ընթերցման կարգավորումները չպահպանվեցին։"];
     });
 }
 
@@ -114,20 +114,20 @@ bookmark.addEventListener("click", async () => {
             const link = document.createElement("a");
             link.href = "?p=" + page;
             link.dataset.markPage = page;
-            link.textContent = "Էջ " + page;
+            link.textContent = readlinkMessages["Էջ "] + page;
             list.append(link);
         } else {
             list.querySelector('[data-mark-page="' + page + '"]')?.remove();
             if (!list.querySelector("a")) {
                 const empty = document.createElement("p");
                 empty.dataset.noBookmarks = "";
-                empty.textContent = "Էջանիշներ դեռ չկան։";
+                empty.textContent = readlinkMessages["Էջանիշներ դեռ չկան։"];
                 list.append(empty);
             }
         }
         feedback.textContent = "";
     } catch {
-        feedback.textContent = "Էջանիշը չթարմացվեց։";
+        feedback.textContent = readlinkMessages["Էջանիշը չթարմացվեց։"];
     } finally {
         bookmark.disabled = false;
     }
@@ -166,7 +166,7 @@ for (const button of document.querySelectorAll("[data-reader-note]")) {
     button.addEventListener("click", () => {
         const kind = button.dataset.readerNote;
         if (kind === "highlight" && !selectedText) {
-            feedback.textContent = "Նախ ընտրիր ընդգծվող տեքստը ընթերցիչում։";
+            feedback.textContent = readlinkMessages["Նախ ընտրիր ընդգծվող տեքստը ընթերցիչում։"];
             return;
         }
         feedback.textContent = "";
@@ -174,7 +174,7 @@ for (const button of document.querySelectorAll("[data-reader-note]")) {
         note.elements.quote.value = selectedText;
         note.elements.page.value = selectedPage;
         note.elements.quote_start.value = selectedStart;
-        noteDialog.querySelector("[data-note-title]").textContent = kind === "highlight" ? "Նոր ընդգծում" : "Նոր նշում";
+        noteDialog.querySelector("[data-note-title]").textContent = kind === "highlight" ? readlinkMessages["Նոր ընդգծում"] : readlinkMessages["Նոր նշում"];
         openDialog("reader-note");
         window.getSelection()?.removeAllRanges();
         selectedText = "";
