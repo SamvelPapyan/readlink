@@ -1,0 +1,1 @@
+{% load readlink %}{% if item.cover %}<img class="cover" src="{{ item.cover }}" alt="{{ item.title }}" loading="lazy" referrerpolicy="no-referrer">{% else %}<div class="cover typographic" aria-hidden="true">{% icon 'book' %}<strong>{{ item.title }}</strong></div>{% endif %}

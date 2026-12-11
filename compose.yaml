@@ -1,6 +1,13 @@
 services:
   app:
     build: .
+    develop:
+      watch:
+        - action: rebuild
+          path: .
+          ignore:
+            - compose.yaml
+            - README.md
     depends_on:
       db:
         condition: service_healthy
@@ -12,13 +19,15 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-readlink_local}
       READLINK_SECRET: ${READLINK_SECRET:-}
       READLINK_DEMO: ${READLINK_DEMO:-1}
-      OCR_LANGUAGES: ${OCR_LANGUAGES:-hye+eng}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-hye+eng+rus}
       SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_PORT: ${SMTP_PORT:-}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-ReadLink <readlink@localhost>}
-      SMTP_TLS: ${SMTP_TLS:-1}
+      SMTP_TLS: ${SMTP_TLS:-}
+      SMTP_SSL: ${SMTP_SSL:-0}
+      LIBRARY_CONTACT_EMAIL: ${LIBRARY_CONTACT_EMAIL:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     ports:

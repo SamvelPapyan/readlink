@@ -77,6 +77,8 @@ if (scanner) {
     const start = scanner.querySelector("[data-camera-start]");
     const capture = scanner.querySelector("[data-camera-capture]");
     const example = scanner.querySelector("[data-scan-example]");
+    const language = scanner.querySelector("[data-scan-language]");
+    let previewFile = null;
     let stream;
     let previewUrl;
     let currentRequest;
@@ -94,6 +96,7 @@ if (scanner) {
     }
 
     function preview(file) {
+        previewFile = file;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = file ? URL.createObjectURL(file) : null;
         image.src = previewUrl || exampleImage;
@@ -105,6 +108,7 @@ if (scanner) {
         currentRequest = controller;
         const data = new FormData();
         data.set("csrfmiddlewaretoken", form.elements.csrfmiddlewaretoken.value);
+        data.set("language", language.value);
         if (file) data.set("image", file, "photo.jpg");
         else data.set("example", "1");
         status.textContent = "Տեքստի ճանաչում…";
@@ -136,6 +140,9 @@ if (scanner) {
         preview(file);
         transcribe(file);
         fileInput.value = "";
+    });
+    language.addEventListener("change", () => {
+        if (previewFile) transcribe(previewFile);
     });
     example.addEventListener("click", () => {
         stopCamera();
@@ -177,4 +184,144 @@ if (scanner) {
             transcribe(file);
         }, "image/jpeg", 0.92);
     });
+}
+
+for (const form of document.querySelectorAll("[data-external-import]")) {
+    form.addEventListener("submit", (event) => {
+        const button = event.submitter || form.querySelector("button");
+        if (button.value === "download") return;
+        button.disabled = true;
+        button.textContent = "Գիրքն ավելացվում է…";
+    });
+}
+
+for (const select of document.querySelectorAll("[data-discover-page-size]")) {
+    select.addEventListener("change", () => select.form.requestSubmit());
+}
+for (const links of document.querySelectorAll(".discover-page-links")) {
+    const current = links.querySelector('[aria-current="page"]');
+    if (current && links.scrollWidth > links.clientWidth) {
+        const offset = current.getBoundingClientRect().left - links.getBoundingClientRect().left;
+        links.scrollLeft = Math.max(0, offset - (links.clientWidth - current.offsetWidth) / 2);
+    }
+}
+
+const discoverSearch = document.querySelector("[data-discover-search]");
+if (discoverSearch) {
+    const spinner = document.querySelector("[data-discover-loading]");
+    discoverSearch.addEventListener("submit", () => {
+        spinner.hidden = false;
+        discoverSearch.setAttribute("aria-busy", "true");
+    });
+    window.addEventListener("pageshow", () => {
+        spinner.hidden = true;
+        discoverSearch.removeAttribute("aria-busy");
+    });
+}
+
+const autoFilters = document.querySelector("[data-auto-filters]");
+if (autoFilters) {
+    const results = document.querySelector("[data-filter-results]");
+    const dialogs = document.querySelector("[data-filter-dialogs]");
+    const error = document.querySelector("[data-filter-error]");
+    const search = autoFilters.querySelector("input[type=search]");
+    let timer;
+    let request;
+
+    async function refreshResults() {
+        const controller = new AbortController();
+        request = controller;
+        const url = new URL(autoFilters.action);
+        url.search = new URLSearchParams(new FormData(autoFilters)).toString();
+        results.setAttribute("aria-busy", "true");
+        try {
+            const response = await fetch(url, {signal: controller.signal});
+            if (!response.ok) throw new Error("Filtering request failed");
+            const page = new DOMParser().parseFromString(await response.text(), "text/html");
+            const incomingResults = page.querySelector("[data-filter-results]");
+            const incomingDialogs = page.querySelector("[data-filter-dialogs]");
+            if (controller.signal.aborted) return;
+            if (!incomingResults || !incomingDialogs) {
+                window.location.assign(response.url);
+                return;
+            }
+            results.replaceChildren(...incomingResults.childNodes);
+            dialogs.replaceChildren(...incomingDialogs.childNodes);
+            history.replaceState(history.state, "", url);
+        } catch (failure) {
+            if (failure.name !== "AbortError") error.hidden = false;
+        } finally {
+            if (request === controller) {
+                results.removeAttribute("aria-busy");
+                request = null;
+            }
+        }
+    }
+
+    function scheduleRefresh(delay) {
+        clearTimeout(timer);
+        request?.abort();
+        error.hidden = true;
+        timer = setTimeout(refreshResults, delay);
+    }
+
+    autoFilters.addEventListener("submit", (event) => {
+        event.preventDefault();
+        scheduleRefresh(0);
+    });
+    autoFilters.addEventListener("change", (event) => {
+        if (event.target.matches("select")) scheduleRefresh(0);
+    });
+    search.addEventListener("input", (event) => {
+        if (!event.isComposing) scheduleRefresh(250);
+    });
+    search.addEventListener("compositionstart", () => {
+        clearTimeout(timer);
+        request?.abort();
+    });
+    search.addEventListener("compositionend", () => scheduleRefresh(250));
+}
+
+const toastStack = document.querySelector("[data-toast-stack]");
+if (toastStack) {
+    window.setTimeout(() => toastStack.remove(), 5000);
+}
+
+const avatarInput = document.querySelector("[data-avatar-input]");
+if (avatarInput) {
+    const preview = document.querySelector("[data-avatar-preview]");
+    const initials = document.querySelector("[data-avatar-initials]");
+    const savedSource = preview.getAttribute("src");
+    let previewUrl = null;
+
+    function restoreAvatar() {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        if (savedSource) preview.src = savedSource;
+        else preview.removeAttribute("src");
+        preview.hidden = !savedSource;
+        if (initials) initials.hidden = Boolean(savedSource);
+    }
+
+    avatarInput.addEventListener("change", async () => {
+        restoreAvatar();
+        const file = avatarInput.files[0];
+        if (!file) return;
+
+        const url = URL.createObjectURL(file);
+        previewUrl = url;
+        const image = new Image();
+        image.src = url;
+        try {
+            await image.decode();
+        } catch {
+            if (previewUrl === url) restoreAvatar();
+            return;
+        }
+        if (previewUrl !== url) return;
+        preview.src = url;
+        preview.hidden = false;
+        if (initials) initials.hidden = true;
+    });
+    avatarInput.form.addEventListener("reset", restoreAvatar);
 }

@@ -24,6 +24,13 @@
       </div>
     </div>
     <form method="post" action="{% url 'save_note' %}" class="form-stack" data-scan-form>{% csrf_token %}<input type="hidden" name="kind" value="memory">
+      <label>Սկանավորման լեզու<select data-scan-language>
+        <option value="mixed">Խառը լեզուներ</option>
+        <option value="hy">Հայերեն</option><option value="en">Անգլերեն</option><option value="ru">Ռուսերեն</option>
+        <option value="fr">Ֆրանսերեն</option><option value="de">Գերմաներեն</option><option value="es">Իսպաներեն</option>
+        <option value="it">Իտալերեն</option><option value="pt">Պորտուգալերեն</option>
+        <option value="ar">Արաբերեն</option><option value="ka">Վրացերեն</option>
+      </select></label>
       <label>Ճանաչված կամ մուտքագրված տեքստ<textarea name="quote" rows="5" maxlength="15000"></textarea></label>
       <p class="scan-status" data-scan-status aria-live="polite"></p>
       {% if book_choices %}
@@ -38,7 +45,16 @@
 <dialog id="profile" class="modal">
   <div class="row"><h2>Խմբագրել պրոֆիլը</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
   <form method="post" class="form-stack" enctype="multipart/form-data" action="{% url 'profile' %}">{% csrf_token %}
-    <div class="profile-photo">{% if user.avatar %}<img class="avatar" src="{% url 'avatar' %}" alt="">{% endif %}<label>Պրոֆիլի լուսանկար<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label></div>
+    <div class="profile-photo">
+      <div class="profile-photo-frame">
+        <img class="avatar" data-avatar-preview alt="Պրոֆիլի լուսանկարի նախադիտում"
+          {% if user.avatar %}src="{% url 'avatar' %}"{% elif user.email|slice:"-17:" == "@readlink.invalid" %}src="{% static 'books/avatar.webp' %}"{% else %}hidden{% endif %}>
+        {% if not user.avatar and user.email|slice:"-17:" != "@readlink.invalid" %}
+          <span class="avatar initials" data-avatar-initials aria-hidden="true">{{ user.display_name|slice:":1"|upper }}</span>
+        {% endif %}
+      </div>
+      <label>Պրոֆիլի լուսանկար<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" data-avatar-input></label>
+    </div>
     <label>Անուն<input name="first_name" autocomplete="given-name" value="{{ user.first_name }}" maxlength="150"></label>
     <label>Ազգանուն<input name="last_name" autocomplete="family-name" value="{{ user.last_name }}" maxlength="150"></label>
     <label>Էլ. փոստի հասցե<input type="email" name="email" autocomplete="email" value="{{ user.email }}" required></label>
@@ -56,6 +72,11 @@
 <dialog id="interests" class="modal">
   <div class="row"><h2>Ընթերցանության հետաքրքրություններ</h2><button type="button" class="close" data-close aria-label="Փակել">×</button></div>
   <form method="post" class="form-stack" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="interests">
+    {% if nav == 'discover' %}
+      <input type="hidden" name="discover" value="1">
+      <input type="hidden" name="format" value="{{ selected_format }}">
+      <input type="hidden" name="per_page" value="{{ per_page }}">
+    {% endif %}
     <div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}" {% if genre in user.interests %}checked{% endif %}> {{ genre }}</label>{% endfor %}</div>
     <button class="primary">Պահպանել</button>
   </form>

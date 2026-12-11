@@ -49,6 +49,8 @@ def begin_email(request, email, purpose):
     validate_email(email)
     if len(email) > 254:
         raise ValidationError("Էլ. փոստի հասցեն չափազանց երկար է։")
+    if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and not settings.EMAIL_HOST:
+        raise ValidationError("Էլ. փոստով ուղարկումն այս պահին հասանելի չէ։")
     uid = request.user.pk if purpose == "change" else None
     now = timezone.now()
     code = f"{secrets.randbelow(1000000):06d}"
@@ -63,8 +65,11 @@ def begin_email(request, email, purpose):
             challenge.digest, challenge.sent, challenge.attempts = digest, now, 0
             challenge.save()
     try:
-        send_mail("ReadLink · Հաստատման կոդ", f"ReadLink-ի հաստատման կոդը՝ {code}. Այն գործում է 10 րոպե։",
-                  None, [email])
+        delivered = send_mail("ReadLink · Հաստատման կոդ",
+                              f"ReadLink-ի հաստատման կոդը՝ {code}. Այն գործում է 10 րոպե։",
+                              None, [email])
+        if not delivered:
+            raise SMTPException("The verification message was not accepted.")
     except (OSError, SMTPException) as error:
         EmailChallenge.objects.filter(email=email, digest=digest).delete()
         raise ValidationError("Չհաջողվեց ուղարկել հաստատման կոդը։") from error
@@ -129,7 +134,7 @@ def verify(request):
                     challenge.save(update_fields=["attempts"])
             messages.error(request, "Կոդը սխալ է կամ ժամկետանց։ Կարող ես պահանջել նոր կոդ։")
     return render(request, "books/auth.html", {
-        "mode": "verify", "email": email, "mail_console": not settings.EMAIL_HOST,
+        "mode": "verify", "email": email,
     })
 
 
