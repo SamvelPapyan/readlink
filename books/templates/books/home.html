@@ -1,6 +1,6 @@
 {% extends 'books/base.html' %}{% load static readlink %}{% load i18n %}
 {% block title %}{% translate "Իմ գրադարանը · ReadLink" %}{% endblock %}
-{% block head %}<script src="{% static 'books/bookstore.js' %}" defer></script>{% endblock %}
+{% block head %}<script src="{% static 'books/bookstore.js' %}?v=2" defer></script>{% endblock %}
 {% block main %}
 <div class="home-grid">
   <div class="stack">

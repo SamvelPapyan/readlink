@@ -917,8 +917,8 @@ msgstr "Visit the bookstore"
 msgid "Բացվում է նոր ներդիրում"
 msgstr "Opens in a new tab"
 
-msgid "Դադարեցնել սլայդերի հերթափոխը"
-msgstr "Pause slideshow"
+msgid "Բուկինիստ"
+msgstr "Bookinist"
 
-msgid "Միացնել սլայդերի հերթափոխը"
-msgstr "Play slideshow"
+msgid "Newmag գրախանութ"
+msgstr "Newmag Bookstore"

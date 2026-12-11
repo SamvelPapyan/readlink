@@ -63,6 +63,7 @@ DATABASES = {"default": postgres}
 AUTH_USER_MODEL = "books.Account"
 LOGIN_URL = "login"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+BOOKSTORE_REGION = os.getenv("READLINK_BOOKSTORE_REGION", "AM").strip().upper()
 LANGUAGE_CODE = "hy"
 LANGUAGES = [("hy", "Հայերեն"), ("ru", "Русский"), ("en", "English")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
