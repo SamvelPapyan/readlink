@@ -237,7 +237,7 @@ if (autoFilters) {
         url.search = new URLSearchParams(new FormData(autoFilters)).toString();
         results.setAttribute("aria-busy", "true");
         try {
-            const response = await fetch(url, {signal: controller.signal, headers: {"X-ReadLink-Filter": "1"}});
+            const response = await fetch(url, {signal: controller.signal});
             if (!response.ok) throw new Error("Filtering request failed");
             const page = new DOMParser().parseFromString(await response.text(), "text/html");
             const incomingResults = page.querySelector("[data-filter-results]");

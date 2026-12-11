@@ -1,10 +1,10 @@
 {% extends 'books/base.html' %}{% load static readlink %}{% load i18n %}
 {% block title %}{% translate "Իմ գրադարանը · ReadLink" %}{% endblock %}
-{% block head %}<script src="{% static 'books/bookstore.js' %}?v=2" defer></script>{% endblock %}
+{% block head %}<script src="{% static 'books/bookstore.js' %}?v=4" defer></script>{% endblock %}
 {% block main %}
 <div class="home-grid">
   <div class="stack">
-    {% include "books/bookstore_banner.html" with campaign=campaign only %}
+    {% include "books/bookstore_banner.html" with campaigns=campaigns only %}
     <section class="panel heading"><h1>{% translate "Իմ գրադարանը" %}</h1><p>{% translate "Քո գրքերը, նշումներն ու պահպանված մտքերը՝ մեկ տեղում։" %}</p></section>
     {% if featured %}
     <section class="panel featured">

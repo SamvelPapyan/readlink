@@ -1,5 +1,3 @@
-from random import choice
-
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
@@ -50,24 +48,19 @@ CAMPAIGNS = {
 }
 
 
-def choose_campaign(request):
-    campaigns = CAMPAIGNS.get(settings.BOOKSTORE_REGION, ())
-    if not campaigns or request.headers.get("X-ReadLink-Filter") == "1":
-        return None
-
-    last = request.session.get("last_bookstore_campaign")
-    options = tuple(campaign for campaign in campaigns if campaign["id"] != last)
-    campaign = choice(options or campaigns)
-    request.session["last_bookstore_campaign"] = campaign["id"]
-    language = request.LANGUAGE_CODE
-    slides = []
-    for index, (category, (_, title, author)) in enumerate(zip(CATEGORIES, campaign["slides"]), start=1):
-        path = f"books/ads/{campaign['id']}/{language}/{index}"
-        slides.append({
-            "category": category,
-            "title": title,
-            "author": author,
-            "image": f"{path}.webp",
-            "mobile_image": f"{path}-mobile.webp",
-        })
-    return {**campaign, "slides": slides}
+def bookstore_campaigns(language):
+    campaigns = []
+    for campaign in CAMPAIGNS.get(settings.BOOKSTORE_REGION, ()):
+        slides = []
+        for index, (category, (_, title, author)) in enumerate(zip(CATEGORIES, campaign["slides"]), start=1):
+            path = f"books/ads/{campaign['id']}/{language}/{index}"
+            slides.append({
+                "category": category,
+                "title": title,
+                "author": author,
+                "image": f"{path}.webp",
+                "mobile_image": f"{path}-mobile.webp",
+            })
+        if slides:
+            campaigns.append({**campaign, "slides": slides})
+    return campaigns

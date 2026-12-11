@@ -308,8 +308,17 @@ dialog{color:var(--ink)}
 }
 
 .bookstore-banner {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
   min-width: 0;
-  border-radius: 14px;
+}
+.bookstore-campaign {
+  display: grid;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 8px;
   background: var(--green);
   box-shadow: 0 3px 10px #442d1420;
 }
@@ -320,6 +329,17 @@ dialog{color:var(--ink)}
   width: 100%;
   border-radius: inherit;
 }
+.bookstore-slide {
+  grid-area: 1 / 1;
+}
+.bookstore-slide:focus-visible {
+  outline-offset: -3px;
+}
 .bookstore-slide img {
   height: auto;
+  aspect-ratio: 12 / 5;
+}
+@media (max-width: 520px) {
+  .bookstore-banner { gap: 4px; }
+  .bookstore-slide img { aspect-ratio: 540 / 416; }
 }
