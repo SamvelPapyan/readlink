@@ -25,6 +25,7 @@
       {% else %}<p>{% translate "Դեռ հաշիվ չունե՞ս։" %} <a href="{% url 'signup' %}">{% translate "Գրանցվել" %}</a></p>{% endif %}
       {% if demo_enabled %}<form action="{% url 'demo' %}" method="post">{% csrf_token %}<button class="secondary demo">{% translate "Փորձել ցուցադրական տարբերակը" %}</button></form>{% endif %}
     {% endif %}
+    {% include 'books/company_nav.html' %}
   </div>
   <img class="auth-art" src="{% static 'books/auth.webp' %}" alt="{% translate "Տեքստում ընդգծված հատվածներով բաց գիրք" %}">
 </main>

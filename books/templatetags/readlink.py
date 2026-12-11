@@ -6,6 +6,14 @@ from django.utils.html import format_html
 
 register = template.Library()
 ICONS = {
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    "phone": '<path d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2a11 11 0 0 1-7-7l2-2z"/>',
+    "location": '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
+    "facebook": '<path stroke="none" fill="currentColor" d="M14 21v-8h3l.5-4H14V7c0-1 .3-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8z"/>',
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+    "telegram": '<path d="m3 11 18-8-4 18-6-5-3 3 1-6 8-6-10 6z"/>',
+
     "book": '<path d="M12 7v14m0-14C9 4 5 4 2 5v14c3-1 7-1 10 2 3-3 7-3 10-2V5c-3-1-7-1-10 2Z"/>',
     "note": '<path d="M6 3h12v18l-6-4-6 4z"/>',
     "chart": '<path d="M3 21h18M5 21v-6h4v6m2 0V9h4v12m2 0V3h4v18"/>',

@@ -1,0 +1,5 @@
+{% load i18n %}
+<nav class="company-nav" aria-label="{% translate 'ReadLink կազմակերպություն' %}">
+  <a class="quiet" href="{% url 'about' %}"{% if company_nav == 'about' %} aria-current="page"{% endif %}>{% translate 'Մեր մասին' %}</a>
+  <a class="quiet" href="{% url 'contact' %}"{% if company_nav == 'contact' %} aria-current="page"{% endif %}>{% translate 'Կապ' %}</a>
+</nav>

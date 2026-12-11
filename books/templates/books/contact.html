@@ -1,0 +1,55 @@
+{% extends 'books/company_base.html' %}{% load i18n readlink %}
+{% block title %}{% translate 'Կապ' %} · ReadLink{% endblock %}
+{% block company_main %}
+<section class="panel company-heading">
+  <h1>{% translate 'Կապ' %}</h1>
+  <p>{% translate 'Հարցի, առաջարկի կամ համագործակցության համար գրիր ReadLink-ին։' %}</p>
+</section>
+<div class="company-grid contact-grid">
+  <section class="panel company-panel">
+    <h2>{% translate 'Գրիր մեզ' %}</h2>
+    <form method="post" action="{% url 'contact' %}" class="form-stack contact-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="contact-field">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit" class="primary">{% translate 'Ուղարկել հաղորդագրությունը' %}</button>
+    </form>
+  </section>
+  <section class="panel company-panel">
+    <h2>{% translate 'Կոնտակտային տվյալներ' %}</h2>
+    <dl class="contact-details">
+      <div>
+        <dt>{% icon 'phone' %} {% translate 'Հեռախոսահամար' %}</dt>
+        <dd>{% if contact_phone %}<a href="tel:{{ contact_phone_link }}">{{ contact_phone }}</a>{% else %}{% translate 'Դեռ հրապարակված չէ' %}{% endif %}</dd>
+      </div>
+      <div>
+        <dt>{% icon 'mail' %} {% translate 'Էլ. փոստի հասցե' %}</dt>
+        <dd>{% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}{% translate 'Դեռ հրապարակված չէ' %}{% endif %}</dd>
+      </div>
+      <div>
+        <dt>{% icon 'location' %} {% translate 'Հասցե' %}</dt>
+        <dd>{% if contact_address %}<address>{{ contact_address }}</address>{% else %}{% translate 'Դեռ հրապարակված չէ' %}{% endif %}</dd>
+      </div>
+      <div>
+        <dt>{% translate 'Սոցցանցեր' %}</dt>
+        <dd>
+          <ul class="contact-social">
+            {% for name, icon_name, url in social_links %}
+              <li>
+                {% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ name }}">{% icon icon_name %}</a>
+                {% else %}<span role="img" aria-label="{{ name }} · {% translate 'Դեռ հրապարակված չէ' %}" title="{{ name }} · {% translate 'Դեռ հրապարակված չէ' %}">{% icon icon_name %}</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </dd>
+      </div>
+    </dl>
+  </section>
+</div>
+{% endblock %}

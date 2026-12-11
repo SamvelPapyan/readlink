@@ -343,3 +343,144 @@ dialog{color:var(--ink)}
   .bookstore-banner { gap: 4px; }
   .bookstore-slide img { aspect-ratio: 540 / 416; }
 }
+
+.company-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--header);
+  border-bottom: 1px solid var(--line);
+}
+.company-header-inner {
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  padding: 12px clamp(12px, 4vw, 28px);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.company-header .brand {
+  width: clamp(145px, 26vw, 220px);
+  margin-inline-end: auto;
+}
+.company-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.company-nav a[aria-current="page"] {
+  background: var(--green);
+  color: var(--ivory);
+}
+.auth-form .company-nav {
+  margin-top: 8px;
+}
+.company-main {
+  display: grid;
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  padding: clamp(14px, 3.5vw, 32px) clamp(12px, 4vw, 28px);
+  gap: clamp(12px, 2vw, 22px);
+}
+.company-heading,
+.company-panel {
+  padding: clamp(16px, 3vw, 26px);
+}
+.company-heading p {
+  max-width: 58ch;
+}
+.company-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 22px);
+}
+.contact-grid {
+  align-items: start;
+}
+.company-team {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+}
+.company-member {
+  overflow: hidden;
+  background: #f3eee2;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.company-member img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 22%;
+}
+.company-member > div {
+  padding: 13px;
+}
+.contact-form {
+  margin-top: 15px;
+}
+.contact-field {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.contact-form .errorlist {
+  list-style: none;
+  padding: 8px 10px;
+  margin: 0;
+  border-radius: 6px;
+  background: #f9e8e3;
+  color: #8b2920;
+}
+.contact-details {
+  display: grid;
+  gap: 14px;
+  margin: 15px 0 0;
+}
+.contact-details > div:not(:last-child) {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.contact-details dt {
+  font-weight: 700;
+  color: var(--deep);
+}
+.contact-details dd {
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+.contact-details address {
+  font-style: normal;
+}
+.contact-social {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.contact-social a,
+.contact-social span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--green);
+  color: var(--ivory);
+}
+.contact-social span {
+  background: #ece7d9;
+  color: var(--muted);
+}
+@media (max-width: 680px) {
+  .company-grid,
+  .company-team { grid-template-columns: minmax(0, 1fr); }
+  .company-header-inner { gap: 5px 10px; }
+  .company-header .company-nav { order: 1; flex-basis: 100%; }
+}
