@@ -16,7 +16,19 @@ if not os.getenv("READLINK_SECRET"):
         pass
 SECRET_KEY = os.getenv("READLINK_SECRET") or secret_file.read_text()
 DEBUG = os.getenv("READLINK_DEBUG", "0") == "1"
-ALLOWED_HOSTS = os.getenv("READLINK_HOSTS", "localhost,127.0.0.1,[::1]").split(",")
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", ".app.github.dev"]
+if allowed_hosts := os.getenv("READLINK_HOSTS"):
+    ALLOWED_HOSTS = [host.strip() for host in allowed_hosts.split(",") if host.strip()]
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.app.github.dev",
+    "https://*.githubpreview.dev",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+]
+CSRF_TRUSTED_ORIGINS += [
+    origin.strip() for origin in os.getenv("READLINK_CSRF_TRUSTED_ORIGINS", "").split(",") if origin.strip()
+]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 ROOT_URLCONF = "config.urls"
 ASGI_APPLICATION = "config.asgi.application"
 NOTES_CHAT_REDIS_URL = os.getenv("NOTES_CHAT_REDIS_URL", "redis://127.0.0.1:6379/0")

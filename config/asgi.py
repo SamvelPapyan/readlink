@@ -21,7 +21,8 @@ def same_origin(scope):
     except ValueError:
         return False
     host = headers.get(b"host", b"").decode("latin-1")
-    scheme = "https" if scope.get("scheme") == "wss" else "http"
+    forwarded_proto = headers.get(b"x-forwarded-proto", b"").split(b",", 1)[0].strip()
+    scheme = "https" if scope.get("scheme") == "wss" or forwarded_proto == b"https" else "http"
     return origin.scheme == scheme and bool(host) and origin.netloc.casefold() == host.casefold()
 
 
