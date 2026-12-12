@@ -56,6 +56,14 @@ pgAdmin-ում ընտրիր **Servers → Register → Server…** և լրացր
 
 Առաջին գործարկումից առաջ կարող ես փոխել pgAdmin-ի մուտքի տվյալները `.env` ֆայլի `PGADMIN_DEFAULT_EMAIL` և `PGADMIN_DEFAULT_PASSWORD` դաշտերում։ pgAdmin-ի հաշիվն ու գրանցված սերվերները պահվում են `readlink_pgadmin` հատորում։
 
+Codespaces-ի պրոքսիի դեպքում pgAdmin-ը վստահում է `X-Forwarded-Proto` և `X-Forwarded-Host` վերնագրերի մեկական արժեքի։ Այս կազմաձևում pgAdmin-ի CSRF ստուգումն ու cookie-ի լրացուցիչ պաշտպանությունն անջատված են։ Codespaces-ում `5050` պորտը պահիր **Private**։
+
+Եթե pgAdmin-ն արդեն գործարկված էր, նոր կարգավորումները բեռնելու համար վերաստեղծիր դրա կոնտեյները։
+
+```powershell
+docker compose up -d --force-recreate --no-deps pgadmin
+```
+
 ### Միացում համակարգչում տեղադրված pgAdmin-ով
 
 ```powershell
