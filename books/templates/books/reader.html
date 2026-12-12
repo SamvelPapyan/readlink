@@ -1,7 +1,7 @@
 {% extends 'books/shell.html' %}{% load static readlink %}{% load i18n %}
 {% block title %}{{ book.title }} · ReadLink{% endblock %}
 {% block bodyclass %}reader theme-{{ user.theme }} font-{{ user.reader_font }}{% endblock %}
-{% block head %}<script src="{% static 'books/reader.js' %}?v=languages-1" defer></script><script src="{% static 'books/speech.js' %}" defer></script>{% endblock %}
+{% block head %}<script src="{% static 'books/reader.js' %}?v=languages-1" defer></script><script src="{% static 'books/speech.js' %}?v=word-highlight-1" defer></script>{% endblock %}
 {% block body %}
 <header class="reader-top" data-reader-action="{% url 'reader_action' book.pk %}" data-current="{{ current }}" data-font-size="{{ user.font_size }}">
   <a href="{% url 'home' %}?all=1" class="quiet">{% translate "← Հետ" %}</a><h1>{{ book.title }}</h1>
@@ -30,7 +30,7 @@
         {% if part.heading %}<h2 class="paper-heading">{{ part.heading }}</h2>{% endif %}
         {% if part.text %}<div class="page-text" data-text-view>{% for chunk,highlighted,focused in part.segments %}{% if highlighted %}<mark{% if focused %} id="focused-note" class="note-focus"{% endif %}>{{ chunk }}</mark>{% else %}{{ chunk }}{% endif %}{% endfor %}</div>
         <details class="original"><summary>{% translate "Էջի բնօրինակը" %}</summary><img src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="{% blocktranslate with page=part.page %}Էջ {{ page }}{% endblocktranslate %}"></details>
-        {% else %}<img class="original-page" src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="{% blocktranslate with page=part.page %}Էջ {{ page }}{% endblocktranslate %}">{% endif %}
+        {% else %}<div class="page-text" data-speech-transcript hidden></div><img class="original-page" src="{% url 'pdf_image' book.pk part.page %}" loading="lazy" alt="{% blocktranslate with page=part.page %}Էջ {{ page }}{% endblocktranslate %}">{% endif %}
         <footer>{{ part.page }}</footer>
       </article>
     {% endfor %}

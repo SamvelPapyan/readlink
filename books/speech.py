@@ -1,4 +1,6 @@
 import subprocess
+import sys
+from pathlib import Path
 
 import pymupdf
 from django.contrib.auth.decorators import login_required
@@ -36,16 +38,21 @@ def reader_speech(request, pk):
             return JsonResponse({"text": reflow_pdf_text(text).text})
         except ValidationError as error:
             return JsonResponse({"error": error.messages[0]}, status=422)
-
     text = request.POST.get("text", "").strip()
     language = request.POST.get("language")
+    print("Language: ", language)
     if not text or len(text) > 700 or language not in ("en", "hy", "ru"):
         return JsonResponse({"error": _("Ձայնային ընթերցումը չհաջողվեց։")}, status=400)
+    timed = request.POST.get("timings") == "1"
+    command = (
+        [sys.executable, str(Path(__file__).with_name("timed_speech.py")), language]
+        if timed else ["espeak-ng", "--stdout", "--stdin", "-v", language, "-s", "145"]
+    )
     try:
         audio = subprocess.run(
-            ["espeak-ng", "--stdout", "--stdin", "-v", language, "-s", "145"],
+            command,
             input=text.encode("utf-8"), capture_output=True, check=True, timeout=8,
         ).stdout
     except (OSError, subprocess.SubprocessError):
         return JsonResponse({"error": _("Ձայնային ընթերցումը հասանելի չէ։")}, status=503)
-    return HttpResponse(audio, content_type="audio/wav", headers={"Cache-Control": "no-store"})
+    return HttpResponse(audio, content_type="application/json" if timed else "audio/wav", headers={"Cache-Control": "no-store"})

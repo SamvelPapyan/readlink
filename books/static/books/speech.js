@@ -4,7 +4,40 @@
     const button = document.querySelector("[data-read-aloud]");
     const feedback = document.querySelector(".reader-feedback");
     const synthesis = window.speechSynthesis;
+    const readingArea = document.querySelector(".reader-main");
+    const highlightName = "readlink-spoken-word";
     let playback;
+
+    function clearHighlight() {
+        window.CSS?.highlights?.delete(highlightName);
+    }
+
+    function textHighlighter(element) {
+        const nodes = [];
+        let offset = 0;
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            nodes.push({node, start: offset, end: offset + node.length});
+            offset += node.length;
+        }
+        return (start, end) => {
+            if (!window.CSS?.highlights || typeof Highlight !== "function") return;
+            const first = nodes.find((entry) => entry.end > start);
+            const last = nodes.find((entry) => entry.end >= end);
+            if (!first || !last) return;
+            const range = document.createRange();
+            range.setStart(first.node, start - first.start);
+            range.setEnd(last.node, end - last.start);
+            CSS.highlights.set(highlightName, new Highlight(range));
+
+            const word = range.getBoundingClientRect();
+            const viewport = readingArea.getBoundingClientRect();
+            if (word.top < viewport.top + 12 || word.bottom > viewport.bottom - 64) {
+                readingArea.scrollTop += word.top - viewport.top - readingArea.clientHeight / 3;
+            }
+        };
+    }
 
     const message = (key) => readlinkMessages[key];
 
@@ -26,13 +59,28 @@
         return language;
     }
 
-    function spokenParts(text) {
-        const sentences = text.match(/[^.!?։\n]+[.!?։]*|[.!?։]+/gu) || [];
+    function spokenParts(element) {
+        const text = element.textContent;
+        const sentences = text.matchAll(/[^.!?։\n]+[.!?։]*|[.!?։]+/gu);
+        const highlight = textHighlighter(element);
         let language = languageOf(text, "en");
-        return sentences.flatMap((sentence) => {
-            language = languageOf(sentence, language);
-            const chunks = sentence.trim().match(/.{1,300}(?:\s+|$)|.{1,300}/gu) || [];
-            return chunks.map((chunk) => ({language, text: chunk.trim()})).filter((chunk) => chunk.text);
+        return Array.from(sentences).flatMap((sentence) => {
+            language = languageOf(sentence[0], language);
+            const trimmed = sentence[0].trimStart();
+            const sentenceStart = sentence.index + sentence[0].length - trimmed.length;
+            return Array.from(trimmed.matchAll(/.{1,300}(?:\s+|$)|.{1,300}/gu), (chunk) => {
+                const text = chunk[0].trimEnd();
+                const offset = sentenceStart + chunk.index;
+                const words = Array.from(text.matchAll(/[\p{L}\p{N}\p{M}]+(?:['’‐-][\p{L}\p{N}\p{M}]+)*/gu));
+                return {
+                    language,
+                    text,
+                    highlightAt(position) {
+                        const word = words.find((item) => position >= item.index && position < item.index + item[0].length);
+                        if (word) highlight(offset + word.index, offset + word.index + word[0].length);
+                    },
+                };
+            }).filter((chunk) => chunk.text);
         });
     }
 
@@ -55,6 +103,9 @@
             const utterance = new SpeechSynthesisUtterance(part.text);
             utterance.lang = voice.lang;
             utterance.voice = voice;
+            utterance.onboundary = (event) => {
+                if (!signal.aborted && (!event.name || event.name === "word")) part.highlightAt(event.charIndex);
+            };
             function stop() {
                 synthesis.cancel();
                 settle(reject, signal.reason);
@@ -70,13 +121,26 @@
         });
     }
 
-    async function playAudio(part, signal) {
-        const response = await requestSpeech(part, signal);
-        const source = URL.createObjectURL(await response.blob());
+    async function playTimedAudio(part, signal) {
+        const response = await requestSpeech({text: part.text, language: part.language, timings: "1"}, signal);
+        const {audio: encoded, words} = await response.json();
+        signal.throwIfAborted();
+        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+        const source = URL.createObjectURL(new Blob([bytes], {type: "audio/wav"}));
         const audio = new Audio(source);
+        let frame;
+        let nextWord = 0;
+        function trackWord() {
+            const currentTime = audio.currentTime * 1000;
+            let position;
+            while (nextWord < words.length && words[nextWord][0] <= currentTime) {
+                position = words[nextWord++][1];
+            }
+            if (position !== undefined) part.highlightAt(position);
+            frame = requestAnimationFrame(trackWord);
+        }
         try {
             await new Promise((resolve, reject) => {
-                signal.throwIfAborted();
                 function stop() {
                     audio.pause();
                     settle(reject, signal.reason);
@@ -88,26 +152,28 @@
                 signal.addEventListener("abort", stop, {once: true});
                 audio.addEventListener("ended", () => settle(resolve), {once: true});
                 audio.addEventListener("error", () => settle(reject, new Error(message("Ձայնային ընթերցումը չհաջողվեց։"))), {once: true});
-                audio.play().catch((error) => settle(reject, error));
+                audio.play().then(() => {
+                    if (!signal.aborted) frame = requestAnimationFrame(trackWord);
+                }, (error) => settle(reject, error));
             });
         } finally {
+            cancelAnimationFrame(frame);
             URL.revokeObjectURL(source);
         }
     }
 
     async function speak(part, signal) {
         signal.throwIfAborted();
-        const voice = synthesis?.getVoices().find((item) => item.localService &&
-            item.lang.toLowerCase().split(/[-_]/)[0] === part.language);
-        if (voice) {
-            try {
-                await speakWithBrowser(part, voice, signal);
-                return;
-            } catch (error) {
-                signal.throwIfAborted();
-            }
+        clearHighlight();
+        try {
+            await playTimedAudio(part, signal);
+        } catch (error) {
+            signal.throwIfAborted();
+            const voice = synthesis?.getVoices().find((item) => item.localService &&
+                item.lang.toLowerCase().split(/[-_]/)[0] === part.language);
+            if (!voice) throw error;
+            await speakWithBrowser(part, voice, signal);
         }
-        await playAudio(part, signal);
     }
 
     function setPlaying(playing) {
@@ -122,23 +188,23 @@
         feedback.textContent = "";
         try {
             const page = document.querySelector(".reader-paper");
-            const textView = page.querySelector("[data-text-view]");
-            let text = textView?.textContent.trim();
-            if (text) {
-                text = [page.querySelector(".paper-heading")?.textContent, text].filter(Boolean).join("\n");
-            } else {
+            const textView = page.querySelector("[data-text-view], [data-speech-transcript]");
+            if (textView.hasAttribute("data-speech-transcript") && !textView.textContent) {
                 feedback.textContent = message("Տեքստի ճանաչում…");
                 const response = await requestSpeech({mode: "ocr", page: page.dataset.page}, controller.signal);
-                text = (await response.json()).text;
+                textView.textContent = (await response.json()).text;
+                textView.hidden = !textView.textContent.trim();
                 feedback.textContent = "";
             }
-            const parts = spokenParts(text);
+            const heading = page.querySelector(".paper-heading");
+            const parts = [heading, textView].filter(Boolean).flatMap(spokenParts);
             if (!parts.length) feedback.textContent = message("Այս էջում ընթերցվող տեքստ չկա։");
             for (const part of parts) await speak(part, controller.signal);
         } catch (error) {
             if (!controller.signal.aborted) feedback.textContent = error.message || message("Ձայնային ընթերցումը չհաջողվեց։");
         } finally {
             if (playback === controller) {
+                clearHighlight();
                 playback = null;
                 setPlaying(false);
             }

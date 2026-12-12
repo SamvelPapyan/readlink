@@ -510,3 +510,8 @@ dialog{color:var(--ink)}
   object-fit: contain;
   padding: 0;
 }
+
+::highlight(readlink-spoken-word) {
+  background-color: rgb(151 232 149 / 55%);
+}
+[data-speech-transcript]:not([hidden]) { margin-block-end: 14px; }
