@@ -18,10 +18,10 @@
       </div>
     </section>
     {% endif %}
-    <section class="panel">
-      <div class="row panel-heading"><h2>{% translate "Գրքեր իմ գրադարանում" %}</h2>
+    <section class="panel" id="library-books" aria-labelledby="library-books-title">
+      <div class="row panel-heading"><h2 id="library-books-title">{% translate "Գրքեր իմ գրադարանում" %}</h2>
       {% if full %}<button class="primary" type="button" data-open="add-book">{% icon 'plus' %} {% translate "Ավելացնել գիրք" %}</button>
-      {% else %}<a class="quiet" href="{% url 'home' %}?all=1">{% translate "Բոլորը" %} {% icon 'arrow' %}</a>{% endif %}</div>
+      {% else %}<a class="quiet" href="{% url 'home' %}?all=1#library-books">{% translate "Բոլորը" %} {% icon 'arrow' %}</a>{% endif %}</div>
       {% if full %}
       <form class="filters" method="get" data-auto-filters>
         <input type="hidden" name="all" value="1">{% include 'books/filters.html' with placeholder=_('Որոնել գրքեր...') %}
@@ -48,13 +48,14 @@
     <section class="panel">
       <h2>{% translate "Նշումներ և ընդգծումներ" %}</h2>
       <form method="get" action="{% url 'notes' %}" class="aside-search">{% include 'books/filters.html' with placeholder=_('Որոնել նշումներում...') %}</form>
-      {% for note in recent %}<a class="note-preview" href="{% url 'notes' %}?book={{ note.book_id }}&amp;open={{ note.pk }}"><span>«{{ note.quote|default:note.body|truncatechars:150 }}»</span><small>{{ note.book.title }} {% translate "· Էջ" %} {{ note.page }}</small></a>
+      {% for note in recent %}<button class="note-preview" type="button" data-open="note-{{ note.pk }}"><span>«{{ note.quote|default:note.body|truncatechars:150 }}»</span><small>{{ note.book.title }} {% translate "· Էջ" %} {{ note.page }}</small></button>
       {% empty %}<p class="empty">{% translate "Պահպանված նշումներ դեռ չկան։" %}</p>{% endfor %}
     </section>
   </aside>
 </div>
 {% endblock %}
 {% block dialogs %}
+{% for note in recent %}{% include "books/note_dialog.html" with delete_origin="home" %}{% endfor %}
 <div class="filter-dialogs" data-filter-dialogs>
 {% if featured %}{% include 'books/book_dialog.html' with book=featured %}{% endif %}
 {% for book in books %}{% if book.pk != featured.pk %}{% include 'books/book_dialog.html' %}{% endif %}{% endfor %}

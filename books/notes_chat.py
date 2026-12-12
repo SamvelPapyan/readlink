@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from .notes_bot import answer_notes, reply
+from .notes_bot import answer_notes, question_language, reply
 
 
 @database_sync_to_async
@@ -23,7 +23,7 @@ def session_matches_user(session_key, user_id):
 
 def bot_answer(user_id, question, language):
     with translation.override(language):
-        return answer_notes(user_id, question)
+        return {**answer_notes(user_id, question), "language": language}
 
 
 class NotesChat(AsyncWebsocketConsumer):
@@ -46,9 +46,12 @@ class NotesChat(AsyncWebsocketConsumer):
         except RedisError:
             await self.storage_error()
             return
+        recent_language = next((msg["language"] for msg in reversed(history)
+                                if msg.get("language") in dict(settings.LANGUAGES)), self.language)
+        self.language = recent_language
         with translation.override(self.language):
             welcome = reply(_("Բարև։ Կարող եմ գտնել քո նշումները ըստ ամսաթվի, գրքի կամ բառի։ Ի՞նչ ես ուզում գտնել։"))
-        await self.send_event({"type": "history", "messages": history or [welcome]})
+        await self.send_event({"type": "history", "messages": history or [{**welcome, "language": self.language}]})
 
     async def receive(self, text_data=None, bytes_data=None):
         if not text_data or len(text_data) > 4096:
@@ -67,8 +70,9 @@ class NotesChat(AsyncWebsocketConsumer):
             return
 
         question = question.strip()
-        user_message = {"role": "user", "text": question}
-        answer = await database_sync_to_async(bot_answer)(self.user_id, question, self.language)
+        language = question_language(question, self.language)
+        user_message = {"role": "user", "text": question, "language": language}
+        answer = await database_sync_to_async(bot_answer)(self.user_id, question, language)
         try:
             async with self.redis.pipeline() as pipe:
                 pipe.rpush(self.key, json.dumps(user_message, ensure_ascii=False), json.dumps(answer, ensure_ascii=False))
@@ -78,6 +82,7 @@ class NotesChat(AsyncWebsocketConsumer):
         except RedisError:
             await self.storage_error()
             return
+        self.language = language
         await self.send_event({"type": "reply", "message": answer})
 
     async def send_event(self, data):

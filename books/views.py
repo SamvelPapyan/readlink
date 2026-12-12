@@ -17,7 +17,7 @@ from django.db.models import Q, Sum
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
@@ -263,7 +263,7 @@ def add_book(request):
         messages.success(request, _("Գիրքն ավելացված է։"))
         if book.format == Book.Format.PDF:
             return redirect("reader", pk=book.pk)
-        return redirect(reverse("home") + "?all=1")
+        return redirect(reverse("home", query={"all": 1}, fragment="library-books"))
     key = request.POST.get("catalog")
     if key:
         if key not in CATALOG:
@@ -293,7 +293,7 @@ def add_book(request):
         messages.error(request, error.messages[0])
     else:
         messages.success(request, _("Գիրքն ավելացված է։"))
-    return redirect(reverse("home") + "?all=1")
+    return redirect(reverse("home", query={"all": 1}, fragment="library-books"))
 
 
 @require_POST
@@ -308,7 +308,7 @@ def print_progress(request, pk):
         messages.success(request, _("Առաջընթացը պահպանված է։"))
     except ValidationError as error:
         messages.error(request, error.messages[0])
-    return redirect("home")
+    return redirect(reverse("home", fragment="library-books"))
 
 
 @login_required
@@ -330,6 +330,15 @@ def notes(request):
     order = {"oldest": "created", "book": "book__title"}.get(ordering, "-created")
     pagination = Paginator(queryset.order_by(order, "pk"), 30).get_page(request.GET.get("list_page"))
     return page(request, "notes", notes=pagination.object_list, pagination=pagination)
+
+
+@require_safe
+@login_required
+def note_dialog(request, pk):
+    note = get_object_or_404(Note.objects.select_related("book"), pk=pk, book__owner=request.user)
+    response = render(request, "books/note_dialog.html", {"note": note})
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @require_POST
@@ -370,6 +379,9 @@ def save_note(request):
 def delete_note(request, pk):
     get_object_or_404(Note, pk=pk, book__owner=request.user).delete()
     messages.success(request, _("Նշումը ջնջված է։"))
+    if request.POST.get("origin") == "home":
+        filters = {key: request.GET[key] for key in ("all", "q", "status", "genre", "sort", "list_page") if key in request.GET}
+        return redirect(reverse("home", query=filters))
     filters = {key: request.GET[key] for key in ("q", "book", "kind", "sort", "list_page") if key in request.GET}
     return redirect(reverse("notes", query=filters))
 

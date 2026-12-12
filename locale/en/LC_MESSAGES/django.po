@@ -1137,3 +1137,6 @@ msgstr "Question about your notes"
 
 msgid "Հարցրու նշումներիդ մասին…"
 msgstr "Ask about your notes…"
+
+msgid "Չհաջողվեց բացել նշումը։"
+msgstr "Could not open the note."

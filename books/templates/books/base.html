@@ -2,7 +2,7 @@
 {% block bodyclass %}app-shell{% endblock %}
 {% block body %}
 <header class="top">
-  <a class="brand" href="{% url 'home' %}"><img src="{% static 'books/logo.webp' %}" alt="ReadLink"></a>
+  <a class="brand" href="{% url 'home' %}#library-books"><img src="{% static 'books/logo.webp' %}" alt="ReadLink"></a>
   <p class="slogan">{% translate "ԱՆՍԱՀՄԱՆ ԳՐՔԵՐ, ԱՆՍԱՀՄԱՆ ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ։" %}</p>
   <div class="top-tools">
     {% include 'books/language_switch.html' %}
@@ -26,7 +26,7 @@
 </header>
 <div class="app-layout">
   <nav class="main-nav" aria-label="{% translate "Հիմնական ընտրացանկ" %}">
-    <a class="{% if nav == 'home' %}active{% endif %}" href="{% url 'home' %}" aria-label="{% translate "Գրադարան" %}" title="{% translate "Գրադարան" %}">{% icon 'book' %}<span>{% translate "Գրադարան" %}</span></a>
+    <a class="{% if nav == 'home' %}active{% endif %}" href="{% url 'home' %}#library-books" aria-label="{% translate "Գրադարան" %}" title="{% translate "Գրադարան" %}">{% icon 'book' %}<span>{% translate "Գրադարան" %}</span></a>
     <a class="{% if nav == 'notes' %}active{% endif %}" href="{% url 'notes' %}" aria-label="{% translate "Նշումներ" %}" title="{% translate "Նշումներ" %}">{% icon 'note' %}<span>{% translate "Նշումներ" %}</span></a>
     <a class="{% if nav == 'journey' %}active{% endif %}" href="{% url 'journey' %}" aria-label="{% translate "Առաջընթաց" %}" title="{% translate "Առաջընթաց" %}">{% icon 'chart' %}<span>{% translate "Առաջընթաց" %}</span></a>
     <a class="{% if nav == 'discover' %}active{% endif %}" href="{% url 'discover' %}" data-wait aria-label="{% translate "Բացահայտել" %}" title="{% translate "Բացահայտել" %}">{% icon 'compass' %}<span>{% translate "Բացահայտել" %}</span></a>
@@ -36,5 +36,6 @@
   <main class="main" tabindex="0">{% block main %}{% endblock %}</main>
 </div>
 {% include 'books/dialogs.html' %}
+{% if nav == 'home' or nav == 'notes' %}{% include 'books/delete_note_confirmation.html' %}{% endif %}
 {% block dialogs %}{% endblock %}
 {% endblock %}

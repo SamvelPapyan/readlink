@@ -20,6 +20,7 @@ urlpatterns = [
     path("discover/", views.discover, name="discover"),
     path("notes/", views.notes, name="notes"),
     path("notes/new/", views.save_note, name="save_note"),
+    path("notes/<int:pk>/dialog/", views.note_dialog, name="note_dialog"),
     path("notes/<int:pk>/delete/", views.delete_note, name="delete_note"),
     path("journey/", views.journey, name="journey"),
     path("ocr/", views.ocr, name="ocr"),

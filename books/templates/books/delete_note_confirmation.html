@@ -1,0 +1,8 @@
+{% load i18n %}
+<dialog class="modal delete-confirmation" data-delete-confirmation aria-labelledby="delete-title">
+  <h2 id="delete-title">{% translate 'Ջնջե՞լ գրառումը։' %}</h2>
+  <form method="dialog" class="row end">
+    <button class="secondary" value="cancel" autofocus>{% translate 'Չեղարկել' %}</button>
+    <button class="primary" value="delete">{% translate 'Ջնջել' %}</button>
+  </form>
+</dialog>

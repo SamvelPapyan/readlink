@@ -87,6 +87,19 @@ class LocalFlows(TestCase):
         self.assertEqual(self.client.get(reverse("pdf_file", args=[book.pk])).status_code, 404)
         self.assertEqual(self.client.get(reverse("api_books")).json()["books"], [])
 
+    def test_home_note_dialog_and_private_note_fragment(self):
+        book = Book.objects.create(owner=self.owner, title="Book", format="print", total_pages=20)
+        note = Note.objects.create(book=book, kind=Note.Kind.NOTE, body="A saved thought")
+        self.client.force_login(self.owner)
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, f'data-open="note-{note.pk}"')
+        self.assertContains(home, f'id="note-{note.pk}"')
+        self.assertContains(home, 'id="library-books"')
+        endpoint = reverse("note_dialog", args=[note.pk])
+        self.assertContains(self.client.get(endpoint), "A saved thought")
+        self.client.force_login(create_account("dialog-other@example.test"))
+        self.assertEqual(self.client.get(endpoint).status_code, 404)
+
     def test_scan_note_can_be_saved_and_removed(self):
         self.client.force_login(self.owner)
         book = Book.objects.create(owner=self.owner, title="Book", format="print", total_pages=100)

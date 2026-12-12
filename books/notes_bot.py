@@ -1,6 +1,8 @@
 """Answers grounded in the authenticated reader's notes."""
 import calendar
 import re
+from collections import Counter
+from unicodedata import name, normalize
 from datetime import timedelta
 
 from django.db.models import Count, Q
@@ -52,6 +54,25 @@ SMALL_TALK = (
      "Խնդրեմ։ Կարող ես նաև հարցնել մեկ այլ ժամանակահատվածի մասին։"),
 )
 
+
+
+def question_language(question, fallback):
+    # A book title or a quoted search term can be in a different language from the question.
+    question = question.casefold()
+    keyword = SEARCH.search(question)
+    if keyword:
+        question = question[:keyword.start(1)]
+    scripts = {"ARMENIAN": "hy", "CYRILLIC": "ru", "LATIN": "en"}
+    counts = Counter(
+        language for char in normalize("NFKC", question) if char.isalpha()
+        if (language := scripts.get(name(char, "").split(" ", 1)[0]))
+    )
+    if not counts:
+        return fallback
+    highest = max(counts.values())
+    if counts.get(fallback) == highest:
+        return fallback
+    return counts.most_common(1)[0][0]
 
 def suggestions():
     return [_("Այսօրվա նշումները"), _("Վերջին 7 օրվա նշումները"), _("Նշումների ընդհանուր քանակը")]

@@ -1,0 +1,11 @@
+{% load i18n %}
+<dialog class="modal" id="note-{{ note.pk }}" aria-labelledby="note-title-{{ note.pk }}" {% if request.GET.open == note.pk|stringformat:"s" %}data-auto-open{% endif %}>
+  <div class="row"><h2 id="note-title-{{ note.pk }}">{{ note.book.title }}</h2><button class="close" data-close type="button" aria-label="{% translate "Փակել" %}">×</button></div>
+  <p class="muted">{% translate "Էջ" %} {{ note.page }} · {{ note.get_kind_display }}</p>
+  {% if note.quote %}<blockquote>{{ note.quote|linebreaksbr }}</blockquote>{% endif %}
+  {% if note.body %}<p>{{ note.body|linebreaksbr }}</p>{% endif %}
+  {% if note.tags %}<p class="tag">{{ note.tags }}</p>{% endif %}
+  <div class="row end">{% if note.book.format == 'pdf' %}<a class="primary" href="{% url 'reader' note.book_id %}?p={{ note.page }}&amp;note={{ note.pk }}">{% translate "Բացել էջը" %}</a>{% endif %}
+    {% include "books/delete_note_form.html" %}
+  </div>
+</dialog>

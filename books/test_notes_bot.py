@@ -6,7 +6,7 @@ from django.utils import translation
 
 from .auth_views import create_account
 from .models import Book, Note
-from .notes_bot import answer_notes, date_range
+from .notes_bot import answer_notes, date_range, question_language
 
 
 class NotesChatPeriods(SimpleTestCase):
@@ -22,6 +22,16 @@ class NotesChatPeriods(SimpleTestCase):
             self.assertEqual(date_range(question, now), (start, now))
         self.assertEqual(date_range("previous month", now), (now.replace(month=2, day=1, hour=0),
                                                               now.replace(day=1, hour=0)))
+
+
+class NotesChatLanguage(SimpleTestCase):
+    def test_question_language_independent_of_ui(self):
+        self.assertEqual(question_language("վերջին ամսվա նշումները", "en"), "hy")
+        self.assertEqual(question_language("заметки за прошлую неделю", "hy"), "ru")
+        self.assertEqual(question_language("hello, list notes", "ru"), "en")
+        self.assertEqual(question_language('Find «Հայերեն գիրք»', "hy"), "en")
+        self.assertEqual(question_language('Найди Thinking, Fast and Slow', "en"), "ru")
+        self.assertEqual(question_language("2026?", "ru"), "ru")
 
 
 class NotesChatReplies(TestCase):

@@ -1,8 +1,8 @@
 {% extends 'books/base.html' %}{% load readlink static %}{% load i18n %}
 {% block title %}{% translate "Նշումներ · ReadLink" %}{% endblock %}
 {% block head %}
-<link rel="stylesheet" href="{% static 'books/notes_chat.css' %}">
-<script src="{% static 'books/notes_chat.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'books/notes_chat.css' %}?v=local-note-1">
+<script src="{% static 'books/notes_chat.js' %}?v=local-note-1" defer></script>
 {% endblock %}
 {% block main %}
 <section class="panel heading"><div class="row"><h1>{% translate "Նշումներ" %}</h1><button class="primary" type="button" data-open="scan">{% icon 'camera' %} {% translate "Սքանավորել էջը" %}</button></div><p>{% translate "Պահպանված մտքեր, ընդգծումներ և էջանիշեր։" %}</p></section>
@@ -24,25 +24,9 @@
 {% endblock %}
 {% block dialogs %}
 {% include 'books/notes_chat.html' %}
-<dialog class="modal delete-confirmation" data-delete-confirmation aria-labelledby="delete-title">
-  <h2 id="delete-title">{% translate 'Ջնջե՞լ գրառումը։' %}</h2>
-  <form method="dialog" class="row end">
-    <button class="secondary" value="cancel" autofocus>{% translate 'Չեղարկել' %}</button>
-    <button class="primary" value="delete">{% translate 'Ջնջել' %}</button>
-  </form>
-</dialog>
 <div class="filter-dialogs" data-filter-dialogs>
 {% for note in notes %}
-<dialog class="modal" id="note-{{ note.pk }}" {% if request.GET.open == note.pk|stringformat:"s" %}data-auto-open{% endif %}>
-  <div class="row"><h2>{{ note.book.title }}</h2><button class="close" data-close type="button" aria-label="{% translate "Փակել" %}">×</button></div>
-  <p class="muted">{% translate "Էջ" %} {{ note.page }} · {{ note.get_kind_display }}</p>
-  {% if note.quote %}<blockquote>{{ note.quote|linebreaksbr }}</blockquote>{% endif %}
-  {% if note.body %}<p>{{ note.body|linebreaksbr }}</p>{% endif %}
-  {% if note.tags %}<p class="tag">{{ note.tags }}</p>{% endif %}
-  <div class="row end">{% if note.book.format == 'pdf' %}<a class="primary" href="{% url 'reader' note.book_id %}?p={{ note.page }}&amp;note={{ note.pk }}">{% translate "Բացել էջը" %}</a>{% endif %}
-    {% include "books/delete_note_form.html" %}
-  </div>
-</dialog>
+{% include "books/note_dialog.html" %}
 {% endfor %}
 </div>
 <dialog class="modal" id="new-note">

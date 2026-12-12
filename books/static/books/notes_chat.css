@@ -77,3 +77,12 @@
   .notes-chat { inset: auto 8px max(8px, env(safe-area-inset-bottom)) 8px; width: auto; height: min(650px, calc(100dvh - 16px)); }
   .notes-chat-compose button { max-width: 105px; }
 }
+
+.notes-chat-note-link {
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  text-decoration: underline;
+  padding: 0;
+  text-align: start;
+}

@@ -51,7 +51,7 @@
     {% if book.format == 'pdf' %}
       <a class="primary" href="{% url 'reader' book.owned_pk %}">{% translate "Բացել ընթերցիչը" %}</a>
       <a class="secondary" data-pdf-download href="{% url 'pdf_file' book.owned_pk %}">{% translate "Ներբեռնել PDF-ը" %}</a>
-    {% else %}<a class="primary" href="{% url 'home' %}?all=1">{% translate "Բացել գրադարանը" %}</a>{% endif %}
+    {% else %}<a class="primary" href="{% url 'home' %}?all=1#library-books">{% translate "Բացել գրադարանը" %}</a>{% endif %}
   {% else %}
     <form action="{% url 'add_book' %}" method="post" class="form-stack" data-external-import>{% csrf_token %}
       <input type="hidden" name="external_book" value="{{ book.token }}">

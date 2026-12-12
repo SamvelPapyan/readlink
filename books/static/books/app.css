@@ -515,3 +515,18 @@ dialog{color:var(--ink)}
   background-color: rgb(151 232 149 / 55%);
 }
 [data-speech-transcript]:not([hidden]) { margin-block-end: 14px; }
+
+#library-books { scroll-margin-block-start: 14px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  .main,
+  .main-nav,
+  .reader-main,
+  .reader-nav [data-tab-panel],
+  .discover-page-links,
+  .modal,
+  .notes-chat-content {
+    scroll-behavior: smooth;
+  }
+}
