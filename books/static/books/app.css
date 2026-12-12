@@ -412,15 +412,19 @@ dialog{color:var(--ink)}
   border-radius: 10px;
 }
 .company-member img {
-  width: 100%;
+  width: min(150px, 64%);
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 16px auto 0;
   object-fit: cover;
   object-position: center 22%;
 }
 .company-member > div {
   padding: 13px;
+  text-align: center;
 }
+.company-story p + p { margin-top: 13px; }
 .contact-form {
   margin-top: 15px;
 }
@@ -437,6 +441,21 @@ dialog{color:var(--ink)}
   background: #f9e8e3;
   color: #8b2920;
 }
+.contact-map {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.contact-map iframe {
+  display: block;
+  width: 100%;
+  height: clamp(210px, 32vw, 265px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #e6ebdf;
+}
+.contact-map a { justify-self: start; font-size: 14px; }
+.contact-map > p { padding: 10px; border-radius: 8px; background: #f3eee2; }
 .contact-details {
   display: grid;
   gap: 14px;
@@ -515,3 +534,33 @@ dialog{color:var(--ink)}
   background-color: rgb(151 232 149 / 55%);
 }
 [data-speech-transcript]:not([hidden]) { margin-block-end: 14px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  .main,
+  .main-nav,
+  .reader-main,
+  .reader-nav [data-tab-panel],
+  .discover-page-links,
+  .modal,
+  .notes-chat-content {
+    scroll-behavior: smooth;
+  }
+}
+
+.book-actions { margin-top: 12px; flex-wrap: wrap; }
+.danger { color: #822c23; border-color: #caa79e; }
+.danger:hover { background-color: #f8ece8; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .messages { animation: messages-enter 240ms ease-out both; }
+  .messages.messages-leaving { animation: messages-exit 240ms ease-in both; }
+}
+@keyframes messages-enter {
+  from { transform: translate(-50%, -20px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+@keyframes messages-exit {
+  from { transform: translate(-50%, 0); opacity: 1; }
+  to { transform: translate(-50%, -20px); opacity: 0; }
+}

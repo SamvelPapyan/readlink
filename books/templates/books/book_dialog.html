@@ -16,4 +16,7 @@
       <div class="row end"><button class="secondary" type="button" data-open="scan" data-scan-book="{{ book.pk }}">{% icon 'camera' %} {% translate "Սքանավորել էջը" %}</button><button class="primary">{% translate "Պահպանել առաջընթացը" %}</button></div>
     </form>
   {% endif %}
+  <div class="row end book-actions">
+    {% include 'books/delete_book_form.html' with book_id=book.pk delete_origin='home' %}
+  </div>
 </dialog>

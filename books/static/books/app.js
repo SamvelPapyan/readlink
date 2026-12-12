@@ -32,10 +32,17 @@ const deleteConfirmation = document.querySelector("[data-delete-confirmation]");
 let pendingDelete;
 
 if (deleteConfirmation) {
+    const title = deleteConfirmation.querySelector("[data-delete-title]");
+    const description = deleteConfirmation.querySelector("#delete-description");
+    const approve = deleteConfirmation.querySelector("[data-delete-label]");
     document.addEventListener("submit", (event) => {
-        if (!event.target.matches("[data-delete-note]")) return;
+        if (!event.target.matches("[data-delete-note], [data-delete-book]")) return;
         event.preventDefault();
         pendingDelete = event.target;
+        title.textContent = pendingDelete.dataset.confirmTitle || title.dataset.deleteTitle;
+        description.textContent = pendingDelete.dataset.confirmDescription || "";
+        description.hidden = !description.textContent;
+        approve.textContent = pendingDelete.dataset.confirmLabel || approve.dataset.deleteLabel;
         deleteConfirmation.returnValue = "";
         deleteConfirmation.showModal();
     });
@@ -364,7 +371,12 @@ if (autoFilters) {
 
 const toastStack = document.querySelector("[data-toast-stack]");
 if (toastStack) {
-    window.setTimeout(() => toastStack.remove(), 5000);
+    window.setTimeout(async () => {
+        toastStack.classList.add("messages-leaving");
+        const animations = toastStack.getAnimations?.() || [];
+        await Promise.allSettled(animations.map((animation) => animation.finished));
+        toastStack.remove();
+    }, 5000);
 }
 
 const avatarInput = document.querySelector("[data-avatar-input]");

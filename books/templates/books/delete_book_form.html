@@ -1,0 +1,9 @@
+{% load i18n %}
+<form method="post" action="{% url 'delete_book' book_id %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
+      data-delete-book data-confirm-title="{% translate 'Հեռացնե՞լ գիրքը գրադարանից։' %}"
+      data-confirm-description="{% translate 'Գրքի հետ կհեռացվեն դրա նշումները, էջանիշներն ու ընթերցանության առաջընթացը։' %}"
+      data-confirm-label="{% translate 'Հեռացնել' %}">
+  {% csrf_token %}
+  <input type="hidden" name="origin" value="{{ delete_origin }}">
+  <button type="submit" class="secondary danger">{% translate 'Հեռացնել' %}</button>
+</form>

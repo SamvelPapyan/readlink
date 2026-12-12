@@ -23,6 +23,15 @@
   </section>
   <section class="panel company-panel">
     <h2>{% translate 'Կոնտակտային տվյալներ' %}</h2>
+    <div class="contact-map">
+      {% if contact_map %}
+      <iframe src="{{ contact_map.embed }}" title="{% translate 'ReadLink-ի տեղադրությունը քարտեզում' %}"
+              loading="lazy" referrerpolicy="no-referrer"></iframe>
+      <a href="{{ contact_map.link }}" target="_blank" rel="noopener noreferrer">{% translate 'Բացել քարտեզում' %}</a>
+      {% else %}
+      <p class="muted">{% icon 'location' %} {% translate 'Քարտեզի տեղադրությունը դեռ հրապարակված չէ։' %}</p>
+      {% endif %}
+    </div>
     <dl class="contact-details">
       <div>
         <dt>{% icon 'phone' %} {% translate 'Հեռախոսահամար' %}</dt>

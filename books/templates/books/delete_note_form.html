@@ -1,4 +1,4 @@
 {% load i18n %}
 <form method="post" action="{% url 'delete_note' note.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" data-delete-note>
-  {% csrf_token %}<button type="submit" class="secondary">{% translate 'Ջնջել' %}</button>
+  {% csrf_token %}{% if delete_origin == "home" %}<input type="hidden" name="origin" value="home">{% endif %}<button type="submit" class="secondary">{% translate 'Ջնջել' %}</button>
 </form>

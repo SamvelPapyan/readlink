@@ -6,6 +6,7 @@ from django.utils.html import format_html
 
 register = template.Library()
 ICONS = {
+    "chatbot": '<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 4v3M9 13h.01m5.99 0h.01M9 16h6M2 12v4m20-4v4"/>',
     "speaker": '<path d="M3 9v6h4l5 4V5l-5 4zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
     "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
     "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',

@@ -1047,3 +1047,191 @@ msgstr "There is no readable text on this page."
 
 msgid "Չեղարկել"
 msgstr "Cancel"
+
+msgid "Բարև։ Ես ReadLink-ի նշումների օգնականն եմ։"
+msgstr "Hello! I’m the ReadLink notes assistant."
+
+msgid "Լավ եմ, շնորհակալություն։ Պատրաստ եմ օգնել գտնել նշումներդ։"
+msgstr "I’m doing well, thanks! I can help you find your notes."
+
+msgid "Խնդրեմ։ Կարող ես նաև հարցնել մեկ այլ ժամանակահատվածի մասին։"
+msgstr "You’re welcome. You can also ask about another time period."
+
+msgid "Այսօրվա նշումները"
+msgstr "Today’s notes"
+
+msgid "Վերջին 7 օրվա նշումները"
+msgstr "Notes from the last 7 days"
+
+msgid "Նշումների ընդհանուր քանակը"
+msgstr "Total note count"
+
+msgid ""
+"Կարող եմ գտնել նշումներդ ըստ ժամանակահատվածի կամ բառի և ցույց տալ դրանց "
+"քանակը։"
+msgstr ""
+"I can find your notes by time period or keyword and show the total count."
+
+#, python-format
+msgid "Գտնվել է %(count)s գրառում։"
+msgstr "Matching entries: %(count)s."
+
+#, python-format
+msgid "Ժամանակահատվածը՝ %(start)s – %(end)s։"
+msgstr "Period: %(start)s – %(end)s."
+
+msgid "Բացել նշումների էջը"
+msgstr "Open the notes page"
+
+msgid "Փորձիր մեկ այլ ժամանակահատված կամ որոնման բառ։"
+msgstr "Try another period or keyword."
+
+#, python-format
+msgid "%(count)s գրառում"
+msgstr "Entries: %(count)s"
+
+#, python-format
+msgid "%(kind)s · էջ %(page)s · %(date)s"
+msgstr "%(kind)s · page %(page)s · %(date)s"
+
+#, python-format
+msgid "Ցուցադրված է վերջին %(count)s գրառումը։"
+msgstr "Showing the latest %(count)s entries."
+
+msgid ""
+"Բարև։ Կարող եմ գտնել քո նշումները ըստ ամսաթվի, գրքի կամ բառի։ Ի՞նչ ես ուզում"
+" գտնել։"
+msgstr ""
+"Hello! I can find your notes by date, book, or keyword. What would you like "
+"to find?"
+
+msgid "Մուտքագրիր մինչև 500 նիշ պարունակող հարց։"
+msgstr "Enter a question of up to 500 characters."
+
+msgid "Չատն այս պահին անհասանելի է։ Փորձիր նորից։"
+msgstr "Chat is temporarily unavailable. Try again."
+
+msgid "Բացել նշումների չատը"
+msgstr "Open notes chat"
+
+msgid "Միանում է…"
+msgstr "Connecting…"
+
+msgid "Կապն ընդհատվել է։"
+msgstr "Connection lost."
+
+msgid "Օգնականը պատասխանում է…"
+msgstr "The assistant is responding…"
+
+msgid "Նշումների օգնական"
+msgstr "Notes assistant"
+
+msgid "Զրույց"
+msgstr "Conversation"
+
+msgid "Կրկին միանալ"
+msgstr "Reconnect"
+
+msgid "Հարց նշումների մասին"
+msgstr "Question about your notes"
+
+msgid "Հարցրու նշումներիդ մասին…"
+msgstr "Ask about your notes…"
+
+msgid "Չհաջողվեց բացել նշումը։"
+msgstr "Could not open the note."
+
+msgid "ReadLink-ի տեղադրությունը քարտեզում"
+msgstr "ReadLink location on the map"
+
+msgid "Բացել քարտեզում"
+msgstr "Open in map"
+
+msgid "Քարտեզի տեղադրությունը դեռ հրապարակված չէ։"
+msgstr "The map location has not been published yet."
+
+msgid ""
+"ReadLink-ի գաղափարը ծնվեց ընթերցողի առօրյա խնդիրներից։ Տպագիր գիրքը հաճախ "
+"մնում է դարակում, PDF-ը՝ համակարգչի որևէ պանակում, իսկ սիրելի հատվածներն ու "
+"մտքերը ցրվում են տետրերի և տարբեր հավելվածների միջև։ Ուզում էինք մեկ վայրում"
+" հավաքել այդ ամենը, որպեսզի ընթերցածին վերադառնալը հեշտ լինի։"
+msgstr ""
+"ReadLink grew out of a familiar problem. A print book stays on the shelf, a "
+"PDF sits in a folder, and favorite passages and ideas end up scattered "
+"across notebooks and apps. We wanted to bring them together so readers could"
+" easily revisit what they had read."
+
+msgid ""
+"Սկսեցինք անձնական գրադարանից, PDF ընթերցիչից և նշումներից։ Այնուհետև "
+"ավելացրինք տպագիր էջը լուսանկարելու և դրա տեքստը ճանաչելու հնարավորությունը,"
+" որպեսզի տպագիր գրքերից կարևոր մտքերը նույնպես հասանելի լինեն գրադարանում։"
+msgstr ""
+"We started with a personal library, a PDF reader and notes. Then we made it "
+"possible to photograph a printed page and recognize its text, so ideas from "
+"print books could also be saved in the library."
+
+msgid ""
+"Հետագա փոփոխությունները զարգացրին նույն գաղափարը։ Ընթերցանության առաջընթացը "
+"ցույց է տալիս, թե որտեղ ես կանգ առել, ձայնային ընթերցումը թույլ է տալիս լսել"
+" PDF-ի տեքստը, իսկ նշումների օգնականն օգնում է գտնել նախկինում պահպանած "
+"գրառումները։"
+msgstr ""
+"Later changes built on that idea. Reading progress tracks where you left "
+"off, read-aloud lets you listen to PDF text, and the notes assistant helps "
+"you find entries you saved earlier."
+
+msgid ""
+"Մեր նպատակն է հեշտացնել ընթերցման ամբողջ ընթացքը՝ գիրքը գտնելուց և սկսելուց "
+"մինչև ավարտած գրքի մտքերին վերադառնալը։ ReadLink-ում կարող ես հետևել քո "
+"ընթերցման ընթացքին և շարունակել այնտեղից, որտեղ կանգ ես առել։"
+msgstr ""
+"Our goal is to make the whole reading process easier, from finding and "
+"starting a book to revisiting ideas after finishing it. ReadLink lets you "
+"track your progress and pick up where you left off."
+
+msgid ""
+"Ուզում ենք, որ նշումն օգտակար լինի նաև շաբաթներ կամ ամիսներ անց։ Դրա համար "
+"գրառումները կապված են գրքի և էջի հետ, իսկ որոնումը թույլ է տալիս գտնել "
+"կարևոր հատվածն ու նորից տեսնել դրա շրջապատող տեքստը։"
+msgstr ""
+"We want notes to stay useful weeks or months later. Each note is tied to a "
+"book and a page, so you can search for a passage and see it in context "
+"again."
+
+msgid ""
+"ReadLink-ը հարմարեցնում ենք տարբեր ընթերցողների կարիքներին։ Հայերեն, "
+"ռուսերեն և անգլերեն միջերեսը, տառաչափի ընտրությունն ու ձայնային ընթերցումը "
+"օգնում են յուրաքանչյուրին ընտրել իրեն հարմար եղանակը։"
+msgstr ""
+"We design ReadLink for readers with different needs. An Armenian, Russian or"
+" English interface, adjustable text size and read-aloud let readers choose "
+"how they want to read."
+
+msgid ""
+"Ուզում ենք, որ նշումն օգտակար լինի նաև շաբաթներ կամ ամիսներ անց։ Դրա համար "
+"գրառումները կապված են գրքի և էջի հետ, որոնումն օգնում է գտնել կարևոր "
+"հատվածը, իսկ PDF գրքի դեպքում կարող ես անմիջապես բացել համապատասխան էջը և "
+"հատվածը կարդալ համատեքստում։"
+msgstr ""
+"We want notes to stay useful weeks or months later. Notes are tied to a book"
+" and page. You can search for a passage and, for a PDF book, open the "
+"corresponding page to read it in context."
+
+msgid "Գիրքը հեռացվեց գրադարանից։"
+msgstr "Book removed from your library."
+
+msgid "Բացել գիրքը"
+msgstr "Open book"
+
+msgid "Ներբեռնել PDF"
+msgstr "Download PDF"
+
+msgid "Հեռացնե՞լ գիրքը գրադարանից։"
+msgstr "Remove this book from your library?"
+
+msgid ""
+"Գրքի հետ կհեռացվեն դրա նշումները, էջանիշներն ու ընթերցանության առաջընթացը։"
+msgstr "This also removes its notes, bookmarks, and reading progress."
+
+msgid "Հեռացնել"
+msgstr "Remove"
