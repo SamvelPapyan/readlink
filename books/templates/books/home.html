@@ -18,10 +18,10 @@
       </div>
     </section>
     {% endif %}
-    <section class="panel" id="library-books" aria-labelledby="library-books-title">
-      <div class="row panel-heading"><h2 id="library-books-title">{% translate "Գրքեր իմ գրադարանում" %}</h2>
+    <section class="panel">
+      <div class="row panel-heading"><h2>{% translate "Գրքեր իմ գրադարանում" %}</h2>
       {% if full %}<button class="primary" type="button" data-open="add-book">{% icon 'plus' %} {% translate "Ավելացնել գիրք" %}</button>
-      {% else %}<a class="quiet" href="{% url 'home' %}?all=1#library-books">{% translate "Բոլորը" %} {% icon 'arrow' %}</a>{% endif %}</div>
+      {% else %}<a class="quiet" href="{% url 'home' %}?all=1">{% translate "Բոլորը" %} {% icon 'arrow' %}</a>{% endif %}</div>
       {% if full %}
       <form class="filters" method="get" data-auto-filters>
         <input type="hidden" name="all" value="1">{% include 'books/filters.html' with placeholder=_('Որոնել գրքեր...') %}

@@ -1,10 +1,10 @@
 {% extends 'books/shell.html' %}{% load static readlink %}{% load i18n %}
 {% block title %}{{ book.title }} · ReadLink{% endblock %}
 {% block bodyclass %}reader theme-{{ user.theme }} font-{{ user.reader_font }}{% endblock %}
-{% block head %}<script src="{% static 'books/reader.js' %}?v=languages-1" defer></script><script src="{% static 'books/speech.js' %}?v=english-voice-restore-1" defer></script>{% endblock %}
+{% block head %}<script src="{% static 'books/reader.js' %}?v=reader-back-1" defer></script><script src="{% static 'books/speech.js' %}?v=english-voice-restore-1" defer></script>{% endblock %}
 {% block body %}
 <header class="reader-top" data-reader-action="{% url 'reader_action' book.pk %}" data-current="{{ current }}" data-font-size="{{ user.font_size }}">
-  <a href="{% url 'home' %}?all=1#library-books" class="quiet">{% translate "← Հետ" %}</a><h1>{{ book.title }}</h1>
+  <a href="{% url 'home' %}?all=1" class="quiet" data-reader-back>{% translate "← Հետ" %}</a><h1>{{ book.title }}</h1>
   <div class="reader-tools">
     <form method="get" aria-label="{% translate "Անցնել էջին" %}"><input name="p" type="number" min="1" max="{{ book.total_pages }}" value="{{ current }}" aria-label="{% translate "Էջի համարը" %}" required><span>/ {{ book.total_pages }}</span></form>
     <button class="secondary" type="button" data-size="-2" aria-label="{% translate "Փոքրացնել տառաչափը" %}">A−</button><button class="secondary" type="button" data-size="2" aria-label="{% translate "Մեծացնել տառաչափը" %}">A+</button>

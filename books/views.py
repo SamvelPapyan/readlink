@@ -263,7 +263,7 @@ def add_book(request):
         messages.success(request, _("Գիրքն ավելացված է։"))
         if book.format == Book.Format.PDF:
             return redirect("reader", pk=book.pk)
-        return redirect(reverse("home", query={"all": 1}, fragment="library-books"))
+        return redirect(reverse("home", query={"all": 1}))
     key = request.POST.get("catalog")
     if key:
         if key not in CATALOG:
@@ -293,7 +293,7 @@ def add_book(request):
         messages.error(request, error.messages[0])
     else:
         messages.success(request, _("Գիրքն ավելացված է։"))
-    return redirect(reverse("home", query={"all": 1}, fragment="library-books"))
+    return redirect(reverse("home", query={"all": 1}))
 
 
 @require_POST
@@ -308,7 +308,7 @@ def print_progress(request, pk):
         messages.success(request, _("Առաջընթացը պահպանված է։"))
     except ValidationError as error:
         messages.error(request, error.messages[0])
-    return redirect(reverse("home", fragment="library-books"))
+    return redirect("home")
 
 
 @login_required

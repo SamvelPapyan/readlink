@@ -94,7 +94,6 @@ class LocalFlows(TestCase):
         home = self.client.get(reverse("home"))
         self.assertContains(home, f'data-open="note-{note.pk}"')
         self.assertContains(home, f'id="note-{note.pk}"')
-        self.assertContains(home, 'id="library-books"')
         endpoint = reverse("note_dialog", args=[note.pk])
         self.assertContains(self.client.get(endpoint), "A saved thought")
         self.client.force_login(create_account("dialog-other@example.test"))

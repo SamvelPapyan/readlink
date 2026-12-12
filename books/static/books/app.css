@@ -516,8 +516,6 @@ dialog{color:var(--ink)}
 }
 [data-speech-transcript]:not([hidden]) { margin-block-end: 14px; }
 
-#library-books { scroll-margin-block-start: 14px; }
-
 @media (prefers-reduced-motion: no-preference) {
   html,
   .main,

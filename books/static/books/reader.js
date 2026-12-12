@@ -1,6 +1,58 @@
 "use strict";
 
 const toolbar = document.querySelector("[data-reader-action]");
+
+function setReaderBackLink() {
+    const back = toolbar.querySelector("[data-reader-back]");
+    const isReader = (url) => /^\/reader\/\d+\/?$/.test(url.pathname);
+    const nav = window.navigation;
+    const referrer = document.referrer ? new URL(document.referrer) : null;
+
+    function previousPage() {
+        if (!nav?.currentEntry || typeof nav.entries !== "function") return null;
+        return nav.entries().slice(0, nav.currentEntry.index).reverse().find((entry) =>
+            entry.url && !isReader(new URL(entry.url)));
+    }
+
+    const previous = previousPage();
+    if (previous) {
+        back.href = previous.url;
+    } else {
+        // Older browsers do not expose the list of history entries.
+        const key = "readlink.reader-return";
+        try {
+            if (referrer?.origin === location.origin) {
+                if (isReader(referrer)) {
+                    const saved = sessionStorage.getItem(key);
+                    if (saved && new URL(saved).origin === location.origin) back.href = saved;
+                } else {
+                    back.href = referrer.href;
+                    sessionStorage.setItem(key, back.href);
+                }
+            } else {
+                sessionStorage.removeItem(key);
+            }
+        } catch {
+            if (referrer?.origin === location.origin && !isReader(referrer)) back.href = referrer.href;
+        }
+    }
+
+    back.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey) return;
+        const entry = previousPage();
+        if (entry && typeof nav.traverseTo === "function") {
+            event.preventDefault();
+            nav.traverseTo(entry.key).finished.catch(() => location.assign(entry.url));
+        } else if (referrer?.origin === location.origin && !isReader(referrer) && history.length > 1) {
+            event.preventDefault();
+            history.back();
+        }
+    });
+}
+
+setReaderBackLink();
+
 const spread = document.querySelector(".reader-spread");
 const readingArea = document.querySelector(".reader-main");
 const setScrollbarWidth = () => {
