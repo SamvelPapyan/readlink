@@ -1,7 +1,7 @@
 {% extends 'books/shell.html' %}{% load static readlink %}{% load i18n %}
 {% block title %}{{ book.title }} · ReadLink{% endblock %}
 {% block bodyclass %}reader theme-{{ user.theme }} font-{{ user.reader_font }}{% endblock %}
-{% block head %}<script src="{% static 'books/reader.js' %}?v=languages-1" defer></script><script src="{% static 'books/speech.js' %}?v=word-highlight-1" defer></script>{% endblock %}
+{% block head %}<script src="{% static 'books/reader.js' %}?v=languages-1" defer></script><script src="{% static 'books/speech.js' %}?v=english-voice-restore-1" defer></script>{% endblock %}
 {% block body %}
 <header class="reader-top" data-reader-action="{% url 'reader_action' book.pk %}" data-current="{{ current }}" data-font-size="{{ user.font_size }}">
   <a href="{% url 'home' %}?all=1" class="quiet">{% translate "← Հետ" %}</a><h1>{{ book.title }}</h1>

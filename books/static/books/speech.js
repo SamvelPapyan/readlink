@@ -8,6 +8,8 @@
     const highlightName = "readlink-spoken-word";
     let playback;
 
+    synthesis?.getVoices();
+
     function clearHighlight() {
         window.CSS?.highlights?.delete(highlightName);
     }
@@ -41,12 +43,13 @@
 
     const message = (key) => readlinkMessages[key];
 
+    const scripts = [
+        ["hy", /\p{Script=Armenian}/gu],
+        ["ru", /\p{Script=Cyrillic}/gu],
+        ["en", /\p{Script=Latin}/gu],
+    ];
+
     function languageOf(text, fallback) {
-        const scripts = [
-            ["hy", /\p{Script=Armenian}/gu],
-            ["ru", /\p{Script=Cyrillic}/gu],
-            ["en", /\p{Script=Latin}/gu],
-        ];
         let language = fallback;
         let best = 0;
         for (const [code, pattern] of scripts) {
@@ -59,29 +62,51 @@
         return language;
     }
 
-    function spokenParts(element) {
+    const wordPattern = /[\p{L}\p{N}\p{M}]+(?:['’‐-][\p{L}\p{N}\p{M}]+)*/gu;
+    const locales = {hy: "hy-am", ru: "ru-ru"};
+
+    function languageRuns(line, fallback) {
+        const runs = [];
+        let start = 0;
+        let language;
+        for (const word of line.matchAll(wordPattern)) {
+            const detected = languageOf(word[0]);
+            if (!detected) continue;
+            if (language && detected !== language) {
+                runs.push({start, language, text: line.slice(start, word.index)});
+                start = word.index;
+            }
+            language = detected;
+        }
+        runs.push({start, language: language || fallback, text: line.slice(start)});
+        return runs;
+    }
+
+    function spokenParts(element, pageLanguage) {
         const text = element.textContent;
-        const sentences = text.matchAll(/[^.!?։\n]+[.!?։]*|[.!?։]+/gu);
         const highlight = textHighlighter(element);
-        let language = languageOf(text, "en");
-        return Array.from(sentences).flatMap((sentence) => {
-            language = languageOf(sentence[0], language);
-            const trimmed = sentence[0].trimStart();
-            const sentenceStart = sentence.index + sentence[0].length - trimmed.length;
-            return Array.from(trimmed.matchAll(/.{1,300}(?:\s+|$)|.{1,300}/gu), (chunk) => {
-                const text = chunk[0].trimEnd();
-                const offset = sentenceStart + chunk.index;
-                const words = Array.from(text.matchAll(/[\p{L}\p{N}\p{M}]+(?:['’‐-][\p{L}\p{N}\p{M}]+)*/gu));
-                return {
-                    language,
-                    text,
-                    highlightAt(position) {
-                        const word = words.find((item) => position >= item.index && position < item.index + item[0].length);
-                        if (word) highlight(offset + word.index, offset + word.index + word[0].length);
-                    },
-                };
-            }).filter((chunk) => chunk.text);
-        });
+        let fallback = languageOf(text, pageLanguage);
+        const parts = [];
+        for (const line of text.matchAll(/[^\n]+/gu)) {
+            for (const run of languageRuns(line[0], fallback)) {
+                fallback = run.language;
+                for (const chunk of run.text.matchAll(/.{1,300}(?:\s+|$)|.{1,300}/gu)) {
+                    const text = chunk[0].trim();
+                    const offset = line.index + run.start + chunk.index + chunk[0].length - chunk[0].trimStart().length;
+                    const words = Array.from(text.matchAll(wordPattern));
+                    if (!words.length) continue;
+                    parts.push({
+                        language: run.language,
+                        text,
+                        highlightAt(position) {
+                            const word = words.find((item) => position >= item.index && position < item.index + item[0].length);
+                            if (word) highlight(offset + word.index, offset + word.index + word[0].length);
+                        },
+                    });
+                }
+            }
+        }
+        return parts;
     }
 
     async function requestSpeech(data, signal) {
@@ -165,12 +190,29 @@
     async function speak(part, signal) {
         signal.throwIfAborted();
         clearHighlight();
+        if (part.language === "en") {
+            const voice = synthesis?.getVoices().find((item) => item.localService &&
+                item.lang.toLowerCase().split(/[-_]/)[0] === "en");
+            if (voice) {
+                try {
+                    await speakWithBrowser(part, voice, signal);
+                    return;
+                } catch (error) {
+                    signal.throwIfAborted();
+                    clearHighlight();
+                }
+            }
+            await playTimedAudio(part, signal);
+            return;
+        }
         try {
             await playTimedAudio(part, signal);
         } catch (error) {
             signal.throwIfAborted();
-            const voice = synthesis?.getVoices().find((item) => item.localService &&
-                item.lang.toLowerCase().split(/[-_]/)[0] === part.language);
+            const voices = synthesis?.getVoices().filter((item) => item.localService &&
+                item.lang.toLowerCase().split(/[-_]/)[0] === part.language) || [];
+            const voice = voices.find((item) => item.lang.toLowerCase().replaceAll("_", "-") === locales[part.language])
+                || voices[0];
             if (!voice) throw error;
             await speakWithBrowser(part, voice, signal);
         }
@@ -197,7 +239,8 @@
                 feedback.textContent = "";
             }
             const heading = page.querySelector(".paper-heading");
-            const parts = [heading, textView].filter(Boolean).flatMap(spokenParts);
+            const pageLanguage = languageOf(textView.textContent, "en");
+            const parts = [heading, textView].filter(Boolean).flatMap((element) => spokenParts(element, pageLanguage));
             if (!parts.length) feedback.textContent = message("Այս էջում ընթերցվող տեքստ չկա։");
             for (const part of parts) await speak(part, controller.signal);
         } catch (error) {

@@ -47,7 +47,7 @@ WORD_EVENT = 1
 RATE_PARAMETER = 1
 
 
-def synthesize(text, language):
+def synthesize(text, language, *, words_only=False):
     engine = c.CDLL("libespeak-ng.so.1")
     engine.espeak_Initialize.argtypes = (c.c_int, c.c_int, c.c_char_p, c.c_int)
     engine.espeak_SetSynthCallback.argtypes = (Callback,)
@@ -72,7 +72,7 @@ def synthesize(text, language):
 
     @Callback
     def receive(samples, sample_count, events):
-        if samples and sample_count:
+        if not words_only and samples and sample_count:
             pcm.extend(c.string_at(samples, sample_count * c.sizeof(c.c_short)))
         if events:
             for event in events:
@@ -85,8 +85,11 @@ def synthesize(text, language):
     engine.espeak_SetSynthCallback(receive)
     utterance = text.encode("utf-8")
     result = engine.espeak_Synth(utterance, len(utterance) + 1, 0, POSITION_CHARACTER, 0, CHARS_UTF8, None, None)
-    if result != 0 or not pcm:
+    if result != 0 or (not words_only and not pcm):
         raise RuntimeError("Speech synthesis failed")
+    words.sort(key=lambda word: word[0])
+    if words_only:
+        return words
 
     output = io.BytesIO()
     with wave.open(output, "wb") as stream:
@@ -94,9 +97,18 @@ def synthesize(text, language):
         stream.writeframes(pcm)
     return {
         "audio": base64.b64encode(output.getvalue()).decode("ascii"),
-        "words": sorted(words, key=lambda word: word[0]),
+        "words": words,
     }
 
 
 if __name__ == "__main__":
-    print(json.dumps(synthesize(sys.stdin.buffer.read().decode("utf-8"), sys.argv[1])))
+    text = sys.stdin.buffer.read().decode("utf-8")
+    language = sys.argv[1]
+    mode = sys.argv[2] if len(sys.argv) > 2 else ""
+    if mode == "--text-only":
+        result = {"text": text}
+    elif mode == "--transcript":
+        result = {"text": text, "words": synthesize(text, language, words_only=True)}
+    else:
+        result = synthesize(text, language, words_only=mode == "--words-only")
+    print(json.dumps(result))
