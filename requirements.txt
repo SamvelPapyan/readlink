@@ -5,3 +5,7 @@ requests>=2.32,<3
 PyMuPDF==1.26.6
 Pillow>=11.3,<14
 pytesseract==0.3.13
+channels==4.3.2
+uvicorn==0.56.0
+websockets==16.1.1
+redis==7.4.1

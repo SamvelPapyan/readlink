@@ -11,7 +11,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
+      NOTES_CHAT_REDIS_URL: redis://redis:6379/0
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       POSTGRES_DB: ${POSTGRES_DB:-readlink}
@@ -61,6 +64,15 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
 
 volumes:
   readlink_app:

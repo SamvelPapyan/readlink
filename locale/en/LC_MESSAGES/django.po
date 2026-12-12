@@ -1047,3 +1047,93 @@ msgstr "There is no readable text on this page."
 
 msgid "Չեղարկել"
 msgstr "Cancel"
+
+msgid "Բարև։ Ես ReadLink-ի նշումների օգնականն եմ։"
+msgstr "Hello! I’m the ReadLink notes assistant."
+
+msgid "Լավ եմ, շնորհակալություն։ Պատրաստ եմ օգնել գտնել նշումներդ։"
+msgstr "I’m doing well, thanks! I can help you find your notes."
+
+msgid "Խնդրեմ։ Կարող ես նաև հարցնել մեկ այլ ժամանակահատվածի մասին։"
+msgstr "You’re welcome. You can also ask about another time period."
+
+msgid "Այսօրվա նշումները"
+msgstr "Today’s notes"
+
+msgid "Վերջին 7 օրվա նշումները"
+msgstr "Notes from the last 7 days"
+
+msgid "Նշումների ընդհանուր քանակը"
+msgstr "Total note count"
+
+msgid ""
+"Կարող եմ գտնել նշումներդ ըստ ժամանակահատվածի կամ բառի և ցույց տալ դրանց "
+"քանակը։"
+msgstr ""
+"I can find your notes by time period or keyword and show the total count."
+
+#, python-format
+msgid "Գտնվել է %(count)s գրառում։"
+msgstr "Matching entries: %(count)s."
+
+#, python-format
+msgid "Ժամանակահատվածը՝ %(start)s – %(end)s։"
+msgstr "Period: %(start)s – %(end)s."
+
+msgid "Բացել նշումների էջը"
+msgstr "Open the notes page"
+
+msgid "Փորձիր մեկ այլ ժամանակահատված կամ որոնման բառ։"
+msgstr "Try another period or keyword."
+
+#, python-format
+msgid "%(count)s գրառում"
+msgstr "Entries: %(count)s"
+
+#, python-format
+msgid "%(kind)s · էջ %(page)s · %(date)s"
+msgstr "%(kind)s · page %(page)s · %(date)s"
+
+#, python-format
+msgid "Ցուցադրված է վերջին %(count)s գրառումը։"
+msgstr "Showing the latest %(count)s entries."
+
+msgid ""
+"Բարև։ Կարող եմ գտնել քո նշումները ըստ ամսաթվի, գրքի կամ բառի։ Ի՞նչ ես ուզում"
+" գտնել։"
+msgstr ""
+"Hello! I can find your notes by date, book, or keyword. What would you like "
+"to find?"
+
+msgid "Մուտքագրիր մինչև 500 նիշ պարունակող հարց։"
+msgstr "Enter a question of up to 500 characters."
+
+msgid "Չատն այս պահին անհասանելի է։ Փորձիր նորից։"
+msgstr "Chat is temporarily unavailable. Try again."
+
+msgid "Բացել նշումների չատը"
+msgstr "Open notes chat"
+
+msgid "Միանում է…"
+msgstr "Connecting…"
+
+msgid "Կապն ընդհատվել է։"
+msgstr "Connection lost."
+
+msgid "Օգնականը պատասխանում է…"
+msgstr "The assistant is responding…"
+
+msgid "Նշումների օգնական"
+msgstr "Notes assistant"
+
+msgid "Զրույց"
+msgstr "Conversation"
+
+msgid "Կրկին միանալ"
+msgstr "Reconnect"
+
+msgid "Հարց նշումների մասին"
+msgstr "Question about your notes"
+
+msgid "Հարցրու նշումներիդ մասին…"
+msgstr "Ask about your notes…"

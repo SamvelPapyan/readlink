@@ -1,5 +1,9 @@
-{% extends 'books/base.html' %}{% load readlink %}{% load i18n %}
+{% extends 'books/base.html' %}{% load readlink static %}{% load i18n %}
 {% block title %}{% translate "Նշումներ · ReadLink" %}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'books/notes_chat.css' %}">
+<script src="{% static 'books/notes_chat.js' %}" defer></script>
+{% endblock %}
 {% block main %}
 <section class="panel heading"><div class="row"><h1>{% translate "Նշումներ" %}</h1><button class="primary" type="button" data-open="scan">{% icon 'camera' %} {% translate "Սքանավորել էջը" %}</button></div><p>{% translate "Պահպանված մտքեր, ընդգծումներ և էջանիշեր։" %}</p></section>
 <section class="panel">
@@ -19,6 +23,7 @@
 </section>
 {% endblock %}
 {% block dialogs %}
+{% include 'books/notes_chat.html' %}
 <dialog class="modal delete-confirmation" data-delete-confirmation aria-labelledby="delete-title">
   <h2 id="delete-title">{% translate 'Ջնջե՞լ գրառումը։' %}</h2>
   <form method="dialog" class="row end">

@@ -324,6 +324,9 @@ def notes(request):
     book_id = request.GET.get("book", "")
     if book_id.isdecimal() and len(book_id) < 18:
         queryset = queryset.filter(book_id=int(book_id))
+    entry = request.GET.get("entry", "")
+    if entry.isascii() and entry.isdecimal() and len(entry) < 18:
+        queryset = queryset.filter(pk=int(entry))
     order = {"oldest": "created", "book": "book__title"}.get(ordering, "-created")
     pagination = Paginator(queryset.order_by(order, "pk"), 30).get_page(request.GET.get("list_page"))
     return page(request, "notes", notes=pagination.object_list, pagination=pagination)

@@ -18,6 +18,9 @@ SECRET_KEY = os.getenv("READLINK_SECRET") or secret_file.read_text()
 DEBUG = os.getenv("READLINK_DEBUG", "0") == "1"
 ALLOWED_HOSTS = os.getenv("READLINK_HOSTS", "localhost,127.0.0.1,[::1]").split(",")
 ROOT_URLCONF = "config.urls"
+ASGI_APPLICATION = "config.asgi.application"
+NOTES_CHAT_REDIS_URL = os.getenv("NOTES_CHAT_REDIS_URL", "redis://127.0.0.1:6379/0")
+NOTES_CHAT_TTL = 24 * 60 * 60
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "django.contrib.messages", "django.contrib.staticfiles", "books",

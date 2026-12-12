@@ -1,0 +1,26 @@
+{% load i18n readlink %}
+<button type="button" class="notes-chat-launch" data-chat-launch aria-haspopup="dialog"
+        aria-controls="notes-chat" aria-expanded="false" aria-label="{% translate 'Բացել նշումների չատը' %}">
+  {% icon 'chatbot' %}
+</button>
+<dialog id="notes-chat" class="notes-chat" aria-labelledby="notes-chat-title"
+        data-connecting="{% translate 'Միանում է…' %}" data-disconnected="{% translate 'Կապն ընդհատվել է։' %}"
+        data-typing="{% translate 'Օգնականը պատասխանում է…' %}">
+  <header class="notes-chat-top">
+    {% icon 'chatbot' %}
+    <h2 id="notes-chat-title">{% translate 'Նշումների օգնական' %}</h2>
+    <form method="dialog"><button class="notes-chat-close" aria-label="{% translate 'Փակել' %}">×</button></form>
+  </header>
+  <div class="notes-chat-content">
+    <div class="notes-chat-log" role="log" aria-live="polite" aria-label="{% translate 'Զրույց' %}" data-chat-log></div>
+    <div class="notes-chat-status" role="status" data-chat-status></div>
+    <button type="button" class="quiet" data-chat-retry hidden>{% translate 'Կրկին միանալ' %}</button>
+  </div>
+  <div class="notes-chat-suggestions" data-chat-suggestions></div>
+  <form class="notes-chat-compose" data-chat-compose>
+    <label class="sr-only" for="notes-chat-message">{% translate 'Հարց նշումների մասին' %}</label>
+    <input id="notes-chat-message" name="question" type="text" maxlength="500" required
+           autocomplete="off" placeholder="{% translate 'Հարցրու նշումներիդ մասին…' %}">
+    <button type="submit" class="primary" disabled>{% translate 'Ուղարկել հաղորդագրությունը' %}</button>
+  </form>
+</dialog>
