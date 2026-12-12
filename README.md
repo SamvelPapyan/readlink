@@ -33,7 +33,30 @@ docker compose down
 
 ## PostgreSQL-ին միացում pgAdmin-ով
 
-Եթե ReadLink-ն արդեն աշխատում է, թարմացված `compose.yaml`-ը կիրառիր նախագծի նույն պանակում, որպեսզի Compose-ը շարունակի օգտագործել տվյալների առկա հատորը։ Այնուհետև գործարկիր միայն տվյալների բազայի ծառայությունը։
+pgAdmin-ը գործարկվում է ReadLink-ի հետ։ Եթե ReadLink-ն արդեն աշխատում է, կիրառիր թարմացված `compose.yaml`-ը նախագծի նույն պանակում և գործարկիր միայն pgAdmin-ն ու դրա կախված PostgreSQL ծառայությունը։
+
+```powershell
+docker compose up -d pgadmin
+```
+
+Բացիր [http://localhost:5050](http://localhost:5050) և մուտք գործիր `admin@admin.com` էլ․ հասցեով ու `admin` գաղտնաբառով։ Codespaces-ում **Ports** բաժնում փոխանցիր `5050` պորտը, պահիր **Private** և բացիր դրա **Forwarded Address**-ը։
+
+pgAdmin-ում ընտրիր **Servers → Register → Server…** և լրացրու դաշտերը։
+
+| Բաժին | Դաշտ | Լռելյայն արժեք |
+| --- | --- | --- |
+| General | Name | ReadLink |
+| Connection | Host name/address | `db` |
+| Connection | Port | `5432` |
+| Connection | Maintenance database | `readlink` |
+| Connection | Username | `readlink` |
+| Connection | Password | `readlink_local` |
+
+Սեղմիր **Save**։ Եթե PostgreSQL-ի կարգավորումները փոխել ես, օգտագործիր փաստացի տվյալները։ `POSTGRES_LOCAL_PORT`-ը վերաբերում է համակարգչից միանալուն։ pgAdmin կոնտեյները շարունակում է միանալ `db:5432` հասցեով։
+
+Առաջին գործարկումից առաջ կարող ես փոխել pgAdmin-ի մուտքի տվյալները `.env` ֆայլի `PGADMIN_DEFAULT_EMAIL` և `PGADMIN_DEFAULT_PASSWORD` դաշտերում։ pgAdmin-ի հաշիվն ու գրանցված սերվերները պահվում են `readlink_pgadmin` հատորում։
+
+### Միացում համակարգչում տեղադրված pgAdmin-ով
 
 ```powershell
 docker compose up -d db
