@@ -29,6 +29,7 @@ urlpatterns = [
     path("avatar/", views.avatar, name="avatar"),
     path("books/<int:pk>/cover/", views.cover_file, name="cover_file"),
     path("books/new/", views.add_book, name="add_book"),
+    path("books/<int:pk>/delete/", views.delete_book, name="delete_book"),
     path("books/<int:pk>/progress/", views.print_progress, name="print_progress"),
     path("reader/<int:pk>/", views.reader, name="reader"),
     path("reader/<int:pk>/action/", views.reader_action, name="reader_action"),

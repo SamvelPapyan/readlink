@@ -298,6 +298,22 @@ def add_book(request):
 
 @require_POST
 @login_required
+def delete_book(request, pk):
+    owned_book(request, pk).delete()
+    messages.success(request, _("Գիրքը հեռացվեց գրադարանից։"))
+    origin = request.POST.get("origin")
+    if origin == "discover":
+        filters = ("q", "genre", "format", "per_page", "list_page")
+        destination = "discover"
+    else:
+        filters = ("all", "q", "status", "genre", "sort", "list_page")
+        destination = "home"
+    query = {key: request.GET[key] for key in filters if key in request.GET}
+    return redirect(reverse(destination, query=query))
+
+
+@require_POST
+@login_required
 def print_progress(request, pk):
     book = owned_book(request, pk)
     try:

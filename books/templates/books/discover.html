@@ -45,12 +45,15 @@
 <dialog class="modal" id="external-{{ forloop.counter }}">
   <div class="row"><h2>{{ book.title }}</h2><button type="button" class="close" data-close aria-label="{% translate "Փակել" %}">×</button></div>
   <div class="book-details">{% include 'books/external_cover.html' with item=book %}<div>
-    <p>{{ book.author }}</p><p><a href="{{ book.url }}" target="_blank" rel="noopener noreferrer">{{ book.source }}</a></p>
+    <p>{{ book.author }}</p><p>{% if book.owned_pk and book.format == 'pdf' %}{{ book.source }}{% else %}<a href="{{ book.url }}" target="_blank" rel="noopener noreferrer">{{ book.source }}</a>{% endif %}</p>
   </div></div>
   {% if book.owned_pk %}
     {% if book.format == 'pdf' %}
-      <a class="primary" href="{% url 'reader' book.owned_pk %}">{% translate "Բացել ընթերցիչը" %}</a>
-      <a class="secondary" data-pdf-download href="{% url 'pdf_file' book.owned_pk %}">{% translate "Ներբեռնել PDF-ը" %}</a>
+      <div class="row book-actions">
+        <a class="primary" href="{% url 'reader' book.owned_pk %}">{% translate "Բացել գիրքը" %}</a>
+        <a class="secondary" data-pdf-download href="{% url 'pdf_file' book.owned_pk %}">{% translate "Ներբեռնել PDF" %}</a>
+        {% include 'books/delete_book_form.html' with book_id=book.owned_pk delete_origin='discover' %}
+      </div>
     {% else %}<a class="primary" href="{% url 'home' %}?all=1">{% translate "Բացել գրադարանը" %}</a>{% endif %}
   {% else %}
     <form action="{% url 'add_book' %}" method="post" class="form-stack" data-external-import>{% csrf_token %}

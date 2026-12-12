@@ -1216,3 +1216,22 @@ msgstr ""
 "We want notes to stay useful weeks or months later. Notes are tied to a book"
 " and page. You can search for a passage and, for a PDF book, open the "
 "corresponding page to read it in context."
+
+msgid "Գիրքը հեռացվեց գրադարանից։"
+msgstr "Book removed from your library."
+
+msgid "Բացել գիրքը"
+msgstr "Open book"
+
+msgid "Ներբեռնել PDF"
+msgstr "Download PDF"
+
+msgid "Հեռացնե՞լ գիրքը գրադարանից։"
+msgstr "Remove this book from your library?"
+
+msgid ""
+"Գրքի հետ կհեռացվեն դրա նշումները, էջանիշներն ու ընթերցանության առաջընթացը։"
+msgstr "This also removes its notes, bookmarks, and reading progress."
+
+msgid "Հեռացնել"
+msgstr "Remove"

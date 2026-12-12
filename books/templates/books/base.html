@@ -36,6 +36,6 @@
   <main class="main" tabindex="0">{% block main %}{% endblock %}</main>
 </div>
 {% include 'books/dialogs.html' %}
-{% if nav == 'home' or nav == 'notes' %}{% include 'books/delete_note_confirmation.html' %}{% endif %}
+{% if nav == 'home' or nav == 'notes' or nav == 'discover' %}{% include 'books/delete_note_confirmation.html' %}{% endif %}
 {% block dialogs %}{% endblock %}
 {% endblock %}

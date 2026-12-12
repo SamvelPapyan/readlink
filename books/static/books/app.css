@@ -547,3 +547,20 @@ dialog{color:var(--ink)}
     scroll-behavior: smooth;
   }
 }
+
+.book-actions { margin-top: 12px; flex-wrap: wrap; }
+.danger { color: #822c23; border-color: #caa79e; }
+.danger:hover { background-color: #f8ece8; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .messages { animation: messages-enter 240ms ease-out both; }
+  .messages.messages-leaving { animation: messages-exit 240ms ease-in both; }
+}
+@keyframes messages-enter {
+  from { transform: translate(-50%, -20px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+@keyframes messages-exit {
+  from { transform: translate(-50%, 0); opacity: 1; }
+  to { transform: translate(-50%, -20px); opacity: 0; }
+}

@@ -87,6 +87,29 @@ class LocalFlows(TestCase):
         self.assertEqual(self.client.get(reverse("pdf_file", args=[book.pk])).status_code, 404)
         self.assertEqual(self.client.get(reverse("api_books")).json()["books"], [])
 
+    def test_remove_book_is_private_and_clears_the_pdf_reference(self):
+        book = Book.objects.create(
+            owner=self.owner, title="Saved PDF", format=Book.Format.PDF, total_pages=5,
+            pdf=SimpleUploadedFile("saved.pdf", (ASSET_DIR / "sample.pdf").read_bytes()),
+        )
+        private_path = book.pdf.name
+        note = Note.objects.create(book=book, kind=Note.Kind.NOTE, body="Saved thought")
+        activity = ReadingDay.objects.create(book=book, day="2026-12-12", pages=1)
+        url = reverse("delete_book", args=[book.pk])
+        self.client.force_login(create_account("remove-other@example.test"))
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertContains(self.client.get(reverse("home")), "data-delete-book")
+
+        response = self.client.post(url + "?format=pdf&q=history", {"origin": "discover"})
+        self.assertRedirects(response, "/discover/?q=history&format=pdf", fetch_redirect_response=False)
+        self.assertFalse(Book.objects.filter(pk=book.pk).exists())
+        self.assertFalse(Note.objects.filter(pk=note.pk).exists())
+        self.assertFalse(ReadingDay.objects.filter(pk=activity.pk).exists())
+        self.assertTrue(book.pdf.storage.exists(private_path))
+        self.assertEqual(self.client.get(reverse("pdf_file", args=[book.pk])).status_code, 404)
+
     def test_home_note_dialog_and_private_note_fragment(self):
         book = Book.objects.create(owner=self.owner, title="Book", format="print", total_pages=20)
         note = Note.objects.create(book=book, kind=Note.Kind.NOTE, body="A saved thought")
