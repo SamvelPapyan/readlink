@@ -29,9 +29,9 @@
     <a class="{% if nav == 'home' %}active{% endif %}" href="{% url 'home' %}" aria-label="{% translate "Գրադարան" %}" title="{% translate "Գրադարան" %}">{% icon 'book' %}<span>{% translate "Գրադարան" %}</span></a>
     <a class="{% if nav == 'notes' %}active{% endif %}" href="{% url 'notes' %}" aria-label="{% translate "Նշումներ" %}" title="{% translate "Նշումներ" %}">{% icon 'note' %}<span>{% translate "Նշումներ" %}</span></a>
     <a class="{% if nav == 'journey' %}active{% endif %}" href="{% url 'journey' %}" aria-label="{% translate "Առաջընթաց" %}" title="{% translate "Առաջընթաց" %}">{% icon 'chart' %}<span>{% translate "Առաջընթաց" %}</span></a>
-    <a class="{% if nav == 'discover' %}active{% endif %}" href="{% url 'discover' %}" aria-label="{% translate "Բացահայտել" %}" title="{% translate "Բացահայտել" %}">{% icon 'compass' %}<span>{% translate "Բացահայտել" %}</span></a>
-    <a href="{% url 'about' %}" aria-label="{% translate 'Մեր մասին' %}" title="{% translate 'Մեր մասին' %}">{% icon 'info' %}<span>{% translate 'Մեր մասին' %}</span></a>
-    <a href="{% url 'contact' %}" aria-label="{% translate 'Կապ' %}" title="{% translate 'Կապ' %}">{% icon 'mail' %}<span>{% translate 'Կապ' %}</span></a>
+    <a class="{% if nav == 'discover' %}active{% endif %}" href="{% url 'discover' %}" data-wait aria-label="{% translate "Բացահայտել" %}" title="{% translate "Բացահայտել" %}">{% icon 'compass' %}<span>{% translate "Բացահայտել" %}</span></a>
+    <a{% if nav == 'about' %} class="active" aria-current="page"{% endif %} href="{% url 'about' %}" aria-label="{% translate 'Մեր մասին' %}" title="{% translate 'Մեր մասին' %}">{% icon 'info' %}<span>{% translate 'Մեր մասին' %}</span></a>
+    <a{% if nav == 'contact' %} class="active" aria-current="page"{% endif %} href="{% url 'contact' %}" aria-label="{% translate 'Կապ' %}" title="{% translate 'Կապ' %}">{% icon 'mail' %}<span>{% translate 'Կապ' %}</span></a>
   </nav>
   <main class="main" tabindex="0">{% block main %}{% endblock %}</main>
 </div>

@@ -50,7 +50,7 @@
   {% if book.owned_pk %}
     {% if book.format == 'pdf' %}
       <a class="primary" href="{% url 'reader' book.owned_pk %}">{% translate "Բացել ընթերցիչը" %}</a>
-      <a class="secondary" href="{% url 'pdf_file' book.owned_pk %}">{% translate "Ներբեռնել PDF-ը" %}</a>
+      <a class="secondary" data-pdf-download href="{% url 'pdf_file' book.owned_pk %}">{% translate "Ներբեռնել PDF-ը" %}</a>
     {% else %}<a class="primary" href="{% url 'home' %}?all=1">{% translate "Բացել գրադարանը" %}</a>{% endif %}
   {% else %}
     <form action="{% url 'add_book' %}" method="post" class="form-stack" data-external-import>{% csrf_token %}
@@ -60,7 +60,7 @@
       {% if book.format == 'print' %}<label>{% translate "Էջերի քանակը" %}<input type="number" name="total" value="{{ book.total|default_if_none:'' }}" min="1" max="100000" required></label>{% endif %}
       {% if book.format == 'pdf' %}
         <button class="primary">{% translate "Ներբեռնել PDF-ը և բացել" %}</button>
-        <button class="secondary" name="pdf_action" value="download">{% translate "Ներբեռնել PDF-ը սարքում" %}</button>
+        <button class="secondary" name="pdf_action" value="download" data-pdf-download>{% translate "Ներբեռնել PDF-ը սարքում" %}</button>
       {% else %}
         <button class="primary">{% icon 'plus' %} {% translate "Ավելացնել գրադարանին" %}</button>
       {% endif %}

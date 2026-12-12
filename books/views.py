@@ -27,6 +27,7 @@ from .auth_views import begin_email
 from .catalog import CATALOG, EXAMPLE_QUOTE, GENRES, add_catalog
 from .library_api import MAX_SEARCH_RESULTS, download_pdf, search_books
 from .models import Account, Book, Note, ReadingDay
+from .pdf_text import reflow_pdf_text
 from .services import (clean_image, image_bytes, imported_pdf_pages, inspect_pdf, open_pdf, recognize,
                        recent_days, update_progress)
 
@@ -52,13 +53,13 @@ BOOK_SUBJECT_HINTS = {
 THEMES = {"day": _lazy("Լուսավոր"), "night": _lazy("Մուգ"), "sepia": _lazy("Սեպիա")}
 FONTS = {"serif": _lazy("Եզրագծերով"), "sans": _lazy("Առանց եզրագծերի")}
 TOUR = [
-    (_lazy("Անձնական գրադարան"), _lazy("Ավելացրու տպագիր կամ PDF գիրք և շարունակիր այն էջից, որտեղ կանգ ես առել։"), "atomic"),
-    (_lazy("Բացահայտել գրքեր"), _lazy("Ընտրիր հետաքրքրություններդ՝ համապատասխան առաջարկները առաջինը տեսնելու համար։"), "deep"),
-    (_lazy("Ընթերցիչ"), _lazy("Կարգավորիր ընթերցման տեսքը և անցիր անհրաժեշտ էջին։"), "thinking"),
-    (_lazy("Նշումներ և ընդգծումներ"), _lazy("Ընթերցելիս ընտրիր հատված և պահպանիր այն նշումներում։"), "time"),
-    (_lazy("Հիշողություն գրքից"), _lazy("Լուսանկարիր տպագիր էջը, խմբագրիր ճանաչված տեքստը և պահպանիր կարևոր միտքը։"), "scan"),
-    (_lazy("Ընթերցանության առաջընթաց"), _lazy("Սահմանիր նպատակներ և հետևիր ընթերցած էջերին։"), "deep"),
-    (_lazy("Պրոֆիլ և կարգավորումներ"), _lazy("Փոփոխիր պրոֆիլդ կամ կարգավորիր «Բացահայտել» բաժնի դասավորությունը։"), "friends"),
+    (_lazy("Անձնական գրադարան"), _lazy("Ավելացրու տպագիր կամ PDF գիրք և շարունակիր այն էջից, որտեղ կանգ ես առել։"), "books/tour/library.webp"),
+    (_lazy("Բացահայտել գրքեր"), _lazy("Ընտրիր հետաքրքրություններդ՝ համապատասխան առաջարկները առաջինը տեսնելու համար։"), "books/tour/discover.webp"),
+    (_lazy("Ընթերցիչ"), _lazy("Կարգավորիր ընթերցման տեսքը և անցիր անհրաժեշտ էջին։"), "books/tour/reader.webp"),
+    (_lazy("Նշումներ և ընդգծումներ"), _lazy("Ընթերցելիս ընտրիր հատված և պահպանիր այն նշումներում։"), "books/tour/notes.webp"),
+    (_lazy("Հիշողություն գրքից"), _lazy("Լուսանկարիր տպագիր էջը, խմբագրիր ճանաչված տեքստը և պահպանիր կարևոր միտքը։"), "books/tour/scan.webp"),
+    (_lazy("Ընթերցանության առաջընթաց"), _lazy("Սահմանիր նպատակներ և հետևիր ընթերցած էջերին։"), "books/tour/progress.webp"),
+    (_lazy("Պրոֆիլ և կարգավորումներ"), _lazy("Փոփոխիր պրոֆիլդ կամ կարգավորիր «Բացահայտել» բաժնի դասավորությունը։"), "books/tour/profile.webp"),
 ]
 
 
@@ -256,7 +257,9 @@ def add_book(request):
                                 "per_page": discover_page_size(request.POST.get("per_page"))})
             return redirect(f'{reverse("discover")}?{params}')
         if book.format == Book.Format.PDF and request.POST.get("pdf_action") == "download":
-            return redirect("pdf_file", pk=book.pk)
+            transfer = request.POST.get("transfer", "")
+            query = {"transfer": transfer} if re.fullmatch(r"[a-f0-9]{32}", transfer) else None
+            return redirect(reverse("pdf_file", args=[book.pk], query=query))
         messages.success(request, _("Գիրքն ավելացված է։"))
         if book.format == Book.Format.PDF:
             return redirect("reader", pk=book.pk)
@@ -345,10 +348,10 @@ def save_note(request):
         offset = None
         if quote and book.format == Book.Format.PDF and raw_start.isascii() and raw_start.isdecimal() and len(raw_start) <= 8:
             with open_pdf(book) as pdf:
-                _page_label, text = reader_text(book, pdf[page_num - 1])
+                _page_label, content = reader_text(book, pdf[page_num - 1])
             start = int(raw_start)
-            if text[start:start + len(quote)] == quote:
-                offset = start
+            if content.text[start:start + len(quote)] == quote:
+                offset = content.offsets[start]
         note = Note.objects.create(book=book, page=page_num, kind=kind, quote=quote, quote_start=offset, body=body,
                                    tags=request.POST.get("tags", "").strip()[:220])
         if origin == "reader":
@@ -364,7 +367,8 @@ def save_note(request):
 def delete_note(request, pk):
     get_object_or_404(Note, pk=pk, book__owner=request.user).delete()
     messages.success(request, _("Նշումը ջնջված է։"))
-    return redirect("notes")
+    filters = {key: request.GET[key] for key in ("q", "book", "kind", "sort", "list_page") if key in request.GET}
+    return redirect(reverse("notes", query=filters))
 
 
 @require_POST
@@ -489,25 +493,33 @@ def cover_file(request, pk):
 
 def reader_text(book, pdf_page):
     text = pdf_page.get_text(sort=True).strip()
+    heading = ""
     if book.catalog_key and not book.pdf and "\n" in text:
-        return text.split("\n", 1)
-    return "", text
+        heading, text = text.split("\n", 1)
+    return heading, reflow_pdf_text(text)
 
 
-def marked_segments(text, notes, focused_id=None):
+def marked_segments(page_text, notes, focused_id=None):
+    text = page_text.text
     spans = []
     for note in notes:
         quote = note.quote.strip()
         if not quote:
             continue
         start = note.quote_start
-        if start is not None and text[start:start + len(quote)] == quote:
-            matches = [(start, start + len(quote))]
+        rendered = page_text.rendered_offset(start) if start is not None else None
+        if start is not None and page_text.source[start:start + len(quote)] == quote:
+            # Existing notes may include the original PDF line breaks and hyphens.
+            matches = [(rendered, page_text.rendered_offset(start + len(quote)))]
+        elif rendered is not None and text[rendered:rendered + len(quote)] == quote:
+            matches = [(rendered, rendered + len(quote))]
         else:
-            # Legacy notes may have no position or may span PDF line wraps.
-            pattern = r"\s+".join(re.escape(word) for word in quote.split())
-            matches = [match.span() for match in re.finditer(pattern, text)]
+            normalized_quote = reflow_pdf_text(quote).text
+            pattern = r"\s+".join(re.escape(word) for word in normalized_quote.split())
+            matches = [match.span() for match in re.finditer(pattern, text)] if pattern else []
         for index, (left, right) in enumerate(matches):
+            if left == right:
+                continue
             focus = note.pk == focused_id and index == 0
             spans.append((left, right, focus))
 
@@ -549,9 +561,9 @@ def reader(request, pk):
     with open_pdf(book) as pdf:
         outline = [(label, index) for _, label, index in pdf.get_toc() if 1 <= index <= book.total_pages]
         for page_num in page_numbers:
-            heading, text = reader_text(book, pdf[page_num - 1])
-            documents.append({"page": page_num, "heading": heading, "text": text,
-                              "segments": marked_segments(text, highlights[page_num], focused_id)})
+            heading, content = reader_text(book, pdf[page_num - 1])
+            documents.append({"page": page_num, "heading": heading, "text": content.text,
+                              "segments": marked_segments(content, highlights[page_num], focused_id)})
     bookmarks = list(Note.objects.filter(book=book, kind=Note.Kind.BOOKMARK).order_by("page").values_list("page", flat=True))
     return page(request, "reader", book=book, current=current, documents=documents, outline=outline,
                 bookmarks=bookmarks, all_pages=range(1, book.total_pages + 1), themes=THEMES, fonts=FONTS,
@@ -579,8 +591,12 @@ def pdf_file(request, pk):
     book = owned_book(request, pk)
     if book.format != Book.Format.PDF:
         raise Http404
-    return FileResponse(book.pdf.open("rb") if book.pdf else (ASSET_DIR / "sample.pdf").open("rb"),
+    response = FileResponse(book.pdf.open("rb") if book.pdf else (ASSET_DIR / "sample.pdf").open("rb"),
                         content_type="application/pdf", as_attachment=True, filename=f"{book.title}.pdf")
+    transfer = request.GET.get("transfer", "")
+    if re.fullmatch(r"[a-f0-9]{32}", transfer):
+        response.set_cookie(f"readlink_pdf_{transfer}", "1", max_age=90, samesite="Lax")
+    return response
 
 
 @require_POST

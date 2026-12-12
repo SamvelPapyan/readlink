@@ -28,9 +28,87 @@ document.addEventListener("click", (event) => {
     }
 });
 
-document.addEventListener("submit", (event) => {
-    if (event.target.dataset.confirm && !window.confirm(event.target.dataset.confirm)) event.preventDefault();
+const deleteConfirmation = document.querySelector("[data-delete-confirmation]");
+let pendingDelete;
+
+if (deleteConfirmation) {
+    document.addEventListener("submit", (event) => {
+        if (!event.target.matches("[data-delete-note]")) return;
+        event.preventDefault();
+        pendingDelete = event.target;
+        deleteConfirmation.returnValue = "";
+        deleteConfirmation.showModal();
+    });
+    deleteConfirmation.addEventListener("close", () => {
+        if (deleteConfirmation.returnValue === "delete" && pendingDelete?.isConnected) pendingDelete.submit();
+        pendingDelete = null;
+    });
+}
+
+const busyDialog = document.querySelector("[data-busy-dialog]");
+let transferWatcher;
+let transferDeadline;
+
+function finishWaiting() {
+    clearInterval(transferWatcher);
+    clearTimeout(transferDeadline);
+    if (busyDialog.open) busyDialog.close();
+}
+
+function startWaiting(transfer) {
+    if (!busyDialog.open) busyDialog.showModal();
+    if (!transfer) return;
+    const cookie = `readlink_pdf_${transfer}`;
+    transferWatcher = setInterval(() => {
+        if (document.cookie.split("; ").includes(`${cookie}=1`)) {
+            document.cookie = `${cookie}=; Max-Age=0; Path=/; SameSite=Lax`;
+            finishWaiting();
+        }
+    }, 200);
+    transferDeadline = setTimeout(finishWaiting, 600000);
+}
+
+function transferToken() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)),
+        (value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+document.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-wait], a[data-pdf-download]");
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.hasAttribute("data-pdf-download")) {
+        event.preventDefault();
+        const transfer = transferToken();
+        const url = new URL(link.href);
+        url.searchParams.set("transfer", transfer);
+        startWaiting(transfer);
+        window.location.assign(url);
+    } else {
+        startWaiting();
+    }
 });
+
+document.addEventListener("submit", (event) => {
+    if (event.defaultPrevented) return;
+    if (event.submitter?.hasAttribute("data-pdf-download")) {
+        const transfer = transferToken();
+        let field = event.target.querySelector('input[name="transfer"]');
+        if (!field) {
+            field = document.createElement("input");
+            field.type = "hidden";
+            field.name = "transfer";
+            event.target.append(field);
+        }
+        field.value = transfer;
+        startWaiting(transfer);
+    } else if (event.target.matches("[data-wait], [data-external-import], [data-discover-page-size-form]")) {
+        startWaiting();
+    }
+});
+
+busyDialog.addEventListener("cancel", (event) => event.preventDefault());
+window.addEventListener("pageshow", finishWaiting);
 
 const autoDialog = document.querySelector("dialog[data-auto-open]");
 if (autoDialog) openDialog(autoDialog.id);

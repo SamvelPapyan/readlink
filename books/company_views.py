@@ -10,6 +10,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as lazy
 from django.views.decorators.http import require_safe, require_http_methods
 
+from .views import library_context
+
 
 TEAM = (
     (lazy("Արամ Սարգսյան"), lazy("Արտադրանքի ղեկավար"), "books/team/aram.webp"),
@@ -37,9 +39,20 @@ class ContactForm(forms.Form):
     )
 
 
+def company_context(request, section):
+    authenticated = request.user.is_authenticated
+    context = library_context(request) if authenticated else {}
+    return {
+        **context,
+        "nav": section,
+        "company_nav": section,
+        "company_layout": "books/base.html" if authenticated else "books/company_base.html",
+    }
+
+
 @require_safe
 def about(request):
-    return render(request, "books/about.html", {"company_nav": "about", "team": TEAM})
+    return render(request, "books/about.html", {**company_context(request, "about"), "team": TEAM})
 
 
 @require_http_methods(["GET", "HEAD", "POST"])
@@ -72,7 +85,7 @@ def contact(request):
             form.add_error(None, _("Չհաջողվեց ուղարկել հաղորդագրությունը։ Փորձիր կրկին։"))
 
     return render(request, "books/contact.html", {
-        "company_nav": "contact",
+        **company_context(request, "contact"),
         "form": form,
         "contact_email": settings.CONTACT_EMAIL,
         "contact_phone": settings.CONTACT_PHONE,

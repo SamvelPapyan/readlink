@@ -1029,3 +1029,21 @@ msgstr "Address"
 
 msgid "Սոցցանցեր"
 msgstr "Social media"
+
+msgid "Կարդալ բարձրաձայն"
+msgstr "Read aloud"
+
+msgid "Դադարեցնել ձայնային ընթերցումը"
+msgstr "Stop reading aloud"
+
+msgid "Ձայնային ընթերցումը չհաջողվեց։"
+msgstr "Read-aloud playback failed."
+
+msgid "Ձայնային ընթերցումը հասանելի չէ։"
+msgstr "Read-aloud audio is unavailable."
+
+msgid "Այս էջում ընթերցվող տեքստ չկա։"
+msgstr "There is no readable text on this page."
+
+msgid "Չեղարկել"
+msgstr "Cancel"

@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     READLINK_DATA=/var/lib/readlink
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus \
+    && apt-get install -y --no-install-recommends espeak-ng tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus \
        tesseract-ocr-fra tesseract-ocr-deu tesseract-ocr-spa tesseract-ocr-ita tesseract-ocr-por \
        tesseract-ocr-ara tesseract-ocr-kat \
     && rm -rf /var/lib/apt/lists/* \
