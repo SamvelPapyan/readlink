@@ -1,4 +1,5 @@
 from smtplib import SMTPException
+from urllib.parse import urlencode
 
 from django import forms
 from django.conf import settings
@@ -50,6 +51,33 @@ def company_context(request, section):
     }
 
 
+def contact_map():
+    try:
+        lat = float(settings.CONTACT_MAP_LATITUDE)
+        lon = float(settings.CONTACT_MAP_LONGITUDE)
+    except (TypeError, ValueError):
+        return None
+    if not (-85.0511 <= lat <= 85.0511 and -180 <= lon <= 180):
+        return None
+
+    bounds = (
+        max(-180, lon - 0.008),
+        max(-85.0511, lat - 0.004),
+        min(180, lon + 0.008),
+        min(85.0511, lat + 0.004),
+    )
+    params = {
+        "bbox": ",".join(f"{coordinate:.6f}" for coordinate in bounds),
+        "layer": "mapnik",
+        "marker": f"{lat:.6f},{lon:.6f}",
+    }
+    site = "https://www.openstreetmap.org"
+    return {
+        "embed": f"{site}/export/embed.html?{urlencode(params)}",
+        "link": f"{site}/?{urlencode({'mlat': lat, 'mlon': lon})}#map=16/{lat:.6f}/{lon:.6f}",
+    }
+
+
 @require_safe
 def about(request):
     return render(request, "books/about.html", {**company_context(request, "about"), "team": TEAM})
@@ -91,5 +119,6 @@ def contact(request):
         "contact_phone": settings.CONTACT_PHONE,
         "contact_phone_link": "".join(char for char in settings.CONTACT_PHONE if char.isdigit() or char == "+"),
         "contact_address": settings.CONTACT_ADDRESS,
+        "contact_map": contact_map(),
         "social_links": settings.CONTACT_SOCIAL_LINKS,
     })

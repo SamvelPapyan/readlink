@@ -98,6 +98,8 @@ LIBRARY_CONTACT_EMAIL = os.getenv("LIBRARY_CONTACT_EMAIL", "")
 CONTACT_EMAIL = os.getenv("READLINK_CONTACT_EMAIL", "").strip()
 CONTACT_PHONE = os.getenv("READLINK_CONTACT_PHONE", "").strip()
 CONTACT_ADDRESS = os.getenv("READLINK_CONTACT_ADDRESS", "").strip()
+CONTACT_MAP_LATITUDE = os.getenv("READLINK_CONTACT_MAP_LATITUDE", "")
+CONTACT_MAP_LONGITUDE = os.getenv("READLINK_CONTACT_MAP_LONGITUDE", "")
 CONTACT_SOCIAL_LINKS = [
     (name, icon, url if urlsplit(url).scheme == "https" else "")
     for name, icon, url in (
