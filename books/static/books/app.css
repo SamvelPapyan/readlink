@@ -484,3 +484,29 @@ dialog{color:var(--ink)}
   .company-header-inner { gap: 5px 10px; }
   .company-header .company-nav { order: 1; flex-basis: 100%; }
 }
+
+.note-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.delete-confirmation form { margin-top: 18px; }
+.busy-dialog {
+  max-width: calc(100% - 32px);
+  padding: 18px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--green);
+  background: var(--ivory);
+  font-weight: 700;
+}
+.busy-dialog::backdrop { background: #0d231b51; }
+.busy-dialog p { display: flex; gap: 10px; align-items: center; }
+.tour-art { overflow: hidden; }
+.tour-art img {
+  width: 100%;
+  max-height: min(34svh, 265px);
+  object-fit: contain;
+  padding: 0;
+}

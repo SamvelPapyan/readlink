@@ -2,7 +2,7 @@ from django.http import JsonResponse
 from django.urls import path
 from django.views.i18n import set_language
 
-from books import api, auth_views, company_views, views
+from books import api, auth_views, company_views, speech, views
 
 urlpatterns = [
     path("language/", set_language, name="set_language"),
@@ -31,6 +31,7 @@ urlpatterns = [
     path("books/<int:pk>/progress/", views.print_progress, name="print_progress"),
     path("reader/<int:pk>/", views.reader, name="reader"),
     path("reader/<int:pk>/action/", views.reader_action, name="reader_action"),
+    path("reader/<int:pk>/speech/", speech.reader_speech, name="reader_speech"),
     path("reader/<int:pk>/page/<int:page_number>/", views.pdf_image, name="pdf_image"),
     path("reader/<int:pk>/download/", views.pdf_file, name="pdf_file"),
     path("api/v1/books/", api.books, name="api_books"),

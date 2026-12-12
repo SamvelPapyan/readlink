@@ -1,7 +1,7 @@
 {% load i18n %}{% load static readlink %}
 <dialog id="add-book" class="modal">
   <div class="row"><h2>{% translate "Ավելացնել գիրք" %}</h2><button class="close" type="button" data-close aria-label="{% translate "Փակել" %}">×</button></div>
-  <form method="post" action="{% url 'add_book' %}" enctype="multipart/form-data" class="form-stack">{% csrf_token %}
+  <form data-wait method="post" action="{% url 'add_book' %}" enctype="multipart/form-data" class="form-stack">{% csrf_token %}
     <label>{% translate "Վերնագիր" %}<input name="title" maxlength="220" required></label>
     <label>{% translate "Հեղինակ" %}<input name="author" maxlength="180"></label>
     <div class="form-row"><label>{% translate "Ձևաչափ" %}<select name="format" data-book-format><option value="print">{% translate "Տպագիր" %}</option><option value="pdf">PDF</option></select></label>

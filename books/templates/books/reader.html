@@ -1,7 +1,7 @@
 {% extends 'books/shell.html' %}{% load static readlink %}{% load i18n %}
 {% block title %}{{ book.title }} · ReadLink{% endblock %}
 {% block bodyclass %}reader theme-{{ user.theme }} font-{{ user.reader_font }}{% endblock %}
-{% block head %}<script src="{% static 'books/reader.js' %}?v=languages-1" defer></script>{% endblock %}
+{% block head %}<script src="{% static 'books/reader.js' %}?v=languages-1" defer></script><script src="{% static 'books/speech.js' %}" defer></script>{% endblock %}
 {% block body %}
 <header class="reader-top" data-reader-action="{% url 'reader_action' book.pk %}" data-current="{{ current }}" data-font-size="{{ user.font_size }}">
   <a href="{% url 'home' %}?all=1" class="quiet">{% translate "← Հետ" %}</a><h1>{{ book.title }}</h1>
@@ -11,6 +11,7 @@
     <select data-theme aria-label="{% translate "Ընթերցման գունային ռեժիմ" %}">{% for value,label in themes.items %}<option value="{{ value }}" {% if user.theme == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
     <select data-font aria-label="{% translate "Տառատեսակ" %}">{% for value,label in fonts.items %}<option value="{{ value }}" {% if user.reader_font == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
     <button type="button" class="secondary" data-bookmark aria-pressed="{% if current in bookmarks %}true{% else %}false{% endif %}" aria-label="{% translate "Էջանիշ" %}">{% icon 'note' %}</button>
+    <button type="button" class="secondary" data-read-aloud data-speech-url="{% url 'reader_speech' book.pk %}" aria-pressed="false" aria-label="{% translate 'Կարդալ բարձրաձայն' %}">{% icon 'speaker' %}</button>
     {% include 'books/language_switch.html' %}
   </div>
 </header>
@@ -34,7 +35,7 @@
       </article>
     {% endfor %}
     </div>
-    <div class="reader-bottom"><a class="secondary" href="{% url 'pdf_file' book.pk %}">{% icon 'file' %} PDF</a><button class="secondary" type="button" data-reader-note="highlight">{% translate "Ընդգծել" %}</button><button class="primary" type="button" data-reader-note="note">{% icon 'plus' %} {% translate "Ավելացնել նշում" %}</button></div>
+    <div class="reader-bottom"><a class="secondary" data-pdf-download href="{% url 'pdf_file' book.pk %}">{% icon 'file' %} PDF</a><button class="secondary" type="button" data-reader-note="highlight">{% translate "Ընդգծել" %}</button><button class="primary" type="button" data-reader-note="note">{% icon 'plus' %} {% translate "Ավելացնել նշում" %}</button></div>
     <p class="reader-feedback" aria-live="polite"></p>
   </main>
   {% if current > 1 %}<a class="reader-arrow before" href="?p={{ previous }}" aria-label="{% translate "Նախորդ էջ" %}">‹</a>{% endif %}

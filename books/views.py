@@ -52,13 +52,13 @@ BOOK_SUBJECT_HINTS = {
 THEMES = {"day": _lazy("Լուսավոր"), "night": _lazy("Մուգ"), "sepia": _lazy("Սեպիա")}
 FONTS = {"serif": _lazy("Եզրագծերով"), "sans": _lazy("Առանց եզրագծերի")}
 TOUR = [
-    (_lazy("Անձնական գրադարան"), _lazy("Ավելացրու տպագիր կամ PDF գիրք և շարունակիր այն էջից, որտեղ կանգ ես առել։"), "atomic"),
-    (_lazy("Բացահայտել գրքեր"), _lazy("Ընտրիր հետաքրքրություններդ՝ համապատասխան առաջարկները առաջինը տեսնելու համար։"), "deep"),
-    (_lazy("Ընթերցիչ"), _lazy("Կարգավորիր ընթերցման տեսքը և անցիր անհրաժեշտ էջին։"), "thinking"),
-    (_lazy("Նշումներ և ընդգծումներ"), _lazy("Ընթերցելիս ընտրիր հատված և պահպանիր այն նշումներում։"), "time"),
-    (_lazy("Հիշողություն գրքից"), _lazy("Լուսանկարիր տպագիր էջը, խմբագրիր ճանաչված տեքստը և պահպանիր կարևոր միտքը։"), "scan"),
-    (_lazy("Ընթերցանության առաջընթաց"), _lazy("Սահմանիր նպատակներ և հետևիր ընթերցած էջերին։"), "deep"),
-    (_lazy("Պրոֆիլ և կարգավորումներ"), _lazy("Փոփոխիր պրոֆիլդ կամ կարգավորիր «Բացահայտել» բաժնի դասավորությունը։"), "friends"),
+    (_lazy("Անձնական գրադարան"), _lazy("Ավելացրու տպագիր կամ PDF գիրք և շարունակիր այն էջից, որտեղ կանգ ես առել։"), "books/tour/library.webp"),
+    (_lazy("Բացահայտել գրքեր"), _lazy("Ընտրիր հետաքրքրություններդ՝ համապատասխան առաջարկները առաջինը տեսնելու համար։"), "books/tour/discover.webp"),
+    (_lazy("Ընթերցիչ"), _lazy("Կարգավորիր ընթերցման տեսքը և անցիր անհրաժեշտ էջին։"), "books/tour/reader.webp"),
+    (_lazy("Նշումներ և ընդգծումներ"), _lazy("Ընթերցելիս ընտրիր հատված և պահպանիր այն նշումներում։"), "books/tour/notes.webp"),
+    (_lazy("Հիշողություն գրքից"), _lazy("Լուսանկարիր տպագիր էջը, խմբագրիր ճանաչված տեքստը և պահպանիր կարևոր միտքը։"), "books/tour/scan.webp"),
+    (_lazy("Ընթերցանության առաջընթաց"), _lazy("Սահմանիր նպատակներ և հետևիր ընթերցած էջերին։"), "books/tour/progress.webp"),
+    (_lazy("Պրոֆիլ և կարգավորումներ"), _lazy("Փոփոխիր պրոֆիլդ կամ կարգավորիր «Բացահայտել» բաժնի դասավորությունը։"), "books/tour/profile.webp"),
 ]
 
 
@@ -256,7 +256,9 @@ def add_book(request):
                                 "per_page": discover_page_size(request.POST.get("per_page"))})
             return redirect(f'{reverse("discover")}?{params}')
         if book.format == Book.Format.PDF and request.POST.get("pdf_action") == "download":
-            return redirect("pdf_file", pk=book.pk)
+            transfer = request.POST.get("transfer", "")
+            query = {"transfer": transfer} if re.fullmatch(r"[a-f0-9]{32}", transfer) else None
+            return redirect(reverse("pdf_file", args=[book.pk], query=query))
         messages.success(request, _("Գիրքն ավելացված է։"))
         if book.format == Book.Format.PDF:
             return redirect("reader", pk=book.pk)
@@ -364,7 +366,8 @@ def save_note(request):
 def delete_note(request, pk):
     get_object_or_404(Note, pk=pk, book__owner=request.user).delete()
     messages.success(request, _("Նշումը ջնջված է։"))
-    return redirect("notes")
+    filters = {key: request.GET[key] for key in ("q", "book", "kind", "sort", "list_page") if key in request.GET}
+    return redirect(reverse("notes", query=filters))
 
 
 @require_POST
@@ -579,8 +582,12 @@ def pdf_file(request, pk):
     book = owned_book(request, pk)
     if book.format != Book.Format.PDF:
         raise Http404
-    return FileResponse(book.pdf.open("rb") if book.pdf else (ASSET_DIR / "sample.pdf").open("rb"),
+    response = FileResponse(book.pdf.open("rb") if book.pdf else (ASSET_DIR / "sample.pdf").open("rb"),
                         content_type="application/pdf", as_attachment=True, filename=f"{book.title}.pdf")
+    transfer = request.GET.get("transfer", "")
+    if re.fullmatch(r"[a-f0-9]{32}", transfer):
+        response.set_cookie(f"readlink_pdf_{transfer}", "1", max_age=90, samesite="Lax")
+    return response
 
 
 @require_POST

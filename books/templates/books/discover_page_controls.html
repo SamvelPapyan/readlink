@@ -17,7 +17,7 @@
       <a class="discover-page-link" href="{% querystring discover_query list_page=pagination.next_page_number %}" aria-label="{% translate "Հաջորդ էջ" %}" rel="next">›</a>
     {% endif %}
   </nav>
-  <form class="discover-page-size" method="get">
+  <form class="discover-page-size" data-discover-page-size-form method="get">
     <input type="hidden" name="q" value="{{ discover_query.q }}">
     <input type="hidden" name="genre" value="{{ discover_query.genre }}">
     <input type="hidden" name="format" value="{{ selected_format }}">

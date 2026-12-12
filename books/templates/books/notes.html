@@ -11,7 +11,7 @@
   <p role="status" class="muted" data-filter-error hidden>{% translate "Ցանկը չթարմացվեց։ Կրկին փորձիր։" %}</p>
   <div data-filter-results>
   <div class="note-list">{% for note in notes %}
-    <article class="note-row"><button type="button" class="note-preview" data-open="note-{{ note.pk }}"><span>{{ note.quote|default:note.body|default:note.get_kind_display|truncatechars:220 }}</span><small>{{ note.book.title }} {% translate "· Էջ" %} {{ note.page }} · {{ note.get_kind_display }}{% if note.tags %} · {{ note.tags }}{% endif %}</small></button></article>
+    <article class="note-row"><button type="button" class="note-preview" data-open="note-{{ note.pk }}"><span>{{ note.quote|default:note.body|default:note.get_kind_display|truncatechars:220 }}</span><small>{{ note.book.title }} {% translate "· Էջ" %} {{ note.page }} · {{ note.get_kind_display }}{% if note.tags %} · {{ note.tags }}{% endif %}</small></button>{% include "books/delete_note_form.html" %}</article>
   {% empty %}<p class="empty">{% translate "Պահպանված գրառում չի գտնվել։" %}</p>{% endfor %}</div>
   {% include "books/pagination.html" %}
   </div>
@@ -19,6 +19,13 @@
 </section>
 {% endblock %}
 {% block dialogs %}
+<dialog class="modal delete-confirmation" data-delete-confirmation aria-labelledby="delete-title">
+  <h2 id="delete-title">{% translate 'Ջնջե՞լ գրառումը։' %}</h2>
+  <form method="dialog" class="row end">
+    <button class="secondary" value="cancel" autofocus>{% translate 'Չեղարկել' %}</button>
+    <button class="primary" value="delete">{% translate 'Ջնջել' %}</button>
+  </form>
+</dialog>
 <div class="filter-dialogs" data-filter-dialogs>
 {% for note in notes %}
 <dialog class="modal" id="note-{{ note.pk }}" {% if request.GET.open == note.pk|stringformat:"s" %}data-auto-open{% endif %}>
@@ -28,7 +35,7 @@
   {% if note.body %}<p>{{ note.body|linebreaksbr }}</p>{% endif %}
   {% if note.tags %}<p class="tag">{{ note.tags }}</p>{% endif %}
   <div class="row end">{% if note.book.format == 'pdf' %}<a class="primary" href="{% url 'reader' note.book_id %}?p={{ note.page }}&amp;note={{ note.pk }}">{% translate "Բացել էջը" %}</a>{% endif %}
-    <form method="post" action="{% url 'delete_note' note.pk %}" data-confirm="{% translate "Ջնջե՞լ գրառումը։" %}">{% csrf_token %}<button class="secondary">{% translate "Ջնջել" %}</button></form>
+    {% include "books/delete_note_form.html" %}
   </div>
 </dialog>
 {% endfor %}

@@ -65,7 +65,7 @@
   <form method="post" action="{% url 'preferences' %}">{% csrf_token %}<input type="hidden" name="section" value="onboarding">
     {% for title,body,art in tour %}
     <section data-tour-step {% if not forloop.first %}hidden{% endif %}>
-      <h3>{{ title }}</h3><div class="tour-art"><img src="{% asset art %}" alt=""></div><p>{{ body }}</p>
+      <h3>{{ title }}</h3><div class="tour-art"><img src="{% static art %}" alt=""></div><p>{{ body }}</p>
       {% if forloop.counter == 2 %}<div class="checklist">{% for genre in genres %}<label><input type="checkbox" name="interests" value="{{ genre }}"> {% translate genre %}</label>{% endfor %}</div>{% endif %}
     </section>
     {% endfor %}

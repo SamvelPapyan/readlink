@@ -1,17 +1,20 @@
-{% load static readlink %}<!doctype html>
+{% load static readlink i18n %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}ReadLink{% endblock %}</title>
 <link rel="icon" href="{% static 'books/icon.webp' %}">
-<link rel="stylesheet" href="{% static 'books/app.css' %}?v=company-1">
+<link rel="stylesheet" href="{% static 'books/app.css' %}?v=usability-1">
 {% javascript_strings as js_messages %}{{ js_messages|json_script:"readlink-ui-strings" }}
-<script src="{% static 'books/app.js' %}?v=bookstore-3" defer></script>
+<script src="{% static 'books/app.js' %}?v=usability-1" defer></script>
 {% block head %}{% endblock %}
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 {% if messages %}<div class="messages" aria-live="polite" data-toast-stack>{% for notice in messages %}<p class="{{ notice.tags }}">{{ notice }}</p>{% endfor %}</div>{% endif %}
 {% block body %}{% endblock %}
+<dialog class="busy-dialog" data-busy-dialog aria-labelledby="busy-label">
+  <p id="busy-label" role="status"><span class="discover-spinner" aria-hidden="true"></span> {% translate 'Ներբեռնում․․․' %}</p>
+</dialog>
 </body>
 </html>
