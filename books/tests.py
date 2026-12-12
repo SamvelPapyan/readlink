@@ -5,14 +5,15 @@ from unittest.mock import patch
 
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
 from .auth_views import create_account
 from .library_api import BookResults
 from .models import Book, Note, ReadingDay
-from .services import ASSET_DIR
+from .pdf_text import reflow_pdf_text
+from .services import ASSET_DIR, read_ocr
 
 
 @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
@@ -137,6 +138,39 @@ class LocalFlows(TestCase):
         self.assertContains(self.client.get(url), "Same quote. <mark>Same quote.</mark>")
         self.assertContains(self.client.get(reverse("notes")), f'{url}?p=1&amp;note={note.pk}')
 
+    def test_pdf_wraps_reflow_for_reader_and_speech_and_keep_highlights(self):
+        import pymupdf
+
+        self.client.force_login(self.owner)
+        with pymupdf.open() as pdf:
+            page = pdf.new_page()
+            for y, line in (
+                (40, "First inter-"),
+                (53, "national line continues."),
+                (96, "Second paragraph."),
+                (109, "Another ordinary line."),
+            ):
+                page.insert_text((40, y), line)
+            source = page.get_text(sort=True).strip()
+            upload = SimpleUploadedFile("wraps.pdf", pdf.tobytes(), content_type="application/pdf")
+        self.client.post(reverse("add_book"), {"title": "Wraps", "format": "pdf", "pdf": upload})
+        book = Book.objects.get(owner=self.owner)
+        old = Note.objects.create(
+            book=book, page=1, kind=Note.Kind.HIGHLIGHT, quote="inter-\nnational",
+            quote_start=source.index("inter-"),
+        )
+        reader = reverse("reader", args=[book.pk])
+        self.assertContains(self.client.get(reader, {"note": old.pk}), '<mark id="focused-note" class="note-focus">international</mark>')
+        expected = "First international line continues.\n\nSecond paragraph. Another ordinary line."
+        speech = self.client.post(reverse("reader_speech", args=[book.pk]), {"mode": "ocr", "page": 1})
+        self.assertEqual(speech.json()["text"], expected)
+        self.client.post(reverse("save_note"), {
+            "origin": "reader", "book": book.pk, "page": 1, "kind": "highlight",
+            "quote": "Another ordinary line.", "quote_start": expected.index("Another"),
+        })
+        self.assertEqual(Note.objects.exclude(pk=old.pk).get(book=book).quote_start, source.index("Another"))
+        self.assertContains(self.client.get(reader), "<mark>Another ordinary line.</mark>")
+
     def test_external_catalog_import_is_idempotent_and_signed(self):
         from django.core import signing
         from .views import LIBRARY_TOKEN
@@ -231,3 +265,36 @@ class LocalFlows(TestCase):
         ]}
         with patch("books.library_api.api_json", return_value=metadata):
             self.assertEqual(public_pdf("public-book"), "https://archive.org/download/public-book/complete.pdf")
+
+
+class PdfTextReflowTests(SimpleTestCase):
+    def test_soft_wraps_and_structural_breaks(self):
+        source = (
+            "Բառերի   միա֊\nվորում է։\r\nԵրկրորդ տողը։"
+            "\r\n\r\nՊարբերություն։\u2028Նոր տող։\n• Ցուցակի կետ։"
+            "\n  Նոր պարբերություն։ Չվերա-\n    դարձնել։ Վերջ-"
+        )
+        expected = (
+            "Բառերի միավորում է։ Երկրորդ տողը։"
+            "\n\nՊարբերություն։\nՆոր տող։\n• Ցուցակի կետ։"
+            "\n\nՆոր պարբերություն։ Չվերադարձնել։ Վերջ-"
+        )
+        result = reflow_pdf_text(source)
+        self.assertEqual(result.text, expected)
+        self.assertEqual(result.rendered_offset(source.index("վորում")), expected.index("վորում"))
+        self.assertEqual(reflow_pdf_text("State-of-the-art. Word-\n\nNew paragraph.").text,
+                         "State-of-the-art. Word-\n\nNew paragraph.")
+
+    def test_ocr_preserves_paragraphs_for_speech(self):
+        result = {
+            "text": ["Inter-", "national", "Paragraph."],
+            "block_num": [1, 1, 1],
+            "par_num": [1, 1, 2],
+            "line_num": [1, 2, 1],
+            "conf": [99, 99, 99],
+        }
+        with patch("books.services.pytesseract.image_to_data", return_value=result):
+            plain, _, _ = read_ocr(None, "eng", mode=3, timeout=1)
+            speech, _, _ = read_ocr(None, "eng", mode=3, timeout=1, preserve_paragraphs=True)
+        self.assertEqual(plain, "Inter-\nnational\nParagraph.")
+        self.assertEqual(reflow_pdf_text(speech).text, "International\n\nParagraph.")

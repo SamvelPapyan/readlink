@@ -78,7 +78,7 @@ OCR_PROFILES = {
 }
 
 
-def read_ocr(image, languages, mode, timeout):
+def read_ocr(image, languages, mode, timeout, *, preserve_paragraphs=False):
     result = pytesseract.image_to_data(
         image, lang=languages, config=f"--oem 1 --psm {mode}",
         output_type=pytesseract.Output.DICT, timeout=timeout,
@@ -94,11 +94,19 @@ def read_ocr(image, languages, mode, timeout):
         count = len(word)
         characters += count
         weighted_confidence += max(0, float(result["conf"][index])) * count
-    output = "\n".join(" ".join(words) for words in lines.values())
+    output_lines = []
+    previous_paragraph = None
+    for (block, paragraph, _line), words in lines.items():
+        current_paragraph = (block, paragraph)
+        if preserve_paragraphs and previous_paragraph is not None and current_paragraph != previous_paragraph:
+            output_lines.append("")
+        output_lines.append(" ".join(words))
+        previous_paragraph = current_paragraph
+    output = "\n".join(output_lines)
     return output, weighted_confidence / max(1, characters), characters
 
 
-def recognize(upload, language="mixed"):
+def recognize(upload, language="mixed", *, preserve_paragraphs=False):
     image = clean_image(upload)
     languages = settings.OCR_LANGUAGES if language == "mixed" else OCR_PROFILES.get(language)
     if not languages or not re.fullmatch(r"[a-z]+(?:\+[a-z]+)*", languages):
@@ -109,10 +117,10 @@ def recognize(upload, language="mixed"):
         gray = gray.resize(tuple(round(size * scale) for size in gray.size), Image.Resampling.LANCZOS)
     enhanced = ImageOps.autocontrast(gray, cutoff=1).filter(ImageFilter.UnsharpMask(radius=1.2, percent=90, threshold=3))
     try:
-        text, confidence, length = read_ocr(enhanced, languages, mode=3, timeout=14)
+        text, confidence, length = read_ocr(enhanced, languages, mode=3, timeout=14, preserve_paragraphs=preserve_paragraphs)
         if confidence < 84 or length < 16:
             try:
-                alternative, score, other_length = read_ocr(gray, languages, mode=6, timeout=10)
+                alternative, score, other_length = read_ocr(gray, languages, mode=6, timeout=10, preserve_paragraphs=preserve_paragraphs)
             except (OSError, RuntimeError):
                 if not text:
                     raise

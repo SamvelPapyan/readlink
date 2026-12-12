@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .models import Book
+from .pdf_text import reflow_pdf_text
 from .services import open_pdf, recognize
 from .views import owned_book, reader_text
 
@@ -25,13 +26,14 @@ def reader_speech(request, pk):
             raise Http404
         with open_pdf(book) as document:
             source = document[int(page) - 1]
-            heading, text = reader_text(book, source)
-            if text:
-                return JsonResponse({"text": f"{heading}\n{text}".strip()})
+            heading, content = reader_text(book, source)
+            if content.text:
+                return JsonResponse({"text": f"{heading}\n{content.text}".strip()})
             scale = min(3, 1700 / max(source.rect.width, source.rect.height))
             image = source.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).tobytes("png")
         try:
-            return JsonResponse({"text": recognize(SimpleUploadedFile("page.png", image, content_type="image/png"))})
+            text = recognize(SimpleUploadedFile("page.png", image, content_type="image/png"), preserve_paragraphs=True)
+            return JsonResponse({"text": reflow_pdf_text(text).text})
         except ValidationError as error:
             return JsonResponse({"error": error.messages[0]}, status=422)
 
