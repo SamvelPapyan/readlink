@@ -1,6 +1,6 @@
 from html.parser import HTMLParser
 
-from django.test import Client, SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from config.asgi import same_origin
@@ -68,6 +68,7 @@ class CodespacesCsrfTests(TestCase):
 
 
 class CodespacesWebSocketTests(SimpleTestCase):
+    @override_settings(CODESPACES_FORWARDED_HOST="")
     def test_origin_matches_https_proxy_host(self):
         request = {"scheme": "ws", "headers": [
             (b"host", b"readlink-demo-8000.app.github.dev"),
@@ -78,3 +79,23 @@ class CodespacesWebSocketTests(SimpleTestCase):
         self.assertTrue(same_origin(request))
         request["headers"][1] = (b"origin", b"https://other-8000.app.github.dev")
         self.assertFalse(same_origin(request))
+
+    @override_settings(CODESPACES_FORWARDED_HOST="readlink-demo-3000.app.github.dev")
+    def test_codespaces_origin_when_proxy_rewrites_host_and_terminates_tls(self):
+        request = {"scheme": "ws", "headers": [
+            (b"host", b"localhost:8000"),
+            (b"origin", b"https://readlink-demo-3000.app.github.dev"),
+        ]}
+        self.assertTrue(same_origin(request))
+
+        for origin in (
+            b"https://other-3000.app.github.dev",
+            b"https://readlink-demo-8000.app.github.dev",
+            b"http://readlink-demo-3000.app.github.dev",
+        ):
+            with self.subTest(origin=origin):
+                request["headers"][1] = (b"origin", origin)
+                self.assertFalse(same_origin(request))
+
+        request["headers"][1] = (b"origin", b"http://localhost:8000")
+        self.assertTrue(same_origin(request))

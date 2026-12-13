@@ -29,6 +29,13 @@ CSRF_TRUSTED_ORIGINS += [
     origin.strip() for origin in os.getenv("READLINK_CSRF_TRUSTED_ORIGINS", "").split(",") if origin.strip()
 ]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+codespace_name = os.getenv("CODESPACE_NAME")
+codespaces_domain = os.getenv("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
+readlink_port = os.getenv("READLINK_PORT", "8000")
+CODESPACES_FORWARDED_HOST = (
+    f"{codespace_name}-{readlink_port}.{codespaces_domain}".lower()
+    if codespace_name and codespaces_domain else ""
+)
 ROOT_URLCONF = "config.urls"
 ASGI_APPLICATION = "config.asgi.application"
 NOTES_CHAT_REDIS_URL = os.getenv("NOTES_CHAT_REDIS_URL", "redis://127.0.0.1:6379/0")
