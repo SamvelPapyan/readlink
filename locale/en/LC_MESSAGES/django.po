@@ -1033,6 +1033,9 @@ msgstr "Social media"
 msgid "Կարդալ բարձրաձայն"
 msgstr "Read aloud"
 
+msgid "Ձայնային ընթերցման արագություն"
+msgstr "Read-aloud speed"
+
 msgid "Դադարեցնել ձայնային ընթերցումը"
 msgstr "Stop reading aloud"
 

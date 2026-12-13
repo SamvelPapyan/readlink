@@ -2,13 +2,28 @@
 
 (() => {
     const button = document.querySelector("[data-read-aloud]");
+    const speed = document.querySelector("[data-speech-speed]");
     const feedback = document.querySelector(".reader-feedback");
     const synthesis = window.speechSynthesis;
     const readingArea = document.querySelector(".reader-main");
     const highlightName = "readlink-spoken-word";
+    const speedKey = "readlink-speech-speed";
     let playback;
 
     synthesis?.getVoices();
+    try {
+        const saved = localStorage.getItem(speedKey);
+        if (Array.from(speed.options).some((option) => option.value === saved)) speed.value = saved;
+    } catch {
+        // The selector still works when browser storage is unavailable.
+    }
+    speed.addEventListener("change", () => {
+        try {
+            localStorage.setItem(speedKey, speed.value);
+        } catch {
+            // Keep the selected speed for this page.
+        }
+    });
 
     function clearHighlight() {
         window.CSS?.highlights?.delete(highlightName);
@@ -125,24 +140,49 @@
 
     function speakWithBrowser(part, voice, signal) {
         return new Promise((resolve, reject) => {
-            const utterance = new SpeechSynthesisUtterance(part.text);
-            utterance.lang = voice.lang;
-            utterance.voice = voice;
-            utterance.onboundary = (event) => {
-                if (!signal.aborted && (!event.name || event.name === "word")) part.highlightAt(event.charIndex);
-            };
-            function stop() {
+            let current;
+            let position = 0;
+
+            function playFrom(start) {
+                const utterance = new SpeechSynthesisUtterance(part.text.slice(start));
+                current = utterance;
+                utterance.lang = voice.lang;
+                utterance.voice = voice;
+                utterance.rate = Number(speed.value);
+                utterance.onboundary = (event) => {
+                    if (current !== utterance || (event.name && event.name !== "word")) return;
+                    position = start + event.charIndex;
+                    part.highlightAt(position);
+                };
+                utterance.onend = () => {
+                    if (current === utterance) settle(resolve);
+                };
+                utterance.onerror = () => {
+                    if (current === utterance) settle(reject, new Error(message("Ձայնային ընթերցումը չհաջողվեց։")));
+                };
+                synthesis.speak(utterance);
+            }
+
+            function changeSpeed() {
+                // A browser voice reads the rate when it starts an utterance.
+                current = null;
                 synthesis.cancel();
+                playFrom(position);
+            }
+
+            function stop() {
                 settle(reject, signal.reason);
+                synthesis.cancel();
             }
             function settle(callback, result) {
+                current = null;
                 signal.removeEventListener("abort", stop);
+                speed.removeEventListener("change", changeSpeed);
                 callback(result);
             }
-            utterance.onend = () => settle(resolve);
-            utterance.onerror = () => settle(reject, new Error(message("Ձայնային ընթերցումը չհաջողվեց։")));
             signal.addEventListener("abort", stop, {once: true});
-            synthesis.speak(utterance);
+            speed.addEventListener("change", changeSpeed);
+            playFrom(0);
         });
     }
 
@@ -155,6 +195,9 @@
         const audio = new Audio(source);
         let frame;
         let nextWord = 0;
+        function changeSpeed() {
+            audio.playbackRate = Number(speed.value);
+        }
         function trackWord() {
             const currentTime = audio.currentTime * 1000;
             let position;
@@ -165,6 +208,8 @@
             frame = requestAnimationFrame(trackWord);
         }
         try {
+            changeSpeed();
+            speed.addEventListener("change", changeSpeed);
             await new Promise((resolve, reject) => {
                 function stop() {
                     audio.pause();
@@ -182,6 +227,7 @@
                 }, (error) => settle(reject, error));
             });
         } finally {
+            speed.removeEventListener("change", changeSpeed);
             cancelAnimationFrame(frame);
             URL.revokeObjectURL(source);
         }
