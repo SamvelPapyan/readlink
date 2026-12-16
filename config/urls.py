@@ -2,7 +2,7 @@ from django.http import JsonResponse
 from django.urls import path
 from django.views.i18n import set_language
 
-from books import api, auth_views, company_views, speech, views
+from books import api, auth_views, company_views, notes_chat, speech, views
 
 urlpatterns = [
     path("language/", set_language, name="set_language"),
@@ -19,6 +19,7 @@ urlpatterns = [
     path("auth/google/callback/", auth_views.google_callback, name="google_callback"),
     path("discover/", views.discover, name="discover"),
     path("notes/", views.notes, name="notes"),
+    path("notes/chat/", notes_chat.notes_chat, name="notes_chat"),
     path("notes/new/", views.save_note, name="save_note"),
     path("notes/<int:pk>/dialog/", views.note_dialog, name="note_dialog"),
     path("notes/<int:pk>/delete/", views.delete_note, name="delete_note"),
