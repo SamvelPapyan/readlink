@@ -10,9 +10,8 @@
     const status = dialog.querySelector("[data-chat-status]");
     const retry = dialog.querySelector("[data-chat-retry]");
     const suggestions = dialog.querySelector("[data-chat-suggestions]");
-    let socket;
+    let chatSession;
     let ready = false;
-    let pendingBubble;
 
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -107,62 +106,74 @@
         }
     }
 
-    function send(text) {
+    async function requestChat(options) {
+        const response = await fetch(form.action, {...options, redirect: "error"}).catch(() => {
+            throw new Error(dialog.dataset.disconnected);
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data) {
+            throw new Error(data?.type === "error" ? data.text : dialog.dataset.disconnected);
+        }
+        return data;
+    }
+
+    function setReady(value) {
+        ready = value;
+        submit.disabled = !value;
+    }
+
+    function showChatError(error) {
+        status.textContent = error.message || dialog.dataset.disconnected;
+        retry.hidden = false;
+    }
+
+    async function send(text) {
         const question = text.trim();
-        if (!ready || !question || socket?.readyState !== WebSocket.OPEN) return;
-        ready = false;
-        submit.disabled = true;
+        if (!ready || !question) return;
+        const {signal} = chatSession;
+        setReady(false);
         showSuggestions([]);
-        pendingBubble = render({role: "user", text: question});
+        const pendingBubble = render({role: "user", text: question});
         input.value = "";
         input.focus();
         status.textContent = dialog.dataset.typing;
-        socket.send(JSON.stringify({text: question}));
+        const body = new FormData(form);
+        body.set("text", question);
+        body.delete("question");
+        try {
+            const {message} = await requestChat({method: "POST", body, signal});
+            if (signal.aborted) return;
+            if (message.language) pendingBubble.lang = message.language;
+            render(message);
+            showSuggestions(message.suggestions, message.language);
+            status.textContent = "";
+            setReady(true);
+        } catch (error) {
+            if (signal.aborted) return;
+            showChatError(error);
+        }
     }
 
-    function connect() {
-        const path = new URL("/ws/notes/", window.location.origin);
-        path.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-        path.searchParams.set("lang", document.documentElement.lang);
-        const connection = new WebSocket(path);
-        socket = connection;
-        ready = false;
-        submit.disabled = true;
+    async function connect() {
+        chatSession?.abort();
+        chatSession = new AbortController();
+        const {signal} = chatSession;
+        setReady(false);
         retry.hidden = true;
         status.textContent = dialog.dataset.connecting;
-        connection.addEventListener("message", (event) => {
-            if (connection !== socket) return;
-            const data = JSON.parse(event.data);
-            if (data.type === "error") {
-                status.textContent = data.text;
-                ready = true;
-                submit.disabled = false;
-                return;
-            }
-            if (data.type === "history") {
-                log.replaceChildren();
-                data.messages.forEach(render);
-                pendingBubble = null;
-                const last = data.messages.at(-1);
-                showSuggestions(last?.suggestions, last?.language);
-            } else if (data.type === "reply") {
-                if (pendingBubble && data.message.language) pendingBubble.lang = data.message.language;
-                pendingBubble = null;
-                render(data.message);
-                showSuggestions(data.message.suggestions, data.message.language);
-            }
-            ready = true;
-            submit.disabled = false;
+        try {
+            const {messages} = await requestChat({signal});
+            if (signal.aborted) return;
+            log.replaceChildren();
+            messages.forEach(render);
+            const last = messages.at(-1);
+            showSuggestions(last?.suggestions, last?.language);
             status.textContent = "";
-        });
-        connection.addEventListener("close", () => {
-            if (connection !== socket) return;
-            ready = false;
-            submit.disabled = true;
-            if (!status.textContent || status.textContent === dialog.dataset.connecting ||
-                status.textContent === dialog.dataset.typing) status.textContent = dialog.dataset.disconnected;
-            retry.hidden = false;
-        });
+            setReady(true);
+        } catch (error) {
+            if (signal.aborted) return;
+            showChatError(error);
+        }
     }
 
     launcher.addEventListener("click", () => {
@@ -173,10 +184,9 @@
     });
     dialog.addEventListener("close", () => {
         launcher.setAttribute("aria-expanded", "false");
-        const previous = socket;
-        socket = null;
-        ready = false;
-        previous?.close();
+        setReady(false);
+        chatSession?.abort();
+        chatSession = null;
     });
     retry.addEventListener("click", connect);
     form.addEventListener("submit", (event) => {

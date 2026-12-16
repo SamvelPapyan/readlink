@@ -29,7 +29,7 @@ docker compose down
 
 Գործարկիր `docker compose up --build --watch` և Codespaces-ի **Ports** բաժնում բացիր `8000` պորտի **Forwarded Address** հասցեն։ Եթե փոխել ես `READLINK_PORT`-ը, բացիր այդ պորտի հասցեն։
 
-Նշումների չատի համար Compose-ը Codespaces-ի տրամադրած `CODESPACE_NAME` և `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN` փոփոխականներով ու `READLINK_PORT`-ով որոշում է WebSocket կապի թույլատրված HTTPS հասցեն։
+Նշումների չատն օգտագործում է հավելվածի նույն հասցեով HTTP հարցումներ։ Codespaces-ում բացիր այն նույն **Forwarded Address** հասցեով։
 
 `*.app.github.dev` հասցեներն ընդունվում են լռելյայն։ Սեփական կամ նախկին `*.githubpreview.dev` հասցեն ավելացրու `READLINK_HOSTS`-ում՝ առանց `https://`-ի։ Սեփական HTTPS հասցեն ավելացրու նաև `READLINK_CSRF_TRUSTED_ORIGINS`-ում՝ ամբողջությամբ, առանց վերջի `/`-ի։ `READLINK_HOSTS`-ը փոխարինում է թույլատրված հասցեների սկզբնական ցուցակը, ուստի ներառիր նաև այն հասցեները, որոնք շարունակում ես օգտագործել։ Միջավայրի փոփոխականները խմբագրելուց հետո նորից գործարկիր Compose-ը։
 

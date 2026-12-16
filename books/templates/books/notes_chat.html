@@ -18,7 +18,8 @@
     <button type="button" class="quiet" data-chat-retry hidden>{% translate 'Կրկին միանալ' %}</button>
   </div>
   <div class="notes-chat-suggestions" data-chat-suggestions></div>
-  <form class="notes-chat-compose" data-chat-compose>
+  <form class="notes-chat-compose" method="post" action="{% url 'notes_chat' %}" data-chat-compose>
+    {% csrf_token %}
     <label class="sr-only" for="notes-chat-message">{% translate 'Հարց նշումների մասին' %}</label>
     <input id="notes-chat-message" name="question" type="text" maxlength="500" required
            autocomplete="off" placeholder="{% translate 'Հարցրու նշումներիդ մասին…' %}">

@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+from unittest.mock import patch
 
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -65,6 +66,35 @@ class CodespacesCsrfTests(TestCase):
                 forms.feed(response.content.decode())
                 self.assertTrue(forms.tokens)
                 self.assertTrue(all(forms.tokens))
+
+
+class NotesChatHttpTests(TestCase):
+    def test_chat_with_a_forwarded_https_origin_and_an_internal_host(self):
+        client = Client(enforce_csrf_checks=True, HTTP_HOST="localhost", HTTP_ACCEPT_LANGUAGE="en")
+        endpoint = reverse("notes_chat")
+        self.assertEqual(client.get(endpoint).status_code, 401)
+
+        account = create_account("forwarded-chat@example.test", onboarding=False)
+        client.force_login(account)
+        notes_page = client.get(reverse("notes"))
+        self.assertContains(notes_page, f'action="{endpoint}"')
+        token = client.cookies["csrftoken"].value
+        origin = "https://readlink-demo-8000.app.github.dev"
+        history = [{"role": "assistant", "text": "Welcome"}]
+        with patch("books.notes_chat.chat_history", return_value=history) as load_history:
+            response = client.get(endpoint)
+            self.assertEqual(response.json(), {"type": "history", "messages": history})
+            self.assertIn("no-store", response["Cache-Control"])
+            load_history.assert_called_once_with(account.pk, "en")
+
+        answer = {"role": "assistant", "text": "You have two notes.", "language": "en"}
+        with patch("books.notes_chat.record_question", return_value=answer) as record:
+            self.assertEqual(client.post(endpoint, {"text": "count notes"}, HTTP_ORIGIN=origin).status_code, 403)
+            response = client.post(endpoint, {"text": " ", "csrfmiddlewaretoken": token}, HTTP_ORIGIN=origin)
+            self.assertEqual(response.status_code, 400)
+            response = client.post(endpoint, {"text": " count notes ", "csrfmiddlewaretoken": token}, HTTP_ORIGIN=origin)
+            self.assertEqual(response.json(), {"type": "reply", "message": answer})
+            record.assert_called_once_with(account.pk, "count notes", "en")
 
 
 class CodespacesWebSocketTests(SimpleTestCase):
