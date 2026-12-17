@@ -11,7 +11,7 @@ from PIL import Image
 
 from .auth_views import create_account
 from .library_api import BookResults
-from .models import Book, Note, ReadingDay
+from .models import Account, Book, EmailChallenge, Note, ReadingDay
 from .pdf_text import reflow_pdf_text
 from .services import ASSET_DIR, read_ocr
 
@@ -29,6 +29,7 @@ class LocalFlows(TestCase):
     def test_email_confirmation_and_onboarding(self):
         response = self.client.post(reverse("signup"), {"email": "New@Example.test"})
         self.assertRedirects(response, reverse("verify"))
+        self.assertContains(self.client.get(reverse("verify")), f'href="{reverse("signup")}"')
         code = re.search(r"\b\d{6}\b", mail.outbox[-1].body)[0]
         self.client.post(reverse("verify"), {"code": code})
         self.assertContains(self.client.get(reverse("home")), "Բարի գալուստ ReadLink")
@@ -41,6 +42,32 @@ class LocalFlows(TestCase):
         code = re.search(r"\b\d{6}\b", mail.outbox[-1].body)[0]
         self.client.post(reverse("verify"), {"code": code})
         self.assertEqual(self.client.get(reverse("home")).wsgi_request.user.email, "changed@example.test")
+
+    def test_login_verification_links_back_and_signs_in_existing_account(self):
+        response = self.client.post(reverse("login"), {"email": "Reader@Example.test"})
+        self.assertRedirects(response, reverse("verify"))
+        self.assertContains(self.client.get(reverse("verify")), f'href="{reverse("login")}"')
+        code = re.search(r"\b\d{6}\b", mail.outbox[-1].body)[0]
+        self.assertRedirects(self.client.post(reverse("verify"), {"code": code}), reverse("home"))
+        self.assertEqual(self.client.get(reverse("home")).wsgi_request.user.pk, self.owner.pk)
+
+    def test_unknown_email_shows_login_toast_without_sending_code(self):
+        email = "missing@example.test"
+        response = self.client.post(reverse("login"), {"email": email})
+        self.assertContains(response, 'data-toast-stack')
+        self.assertContains(response, "Այս էլ. փոստի հասցեով հաշիվ չի գտնվել։")
+        self.assertFalse(EmailChallenge.objects.filter(email=email).exists())
+        self.assertFalse(mail.outbox)
+
+    def test_login_code_cannot_recreate_a_deleted_account(self):
+        email = self.owner.email
+        self.assertRedirects(self.client.post(reverse("login"), {"email": email}), reverse("verify"))
+        code = re.search(r"\b\d{6}\b", mail.outbox[-1].body)[0]
+        self.owner.delete()
+        response = self.client.post(reverse("verify"), {"code": code}, follow=True)
+        self.assertRedirects(response, reverse("login"))
+        self.assertContains(response, "Այս էլ. փոստի հասցեով հաշիվ չի գտնվել։")
+        self.assertFalse(Account.objects.filter(email=email).exists())
 
     def test_print_book_progress_and_unicode_search(self):
         self.client.force_login(self.owner)
@@ -151,7 +178,6 @@ class LocalFlows(TestCase):
     def test_missing_smtp_does_not_create_verification_challenge(self):
         self.assertContains(self.client.post(reverse("signup"), {"email": "mail@example.test"}),
                             "Էլ. փոստով ուղարկումն այս պահին հասանելի չէ։")
-        from .models import EmailChallenge
         self.assertFalse(EmailChallenge.objects.filter(email="mail@example.test").exists())
 
     def test_pdf_note_highlights_only_the_selected_occurrence(self):

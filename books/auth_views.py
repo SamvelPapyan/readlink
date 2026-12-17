@@ -45,11 +45,22 @@ def code_hash(email, code):
     return salted_hmac("readlink.email-verification", f"{email}:{code}", algorithm="sha256").hexdigest()
 
 
+def email_account(email, *, required):
+    account = Account.objects.filter(email=email).first()
+    if account is None and required:
+        raise ValidationError(_("Այս էլ. փոստի հասցեով հաշիվ չի գտնվել։"))
+    if account is not None and not account.is_active:
+        raise ValidationError(_("Այս հաշիվը հասանելի չէ։"))
+    return account
+
+
 def begin_email(request, email, purpose):
     email = email.strip().lower()
     validate_email(email)
     if len(email) > 254:
         raise ValidationError(_("Էլ. փոստի հասցեն չափազանց երկար է։"))
+    if purpose == "login":
+        email_account(email, required=True)
     if settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend" and not settings.EMAIL_HOST:
         raise ValidationError(_("Էլ. փոստով ուղարկումն այս պահին հասանելի չէ։"))
     uid = request.user.pk if purpose == "change" else None
@@ -122,11 +133,12 @@ def verify(request):
                         else:
                             messages.success(request, _("Էլ. փոստի հասցեն հաստատված է։"))
                         return redirect("home")
-                    account = Account.objects.filter(email=email, is_active=True).first()
+                    try:
+                        account = email_account(email, required=purpose == "login")
+                    except ValidationError as error:
+                        messages.error(request, error.messages[0])
+                        return redirect("login")
                     if account is None:
-                        if Account.objects.filter(email=email).exists():
-                            messages.error(request, _("Այս հաշիվը հասանելի չէ։"))
-                            return redirect("login")
                         account = create_account(email)
                     login(request, account)
                     return redirect("home")
@@ -136,6 +148,7 @@ def verify(request):
             messages.error(request, _("Կոդը սխալ է կամ ժամկետանց։ Կարող ես պահանջել նոր կոդ։"))
     return render(request, "books/auth.html", {
         "mode": "verify", "email": email,
+        "back_url": reverse(purpose) if purpose in ("login", "signup") else None,
     })
 
 
