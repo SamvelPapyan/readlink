@@ -13,6 +13,7 @@
       <form data-wait method="post" class="form-stack">{% csrf_token %}
         <label>{% translate "6-նիշանոց կոդ" %}<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label>
         <button class="primary">{% translate "Հաստատել" %}</button><button class="secondary" name="resend" value="1" formnovalidate>{% translate "Նորից ուղարկել" %}</button>
+        {% if back_url %}<a class="secondary" href="{{ back_url }}">{% translate "← Հետ" %}</a>{% endif %}
       </form>
     {% else %}
       <h1>{% if mode == 'signup' %}{% translate "Գրանցվել" %}{% else %}{% translate "Մուտք" %}{% endif %}</h1>

@@ -80,6 +80,9 @@ msgstr "No public PDF download was found for this book."
 msgid "Այս հաշիվը հասանելի չէ։"
 msgstr "This account is unavailable."
 
+msgid "Այս էլ. փոստի հասցեով հաշիվ չի գտնվել։"
+msgstr "No account was found for this email address."
+
 msgid "Այս հաշիվն արդեն կապված է այլ Google հաշվի հետ։"
 msgstr "This account is already linked to another Google account."
 
