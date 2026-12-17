@@ -7,7 +7,7 @@
 <link rel="icon" href="{% static 'books/icon.webp' %}">
 <link rel="stylesheet" href="{% static 'books/app.css' %}?v=delete-book-1">
 {% javascript_strings as js_messages %}{{ js_messages|json_script:"readlink-ui-strings" }}
-<script src="{% static 'books/app.js' %}?v=delete-book-1" defer></script>
+<script src="{% static 'books/app.js' %}?v=reader-dialog-close-1" defer></script>
 {% block head %}{% endblock %}
 </head>
 <body class="{% block bodyclass %}{% endblock %}">

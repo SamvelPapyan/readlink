@@ -81,10 +81,12 @@ function transferToken() {
 }
 
 document.addEventListener("click", (event) => {
-    const link = event.target.closest("a[data-wait], a[data-pdf-download]");
+    const link = event.target.closest("a[data-wait], a[data-pdf-download], a[data-open-reader]");
     if (!link || event.defaultPrevented || event.button !== 0 ||
         event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (link.hasAttribute("data-pdf-download")) {
+    if (link.hasAttribute("data-open-reader")) {
+        link.closest("dialog")?.close();
+    } else if (link.hasAttribute("data-pdf-download")) {
         event.preventDefault();
         const transfer = transferToken();
         const url = new URL(link.href);
@@ -110,6 +112,7 @@ document.addEventListener("submit", (event) => {
         field.value = transfer;
         startWaiting(transfer);
     } else if (event.target.matches("[data-wait], [data-external-import], [data-discover-page-size-form]")) {
+        if (event.submitter?.hasAttribute("data-open-reader")) event.target.closest("dialog")?.close();
         startWaiting();
     }
 });
